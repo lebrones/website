@@ -15,88 +15,7 @@ window.NOTES = {
 };
 window.PHOTOS = [
  {
-  "src": "assets/images/projects/black-and-white/000039000003.webp",
-  "w": 3000,
-  "h": 1989,
-  "tone": "bw",
-  "collection": "Riviera",
-  "title": "Sunday market",
-  "preview": "assets/images/preview/000039000003.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/000039000008 Large 2.webp",
-  "w": 1240,
-  "h": 822,
-  "tone": "bw",
-  "collection": "Riviera",
-  "title": "Aloe at dusk",
-  "preview": "assets/images/preview/000039000008-Large-2.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/000039000010.webp",
-  "w": 3000,
-  "h": 1989,
-  "tone": "bw",
-  "collection": "Riviera",
-  "title": "Washing day",
-  "preview": "assets/images/preview/000039000010.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/000039000013.webp",
-  "w": 3000,
-  "h": 1989,
-  "tone": "bw",
-  "collection": "Riviera",
-  "title": "C\u00f4te \u00e0 C\u00f4te",
-  "preview": "assets/images/preview/000039000013.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/000039000025.webp",
-  "w": 3000,
-  "h": 1989,
-  "tone": "bw",
-  "collection": "Mountains",
-  "title": "Open skylight",
-  "preview": "assets/images/preview/000039000025.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/000039000027.webp",
-  "w": 3000,
-  "h": 1989,
-  "tone": "bw",
-  "collection": "Mountains",
-  "title": "Orchard under nets",
-  "preview": "assets/images/preview/000039000027.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/000039000028.webp",
-  "w": 3000,
-  "h": 1989,
-  "tone": "bw",
-  "collection": "Mountains",
-  "title": "Bare vineyard",
-  "preview": "assets/images/preview/000039000028.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/000039000034.webp",
-  "w": 3000,
-  "h": 1989,
-  "tone": "bw",
-  "collection": "Mountains",
-  "title": "Chalet terrace",
-  "preview": "assets/images/preview/000039000034.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/000039000036.webp",
-  "w": 1989,
-  "h": 3000,
-  "tone": "bw",
-  "collection": "Mountains",
-  "title": "Chairlift in the alley",
-  "preview": "assets/images/preview/000039000036.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/1--4630alberto931.webp",
+  "src": "assets/images/projects/black-and-white/City/1--4630alberto931.webp",
   "w": 1989,
   "h": 3000,
   "tone": "bw",
@@ -105,7 +24,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/1--4630alberto931.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/10--4630alberto931.webp",
+  "src": "assets/images/projects/black-and-white/City/10--4630alberto931.webp",
   "w": 1989,
   "h": 3000,
   "tone": "bw",
@@ -114,7 +33,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/10--4630alberto931.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/15--4630alberto931.webp",
+  "src": "assets/images/projects/black-and-white/City/15--4630alberto931.webp",
   "w": 3000,
   "h": 1989,
   "tone": "bw",
@@ -123,7 +42,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/15--4630alberto931.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/19--4630alberto931.webp",
+  "src": "assets/images/projects/black-and-white/City/19--4630alberto931.webp",
   "w": 1989,
   "h": 3000,
   "tone": "bw",
@@ -132,7 +51,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/19--4630alberto931.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/20--4630alberto931.webp",
+  "src": "assets/images/projects/black-and-white/City/20--4630alberto931.webp",
   "w": 1989,
   "h": 3000,
   "tone": "bw",
@@ -141,7 +60,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/20--4630alberto931.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/22--4630alberto931.webp",
+  "src": "assets/images/projects/black-and-white/City/22--4630alberto931.webp",
   "w": 1989,
   "h": 3000,
   "tone": "bw",
@@ -150,7 +69,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/22--4630alberto931.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/31--4630alberto931.webp",
+  "src": "assets/images/projects/black-and-white/City/31--4630alberto931.webp",
   "w": 1989,
   "h": 3000,
   "tone": "bw",
@@ -159,7 +78,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/31--4630alberto931.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/36--4630alberto931.webp",
+  "src": "assets/images/projects/black-and-white/City/36--4630alberto931.webp",
   "w": 1989,
   "h": 3000,
   "tone": "bw",
@@ -168,7 +87,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/36--4630alberto931.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/4--4630alberto931.webp",
+  "src": "assets/images/projects/black-and-white/City/4--4630alberto931.webp",
   "w": 3000,
   "h": 1989,
   "tone": "bw",
@@ -177,7 +96,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/4--4630alberto931.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/7--4630alberto931.webp",
+  "src": "assets/images/projects/black-and-white/City/7--4630alberto931.webp",
   "w": 1989,
   "h": 3000,
   "tone": "bw",
@@ -186,304 +105,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/7--4630alberto931.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/R1-02540-0000.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "Surf trip",
-  "title": "First frame",
-  "preview": "assets/images/preview/R1-02540-0000.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-02540-0003.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "Surf trip",
-  "title": "Morning plans",
-  "preview": "assets/images/preview/R1-02540-0003.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-02540-0009.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "Surf trip",
-  "title": "Picnic",
-  "preview": "assets/images/preview/R1-02540-0009.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-02540-0012.webp",
-  "w": 2011,
-  "h": 3000,
-  "tone": "bw",
-  "collection": "Surf trip",
-  "title": "Parasol",
-  "preview": "assets/images/preview/R1-02540-0012.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-02540-0014.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "Surf trip",
-  "title": "Empty beach",
-  "preview": "assets/images/preview/R1-02540-0014.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-02540-0015.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "Surf trip",
-  "title": "One rider",
-  "preview": "assets/images/preview/R1-02540-0015.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-02540-0016.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "Surf trip",
-  "title": "Walking in",
-  "preview": "assets/images/preview/R1-02540-0016.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-02540-0017.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "Surf trip",
-  "title": "Coming out",
-  "preview": "assets/images/preview/R1-02540-0017.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-02540-0019.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "Surf trip",
-  "title": "Shade",
-  "preview": "assets/images/preview/R1-02540-0019.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-02540-0021.webp",
-  "w": 2011,
-  "h": 3000,
-  "tone": "bw",
-  "collection": "Surf trip",
-  "title": "Watching the sets",
-  "preview": "assets/images/preview/R1-02540-0021.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-02540-0022.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "Riviera",
-  "title": "Dome and wires",
-  "preview": "assets/images/preview/R1-02540-0022.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-02540-0035.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "Mountains",
-  "title": "Through the gorge",
-  "preview": "assets/images/preview/R1-02540-0035.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0000.webp",
-  "w": 2984,
-  "h": 2001,
-  "tone": "bw",
-  "collection": "Summer house",
-  "title": "White steps",
-  "preview": "assets/images/preview/R1-06986-0000.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0001.webp",
-  "w": 2011,
-  "h": 3000,
-  "tone": "bw",
-  "collection": "Summer house",
-  "title": "Wall and sky",
-  "preview": "assets/images/preview/R1-06986-0001.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0002.webp",
-  "w": 2011,
-  "h": 3000,
-  "tone": "bw",
-  "collection": "Summer house",
-  "title": "Closed parasol",
-  "preview": "assets/images/preview/R1-06986-0002.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0004.webp",
-  "w": 2011,
-  "h": 3000,
-  "tone": "bw",
-  "collection": "Summer house",
-  "title": "Railing",
-  "preview": "assets/images/preview/R1-06986-0004.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0005.webp",
-  "w": 2011,
-  "h": 3000,
-  "tone": "bw",
-  "collection": "Summer house",
-  "title": "Gap in the hedge",
-  "preview": "assets/images/preview/R1-06986-0005.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0007.webp",
-  "w": 2011,
-  "h": 3000,
-  "tone": "bw",
-  "collection": "Summer house",
-  "title": "Towel",
-  "preview": "assets/images/preview/R1-06986-0007.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0008.webp",
-  "w": 2011,
-  "h": 3000,
-  "tone": "bw",
-  "collection": "Summer house",
-  "title": "Reflection",
-  "preview": "assets/images/preview/R1-06986-0008.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0009.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "Summer house",
-  "title": "Behind the glass",
-  "preview": "assets/images/preview/R1-06986-0009.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0010.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "Summer house",
-  "title": "Eyes",
-  "preview": "assets/images/preview/R1-06986-0010.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0013.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "The Rock",
-  "title": "The bay",
-  "preview": "assets/images/preview/R1-06986-0013.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0016.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "The Rock",
-  "title": "Tunnel",
-  "preview": "assets/images/preview/R1-06986-0016.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0019.webp",
-  "w": 2011,
-  "h": 3000,
-  "tone": "bw",
-  "collection": "The Rock",
-  "title": "Cloud cap",
-  "preview": "assets/images/preview/R1-06986-0019.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0020.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "The Rock",
-  "title": "Garages 2 and 3",
-  "preview": "assets/images/preview/R1-06986-0020.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0021.webp",
-  "w": 2011,
-  "h": 3000,
-  "tone": "bw",
-  "collection": "The Rock",
-  "title": "Tower block",
-  "preview": "assets/images/preview/R1-06986-0021.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0022.webp",
-  "w": 2011,
-  "h": 3000,
-  "tone": "bw",
-  "collection": "The Rock",
-  "title": "Lighthouse road",
-  "preview": "assets/images/preview/R1-06986-0022.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0025.webp",
-  "w": 2011,
-  "h": 3000,
-  "tone": "bw",
-  "collection": "The Rock",
-  "title": "Lighthouse in the scrub",
-  "preview": "assets/images/preview/R1-06986-0025.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0027.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "The Rock",
-  "title": "From the top",
-  "preview": "assets/images/preview/R1-06986-0027.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0028.webp",
-  "w": 2011,
-  "h": 3000,
-  "tone": "bw",
-  "collection": "The Rock",
-  "title": "Red phone box",
-  "preview": "assets/images/preview/R1-06986-0028.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0030.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "Summer house",
-  "title": "Leg over the side",
-  "preview": "assets/images/preview/R1-06986-0030.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0032.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "Summer house",
-  "title": "Floating",
-  "preview": "assets/images/preview/R1-06986-0032.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06986-0033.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "Summer house",
-  "title": "Starfish",
-  "preview": "assets/images/preview/R1-06986-0033.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06987-0008.webp",
+  "src": "assets/images/projects/black-and-white/Facades/R1-06987-0008.webp",
   "w": 2011,
   "h": 3000,
   "tone": "bw",
@@ -492,7 +114,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/R1-06987-0008.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/R1-06987-0011.webp",
+  "src": "assets/images/projects/black-and-white/Facades/R1-06987-0011.webp",
   "w": 2011,
   "h": 3000,
   "tone": "bw",
@@ -501,7 +123,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/R1-06987-0011.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/R1-06987-0012.webp",
+  "src": "assets/images/projects/black-and-white/Facades/R1-06987-0012.webp",
   "w": 2011,
   "h": 3000,
   "tone": "bw",
@@ -510,7 +132,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/R1-06987-0012.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/R1-06987-0013.webp",
+  "src": "assets/images/projects/black-and-white/Facades/R1-06987-0013.webp",
   "w": 3000,
   "h": 2011,
   "tone": "bw",
@@ -519,7 +141,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/R1-06987-0013.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/R1-06987-0014.webp",
+  "src": "assets/images/projects/black-and-white/Facades/R1-06987-0014.webp",
   "w": 3000,
   "h": 2011,
   "tone": "bw",
@@ -528,7 +150,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/R1-06987-0014.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/R1-06987-0016.webp",
+  "src": "assets/images/projects/black-and-white/Facades/R1-06987-0016.webp",
   "w": 3000,
   "h": 2011,
   "tone": "bw",
@@ -537,7 +159,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/R1-06987-0016.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/R1-06987-0018.webp",
+  "src": "assets/images/projects/black-and-white/Facades/R1-06987-0018.webp",
   "w": 3000,
   "h": 2011,
   "tone": "bw",
@@ -546,7 +168,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/R1-06987-0018.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/R1-06987-0019.webp",
+  "src": "assets/images/projects/black-and-white/Facades/R1-06987-0019.webp",
   "w": 3000,
   "h": 2011,
   "tone": "bw",
@@ -555,7 +177,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/R1-06987-0019.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/R1-06987-0021.webp",
+  "src": "assets/images/projects/black-and-white/Facades/R1-06987-0021.webp",
   "w": 2011,
   "h": 3000,
   "tone": "bw",
@@ -564,7 +186,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/R1-06987-0021.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/R1-06987-0022.webp",
+  "src": "assets/images/projects/black-and-white/Facades/R1-06987-0022.webp",
   "w": 3000,
   "h": 2011,
   "tone": "bw",
@@ -573,7 +195,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/R1-06987-0022.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/R1-06987-0023.webp",
+  "src": "assets/images/projects/black-and-white/Facades/R1-06987-0023.webp",
   "w": 3000,
   "h": 2011,
   "tone": "bw",
@@ -582,7 +204,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/R1-06987-0023.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/R1-06987-0024.webp",
+  "src": "assets/images/projects/black-and-white/Facades/R1-06987-0024.webp",
   "w": 3000,
   "h": 2011,
   "tone": "bw",
@@ -591,7 +213,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/R1-06987-0024.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/R1-06987-0025.webp",
+  "src": "assets/images/projects/black-and-white/Facades/R1-06987-0025.webp",
   "w": 2011,
   "h": 3000,
   "tone": "bw",
@@ -600,7 +222,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/R1-06987-0025.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/R1-06987-0026.webp",
+  "src": "assets/images/projects/black-and-white/Facades/R1-06987-0026.webp",
   "w": 3000,
   "h": 2011,
   "tone": "bw",
@@ -609,7 +231,214 @@ window.PHOTOS = [
   "preview": "assets/images/preview/R1-06987-0026.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/R1-06987-0027.webp",
+  "src": "assets/images/projects/black-and-white/Mountains/000039000025.webp",
+  "w": 3000,
+  "h": 1989,
+  "tone": "bw",
+  "collection": "Mountains",
+  "title": "Open skylight",
+  "preview": "assets/images/preview/000039000025.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Mountains/000039000027.webp",
+  "w": 3000,
+  "h": 1989,
+  "tone": "bw",
+  "collection": "Mountains",
+  "title": "Orchard under nets",
+  "preview": "assets/images/preview/000039000027.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Mountains/000039000028.webp",
+  "w": 3000,
+  "h": 1989,
+  "tone": "bw",
+  "collection": "Mountains",
+  "title": "Bare vineyard",
+  "preview": "assets/images/preview/000039000028.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Mountains/000039000034.webp",
+  "w": 3000,
+  "h": 1989,
+  "tone": "bw",
+  "collection": "Mountains",
+  "title": "Chalet terrace",
+  "preview": "assets/images/preview/000039000034.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Mountains/000039000036.webp",
+  "w": 1989,
+  "h": 3000,
+  "tone": "bw",
+  "collection": "Mountains",
+  "title": "Chairlift in the alley",
+  "preview": "assets/images/preview/000039000036.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Mountains/R1-02540-0035.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "Mountains",
+  "title": "Through the gorge",
+  "preview": "assets/images/preview/R1-02540-0035.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Riviera/000039000003.webp",
+  "w": 3000,
+  "h": 1989,
+  "tone": "bw",
+  "collection": "Riviera",
+  "title": "Sunday market",
+  "preview": "assets/images/preview/000039000003.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Riviera/000039000008 Large 2.webp",
+  "w": 1240,
+  "h": 822,
+  "tone": "bw",
+  "collection": "Riviera",
+  "title": "Aloe at dusk",
+  "preview": "assets/images/preview/000039000008-Large-2.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Riviera/000039000010.webp",
+  "w": 3000,
+  "h": 1989,
+  "tone": "bw",
+  "collection": "Riviera",
+  "title": "Washing day",
+  "preview": "assets/images/preview/000039000010.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Riviera/000039000013.webp",
+  "w": 3000,
+  "h": 1989,
+  "tone": "bw",
+  "collection": "Riviera",
+  "title": "C\u00f4te \u00e0 C\u00f4te",
+  "preview": "assets/images/preview/000039000013.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Riviera/R1-02540-0022.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "Riviera",
+  "title": "Dome and wires",
+  "preview": "assets/images/preview/R1-02540-0022.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Summer house/R1-06986-0000.webp",
+  "w": 2984,
+  "h": 2001,
+  "tone": "bw",
+  "collection": "Summer house",
+  "title": "White steps",
+  "preview": "assets/images/preview/R1-06986-0000.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Summer house/R1-06986-0001.webp",
+  "w": 2011,
+  "h": 3000,
+  "tone": "bw",
+  "collection": "Summer house",
+  "title": "Wall and sky",
+  "preview": "assets/images/preview/R1-06986-0001.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Summer house/R1-06986-0002.webp",
+  "w": 2011,
+  "h": 3000,
+  "tone": "bw",
+  "collection": "Summer house",
+  "title": "Closed parasol",
+  "preview": "assets/images/preview/R1-06986-0002.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Summer house/R1-06986-0004.webp",
+  "w": 2011,
+  "h": 3000,
+  "tone": "bw",
+  "collection": "Summer house",
+  "title": "Railing",
+  "preview": "assets/images/preview/R1-06986-0004.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Summer house/R1-06986-0005.webp",
+  "w": 2011,
+  "h": 3000,
+  "tone": "bw",
+  "collection": "Summer house",
+  "title": "Gap in the hedge",
+  "preview": "assets/images/preview/R1-06986-0005.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Summer house/R1-06986-0007.webp",
+  "w": 2011,
+  "h": 3000,
+  "tone": "bw",
+  "collection": "Summer house",
+  "title": "Towel",
+  "preview": "assets/images/preview/R1-06986-0007.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Summer house/R1-06986-0008.webp",
+  "w": 2011,
+  "h": 3000,
+  "tone": "bw",
+  "collection": "Summer house",
+  "title": "Reflection",
+  "preview": "assets/images/preview/R1-06986-0008.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Summer house/R1-06986-0009.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "Summer house",
+  "title": "Behind the glass",
+  "preview": "assets/images/preview/R1-06986-0009.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Summer house/R1-06986-0010.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "Summer house",
+  "title": "Eyes",
+  "preview": "assets/images/preview/R1-06986-0010.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Summer house/R1-06986-0030.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "Summer house",
+  "title": "Leg over the side",
+  "preview": "assets/images/preview/R1-06986-0030.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Summer house/R1-06986-0032.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "Summer house",
+  "title": "Floating",
+  "preview": "assets/images/preview/R1-06986-0032.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Summer house/R1-06986-0033.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "Summer house",
+  "title": "Starfish",
+  "preview": "assets/images/preview/R1-06986-0033.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Summer house/R1-06987-0027.webp",
   "w": 1750,
   "h": 2610,
   "tone": "bw",
@@ -618,25 +447,7 @@ window.PHOTOS = [
   "preview": "assets/images/preview/R1-06987-0027.webp"
  },
  {
-  "src": "assets/images/projects/black-and-white/R1-06987-0033.webp",
-  "w": 2011,
-  "h": 3000,
-  "tone": "bw",
-  "collection": "The Rock",
-  "title": "Cliff and shore",
-  "preview": "assets/images/preview/R1-06987-0033.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/R1-06987-0035.webp",
-  "w": 3000,
-  "h": 2011,
-  "tone": "bw",
-  "collection": "The Rock",
-  "title": "Gull",
-  "preview": "assets/images/preview/R1-06987-0035.webp"
- },
- {
-  "src": "assets/images/projects/black-and-white/edited.webp",
+  "src": "assets/images/projects/black-and-white/Summer house/edited.webp",
   "w": 3000,
   "h": 2011,
   "tone": "bw",
@@ -645,25 +456,196 @@ window.PHOTOS = [
   "preview": "assets/images/preview/edited.webp"
  },
  {
-  "src": "assets/images/projects/colors/color-01.jpg",
-  "w": 1326,
-  "h": 2000,
-  "tone": "color",
-  "collection": "Travels",
-  "title": "Balloon lamp",
-  "preview": "assets/images/preview/color-01.webp"
+  "src": "assets/images/projects/black-and-white/Surf trip/R1-02540-0000.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "Surf trip",
+  "title": "First frame",
+  "preview": "assets/images/preview/R1-02540-0000.webp"
  },
  {
-  "src": "assets/images/projects/colors/color-05.jpg",
-  "w": 1346,
-  "h": 2000,
-  "tone": "color",
-  "collection": "Travels",
-  "title": "Minaret",
-  "preview": "assets/images/preview/color-05.webp"
+  "src": "assets/images/projects/black-and-white/Surf trip/R1-02540-0003.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "Surf trip",
+  "title": "Morning plans",
+  "preview": "assets/images/preview/R1-02540-0003.webp"
  },
  {
-  "src": "assets/images/projects/colors/color-07.jpg",
+  "src": "assets/images/projects/black-and-white/Surf trip/R1-02540-0009.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "Surf trip",
+  "title": "Picnic",
+  "preview": "assets/images/preview/R1-02540-0009.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Surf trip/R1-02540-0012.webp",
+  "w": 2011,
+  "h": 3000,
+  "tone": "bw",
+  "collection": "Surf trip",
+  "title": "Parasol",
+  "preview": "assets/images/preview/R1-02540-0012.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Surf trip/R1-02540-0014.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "Surf trip",
+  "title": "Empty beach",
+  "preview": "assets/images/preview/R1-02540-0014.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Surf trip/R1-02540-0015.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "Surf trip",
+  "title": "One rider",
+  "preview": "assets/images/preview/R1-02540-0015.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Surf trip/R1-02540-0016.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "Surf trip",
+  "title": "Walking in",
+  "preview": "assets/images/preview/R1-02540-0016.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Surf trip/R1-02540-0017.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "Surf trip",
+  "title": "Coming out",
+  "preview": "assets/images/preview/R1-02540-0017.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Surf trip/R1-02540-0019.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "Surf trip",
+  "title": "Shade",
+  "preview": "assets/images/preview/R1-02540-0019.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/Surf trip/R1-02540-0021.webp",
+  "w": 2011,
+  "h": 3000,
+  "tone": "bw",
+  "collection": "Surf trip",
+  "title": "Watching the sets",
+  "preview": "assets/images/preview/R1-02540-0021.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/The Rock/R1-06986-0013.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "The Rock",
+  "title": "The bay",
+  "preview": "assets/images/preview/R1-06986-0013.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/The Rock/R1-06986-0016.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "The Rock",
+  "title": "Tunnel",
+  "preview": "assets/images/preview/R1-06986-0016.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/The Rock/R1-06986-0019.webp",
+  "w": 2011,
+  "h": 3000,
+  "tone": "bw",
+  "collection": "The Rock",
+  "title": "Cloud cap",
+  "preview": "assets/images/preview/R1-06986-0019.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/The Rock/R1-06986-0020.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "The Rock",
+  "title": "Garages 2 and 3",
+  "preview": "assets/images/preview/R1-06986-0020.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/The Rock/R1-06986-0021.webp",
+  "w": 2011,
+  "h": 3000,
+  "tone": "bw",
+  "collection": "The Rock",
+  "title": "Tower block",
+  "preview": "assets/images/preview/R1-06986-0021.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/The Rock/R1-06986-0022.webp",
+  "w": 2011,
+  "h": 3000,
+  "tone": "bw",
+  "collection": "The Rock",
+  "title": "Lighthouse road",
+  "preview": "assets/images/preview/R1-06986-0022.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/The Rock/R1-06986-0025.webp",
+  "w": 2011,
+  "h": 3000,
+  "tone": "bw",
+  "collection": "The Rock",
+  "title": "Lighthouse in the scrub",
+  "preview": "assets/images/preview/R1-06986-0025.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/The Rock/R1-06986-0027.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "The Rock",
+  "title": "From the top",
+  "preview": "assets/images/preview/R1-06986-0027.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/The Rock/R1-06986-0028.webp",
+  "w": 2011,
+  "h": 3000,
+  "tone": "bw",
+  "collection": "The Rock",
+  "title": "Red phone box",
+  "preview": "assets/images/preview/R1-06986-0028.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/The Rock/R1-06987-0033.webp",
+  "w": 2011,
+  "h": 3000,
+  "tone": "bw",
+  "collection": "The Rock",
+  "title": "Cliff and shore",
+  "preview": "assets/images/preview/R1-06987-0033.webp"
+ },
+ {
+  "src": "assets/images/projects/black-and-white/The Rock/R1-06987-0035.webp",
+  "w": 3000,
+  "h": 2011,
+  "tone": "bw",
+  "collection": "The Rock",
+  "title": "Gull",
+  "preview": "assets/images/preview/R1-06987-0035.webp"
+ },
+ {
+  "src": "assets/images/projects/colors/The Rock/color-07.jpg",
   "w": 2000,
   "h": 1326,
   "tone": "color",
@@ -672,7 +654,25 @@ window.PHOTOS = [
   "preview": "assets/images/preview/color-07.webp"
  },
  {
-  "src": "assets/images/projects/colors/color-09.jpg",
+  "src": "assets/images/projects/colors/Travels/color-01.jpg",
+  "w": 1326,
+  "h": 2000,
+  "tone": "color",
+  "collection": "Travels",
+  "title": "Balloon lamp",
+  "preview": "assets/images/preview/color-01.webp"
+ },
+ {
+  "src": "assets/images/projects/colors/Travels/color-05.jpg",
+  "w": 1346,
+  "h": 2000,
+  "tone": "color",
+  "collection": "Travels",
+  "title": "Minaret",
+  "preview": "assets/images/preview/color-05.webp"
+ },
+ {
+  "src": "assets/images/projects/colors/Travels/color-09.jpg",
   "w": 1326,
   "h": 2000,
   "tone": "color",

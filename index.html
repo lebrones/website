@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Alberto Bonino — Photography</title>
 <meta name="description" content="Film photography by Alberto Bonino, in black and white and colour.">
-<script src="assets/data/photos.js?v=1794257554"></script>
+<script src="assets/data/photos.js?v=1794688155"></script>
 <style>
   :root {
     --paper: #ffffff;
@@ -270,7 +270,7 @@
       <button class="send" type="submit">Send message</button>
       <p class="note" id="note" role="status"></p>
     </form>
-    <figure class="contact-photo"><img src="assets/images/projects/black-and-white/R1-06986-0002.webp" width="2000" height="3000" alt="A closed parasol on a terrace above the sea, black and white film photograph" loading="lazy" decoding="async"></figure>
+    <figure class="contact-photo"><img src="assets/images/projects/black-and-white/Summer%20house/R1-06986-0002.webp" width="2000" height="3000" alt="A closed parasol on a terrace above the sea, black and white film photograph" loading="lazy" decoding="async"></figure>
   </div>
 </section>
 
@@ -405,7 +405,7 @@
     const vertical = p => p && p.h > p.w;
     const fig = p => {
       const r = p.w / p.h;
-      const srcset = p.preview ? `srcset="${p.preview} ${Math.round(r >= 1 ? 1400 : 1400 * r)}w, ${p.src} ${p.w}w" sizes="(max-width: 760px) 100vw, 640px"` : '';
+      const srcset = p.preview ? `srcset="${encodeURI(p.preview)} ${Math.round(r >= 1 ? 1400 : 1400 * r)}w, ${encodeURI(p.src)} ${p.w}w" sizes="(max-width: 760px) 100vw, 640px"` : '';
       return `<figure class="print ${r < 1 ? 'v' : 'h'}" style="--r:${r.toFixed(4)}"><div class="frame"><div class="inner"><img src="${p.src}" ${srcset} width="${p.w}" height="${p.h}" alt="${p.title ? p.title + ', ' : ''}framed print" loading="lazy" decoding="async"></div></div>${p.title ? `<figcaption>${p.title}</figcaption>` : ''}</figure>`;
     };
     let html = '';
