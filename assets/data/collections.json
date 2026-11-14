@@ -1,13 +1,22 @@
 {
-  "_note": "Order of collections shown on the right of the site. Each name must match a subfolder under assets/images/projects/black-and-white/ or colors/. New folders not listed here are added at the end. After editing or adding folders, run: python3 tools/build-manifest.py",
+  "_note": "Order of collections on the site. Each name must match a subfolder under assets/images/projects/black-and-white/ or colors/. New folders not listed here go to the end. After editing or adding folders, run: python3 tools/build-manifest.py",
   "order": [
-    "Mountains",
-    "Riviera",
-    "Surf trip",
-    "The Rock",
-    "Summer house",
-    "Facades",
-    "City",
-    "Travels"
+    "Lisbon 2025",
+    "Malaga 2026",
+    "Paris Normandy",
+    "WIem Berlin",
+    "Marocco Nadine",
+    "france sampeyre",
+    "Barcelona Malaga",
+    "Berlin",
+    "Portugal",
+    "Normandy",
+    "Sampeyre",
+    "Etna Sicilia",
+    "Tenerife",
+    "Marocco Ferran",
+    "Ranch Nadine",
+    "Sri Lanka",
+    "Turky"
   ]
 }

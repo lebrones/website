@@ -9,7 +9,7 @@ is one collection. The folder name is the collection name on the site.
 Workflow:
     1. Drop a folder of photos into black-and-white/ or colors/.
     2. (Optional) add the folder name to the "order" list in collections.json
-       to control where it sits in the sidebar; otherwise it goes to the end.
+       to control where it sits on the site; otherwise it goes to the end.
     3. python3 tools/build-manifest.py
 
 Add a filename to HIDDEN to keep it in the repo but off the site.
@@ -23,11 +23,7 @@ TONES = {  # key: (label, folder)
     "color": ("Colors", "assets/images/projects/colors"),
 }
 PREVIEW = "assets/images/preview"
-HIDDEN = {
-    "23--4630alberto931.webp",   # conversion broken (mostly grey)
-    "24--4630alberto931.webp",   # conversion broken (mostly grey)
-    "R1-06987-0026-2.webp",      # duplicate of R1-06987-0026
-}
+HIDDEN = set()
 
 coll_path = os.path.join(ROOT, "assets/data/collections.json")
 coll_cfg = json.load(open(coll_path)) if os.path.exists(coll_path) else {}
@@ -48,7 +44,6 @@ for tone, (_, folder) in TONES.items():
             continue
         sub_path = os.path.join(d, sub)
         if not os.path.isdir(sub_path):
-            # Loose file at the tone root -- ignored. Put it in a subfolder.
             continue
         if sub not in seen_collections:
             seen_collections.append(sub)
@@ -59,7 +54,9 @@ for tone, (_, folder) in TONES.items():
             im = Image.open(src_path)
             w, h = im.size
             stem = os.path.splitext(f)[0].replace(" ", "-")
-            prev_rel = f"{PREVIEW}/{stem}.webp"
+            # scope preview by tone/collection so two trips with the same scan
+            # filename (common with 35mm roll numbering) don't overwrite each other
+            prev_rel = f"{PREVIEW}/{tone}/{sub}/{stem}.webp"
             prev = os.path.join(ROOT, prev_rel)
             if not os.path.exists(prev) or os.path.getmtime(prev) < os.path.getmtime(src_path):
                 os.makedirs(os.path.dirname(prev), exist_ok=True)

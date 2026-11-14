@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Alberto Bonino — Photography</title>
 <meta name="description" content="Film photography by Alberto Bonino, in black and white and colour.">
-<script src="assets/data/photos.js?v=1794688155"></script>
+<script src="assets/data/photos.js?v=1794695216"></script>
 <style>
   :root {
     --paper: #ffffff;
@@ -88,6 +88,12 @@
   .intro p { font-size: 17px; font-weight: 400; line-height: 1.45; max-width: 36em; margin: 0; color: var(--muted); }
   .gallery figure { margin: 0; min-width: 0; position: relative; }
   .gallery img { width: 100%; height: auto; aspect-ratio: var(--r); background: var(--empty); display: block; }
+  .gallery figcaption { position: absolute; left: calc(100% + 16px); bottom: -3px; white-space: nowrap; font-family: var(--font); font-size: 13px; line-height: 1.4; color: var(--muted); }
+  .coll { display: flex; flex-direction: column; align-items: center; gap: clamp(72px, 9vw, 150px); width: 100%; max-width: 1920px; }
+  .coll + .coll { margin-top: clamp(96px, 12vw, 180px); }
+  .coll-head { width: 100%; max-width: 1280px; text-align: left; padding: 0 clamp(16px, 4vw, 64px); margin-bottom: clamp(24px, 3vw, 48px); align-self: center; }
+  .coll-head h2 { font-size: clamp(28px, 3.4vw, 48px); font-weight: 500; letter-spacing: -0.01em; line-height: 1.1; margin: 0; }
+  .coll-head p { font-size: 15px; line-height: 1.55; color: var(--muted); max-width: 42em; margin: 10px 0 0; }
   .gallery-row { display: flex; width: 100%; }
   .gallery-row.pair { gap: clamp(16px, 2vw, 32px); }
   .gallery-row.pair > figure { flex: var(--r) 1 0; }
@@ -270,7 +276,7 @@
       <button class="send" type="submit">Send message</button>
       <p class="note" id="note" role="status"></p>
     </form>
-    <figure class="contact-photo"><img src="assets/images/projects/black-and-white/Summer%20house/R1-06986-0002.webp" width="2000" height="3000" alt="A closed parasol on a terrace above the sea, black and white film photograph" loading="lazy" decoding="async"></figure>
+    <figure class="contact-photo"><img src="assets/images/projects/black-and-white/Lisbon%202025/R1-02540-0012.webp" width="2011" height="3000" alt="Black and white film photograph" loading="lazy" decoding="async"></figure>
   </div>
 </section>
 
@@ -351,32 +357,59 @@
 
   function buildGallery() {
     if (!photos.length) { grid.innerHTML = '<p class="eyebrow">No photos here yet.</p>'; return; }
-    const fig = p => `<figure style="--r:${(p.w / p.h).toFixed(4)}"><img src="${p.src}" width="${p.w}" height="${p.h}" alt="${altText(p)}" loading="lazy" decoding="async"></figure>`;
-    const horiz = photos.filter(p => p.w >= p.h);
-    const vert = photos.filter(p => p.h > p.w);
-    // first horizontal is the hero photo (set separately in the top section)
-    const hero = horiz[0] || photos[0];
+    const fig = p => `<figure style="--r:${(p.w / p.h).toFixed(4)}"><img src="${encodeURI(p.src)}" width="${p.w}" height="${p.h}" alt="${altText(p)}" loading="lazy" decoding="async">${p.title ? `<figcaption>${p.title}</figcaption>` : ''}</figure>`;
+    // pattern inside each collection: 2H pair → 1H full → 3V triple, repeating
+    const rows = list => {
+      const horiz = list.filter(p => p.w >= p.h);
+      const vert = list.filter(p => p.h > p.w);
+      let hi = 0, vi = 0, out = '';
+      while (hi < horiz.length || vi < vert.length) {
+        if (hi < horiz.length) {
+          const pair = horiz.slice(hi, hi + 2); hi += pair.length;
+          out += `<div class="gallery-row pair">${pair.map(fig).join('')}</div>`;
+        }
+        if (hi < horiz.length) {
+          const p = horiz[hi++];
+          out += `<div class="gallery-row single" style="--r:${(p.w / p.h).toFixed(4)}">${fig(p)}</div>`;
+        }
+        if (vi < vert.length) {
+          const trio = vert.slice(vi, vi + 3); vi += trio.length;
+          out += `<div class="gallery-row triple">${trio.map(fig).join('')}</div>`;
+        }
+      }
+      return out;
+    };
+    // hero = first horizontal in the whole tone, skipped once in its own section
+    const horizAll = photos.filter(p => p.w >= p.h);
+    const hero = horizAll[0] || photos[0];
     if (!introRunning) setHero(hero);
-    const restHoriz = horiz.filter(p => p !== hero);
-    let hi = 0, vi = 0;
-    let html = '';
-    // pattern: 2H pair → 1H full → 3V triple, repeating
-    while (hi < restHoriz.length || vi < vert.length) {
-      if (hi < restHoriz.length) {
-        const pair = restHoriz.slice(hi, hi + 2);
-        hi += pair.length;
-        html += `<div class="gallery-row pair">${pair.map(fig).join('')}</div>`;
-      }
-      if (hi < restHoriz.length) {
-        const p = restHoriz[hi++];
-        html += `<div class="gallery-row single" style="--r:${(p.w / p.h).toFixed(4)}">${fig(p)}</div>`;
-      }
-      if (vi < vert.length) {
-        const trio = vert.slice(vi, vi + 3);
-        vi += trio.length;
-        html += `<div class="gallery-row triple">${trio.map(fig).join('')}</div>`;
-      }
+    // group by collection; order follows window.COLLECTIONS, unknowns last
+    const byColl = new Map();
+    for (const p of photos) {
+      if (p === hero) continue;
+      const k = p.collection || '';
+      if (!byColl.has(k)) byColl.set(k, []);
+      byColl.get(k).push(p);
     }
+    const order = COLLECTIONS.filter(c => byColl.has(c));
+    for (const k of byColl.keys()) if (!order.includes(k)) order.push(k);
+    const sectionFor = (name, list) => {
+      const note = NOTES[name];
+      const head = name
+        ? `<header class="coll-head"><h2>${name}</h2>${note ? `<p>${note}</p>` : ''}</header>`
+        : '';
+      return `<section class="coll">${head}${rows(list)}</section>`;
+    };
+    let html = '';
+    if (hero) {
+      // hero sits at the top of its own collection section, so the opening image reads as part of its place
+      const name = hero.collection || '';
+      const rest = byColl.get(name) || [];
+      byColl.delete(name);
+      const idx = order.indexOf(name); if (idx >= 0) order.splice(idx, 1);
+      html += sectionFor(name, [hero, ...rest]);
+    }
+    for (const k of order) html += sectionFor(k, byColl.get(k));
     grid.innerHTML = html;
   }
   let introRunning = false;
