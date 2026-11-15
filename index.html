@@ -36,28 +36,34 @@
 
   /* ---------- top bar: name · List/Gallery · links ---------- */
   .top {
-    position: fixed; z-index: 30; inset: 0 0 auto; background: var(--paper);
-    display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 16px;
+    position: fixed; z-index: 30; inset: 0 0 auto; background: var(--paper); color: var(--ink);
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
     padding: var(--pad-t) var(--pad-r) 14px var(--pad-l);
-    transition: transform .3s ease;
+    transition: transform .3s ease, background .35s ease, color .35s ease;
   }
   .top.hidden { transform: translateY(-100%); }
   .top > * { pointer-events: auto; }
   .brand, .views button, .nav a { font-size: 17px; font-weight: 500; }
-  .brand { text-decoration: none; justify-self: start; line-height: 1; text-transform: uppercase; }
-  .top { align-items: center; }
+  .brand { text-decoration: none; justify-self: start; line-height: 1; text-transform: uppercase; color: inherit; }
   .views { display: flex; gap: 18px; justify-self: center; }
   .views button { color: var(--muted); text-transform: uppercase; }
   .views button[aria-pressed="true"] { color: var(--ink); }
   .views button:hover { color: var(--ink); }
   .nav { display: flex; gap: 20px; justify-self: end; }
-  .nav a { text-decoration: none; text-transform: uppercase; }
+  .nav a { text-decoration: none; text-transform: uppercase; color: inherit; }
   .nav a[aria-current="page"] { font-weight: 600; }
   .nav a:hover { color: var(--muted); }
-  .nav-toggle { display: none; background: none; border: 0; padding: 4px; color: var(--ink); cursor: pointer; justify-self: end; }
+  .nav-toggle { display: none; background: none; border: 0; padding: 4px; color: inherit; cursor: pointer; justify-self: end; }
   .nav-toggle svg { display: block; }
   .mobile-tone { display: none; }
   body:not([data-view="home"]) .views { visibility: hidden; }
+
+  /* top bar floating over the hero: transparent + light text */
+  body[data-view="home"] .top.over-hero { background: transparent; color: #fff; }
+  body[data-view="home"] .top.over-hero .views button { color: rgba(255,255,255,.55); }
+  body[data-view="home"] .top.over-hero .views button[aria-pressed="true"],
+  body[data-view="home"] .top.over-hero .views button:hover { color: #fff; }
+  body[data-view="home"] .top.over-hero .nav a:hover { color: rgba(255,255,255,.65); }
 
   /* ---------- opening sequence: a rapid run of photos, landing on a vertical one ---------- */
   .flash { position: fixed; z-index: 25; inset: 0; background: var(--paper); display: grid; place-items: center; padding-top: 32px; transition: opacity .7s ease; }
@@ -67,17 +73,25 @@
   .flash.done { opacity: 0; pointer-events: none; }
   @media (max-width: 760px) { .flash img { max-width: calc(100vw - 32px); max-height: calc(100svh - 190px); } }
 
-  /* ---------- centered hero: fills the viewport below the navbar ---------- */
-  .hero-section {
-    margin-top: var(--top-h, 64px);
-    min-height: calc(100svh - var(--top-h, 64px));
-    padding: 0 var(--pad-l);
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  /* ---------- fullscreen hero: a photo behind, collections listed over it ---------- */
+  .hero-section { position: relative; min-height: 100svh; margin: 0; overflow: hidden; background: #0a0a0a; }
+  .hero-bg { position: absolute; inset: 0; z-index: 0; }
+  .hero-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .9s ease; background: #0a0a0a; }
+  .hero-layer.active { opacity: 1; }
+  .hero-overlay { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.15) 30%, rgba(0,0,0,.25) 55%, rgba(0,0,0,.7) 100%); }
+  .hero-content { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--pad-l) clamp(32px, 6vh, 72px) var(--pad-l); color: #fff; pointer-events: none; }
+  .hero-content > * { pointer-events: auto; }
+  .hero-collections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: clamp(14px, 1.6vw, 24px) clamp(18px, 2vw, 40px);
+    max-width: 1600px;
   }
-  .centered-hero { width: clamp(375px, 57.5vw, 950px); aspect-ratio: 3 / 2; margin: 0; background: var(--empty); }
-  .centered-hero img { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--empty); }
+  .hero-coll { cursor: pointer; color: rgba(255,255,255,.88); font: 500 clamp(14px, 1.15vw, 17px)/1.3 var(--font); letter-spacing: 0.005em; text-decoration: none; transition: color .25s ease, opacity .25s ease; background: none; border: 0; padding: 0; text-align: left; display: block; }
+  .hero-collections:hover .hero-coll:not(:hover) { opacity: .45; }
+  .hero-coll:hover { color: #fff; }
+  .hero-coll:focus-visible { outline: 1px solid rgba(255,255,255,.7); outline-offset: 4px; }
+  .hero-coll-meta { display: block; font-size: 12px; font-weight: 400; color: rgba(255,255,255,.6); margin-top: 4px; letter-spacing: 0.06em; text-transform: uppercase; }
 
   /* ---------- gallery: 2H pair + 1H full + 3V triple, repeating ---------- */
   .gallery { padding: 0 var(--pad-r) 160px var(--pad-l); }
@@ -164,20 +178,14 @@
     }
     .nav-toggle { display: block; }
     .mobile-tone {
-      display: flex; gap: 18px; align-self: flex-start;
+      display: flex; gap: 18px; padding: 28px var(--pad-l) 0; justify-content: flex-start;
     }
     .mobile-tone button {
       color: var(--muted); text-transform: uppercase; font-size: 15px; font-weight: 500;
       background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit;
     }
     .mobile-tone button[aria-pressed="true"] { color: var(--ink); }
-    .hero-section {
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 24px var(--pad-l) 0;
-      gap: 16px;
-    }
-    .centered-hero { width: 100%; max-width: 600px; margin: 0 auto; }
+    .hero-collections { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
     .gallery { padding: 32px var(--pad-r) 96px var(--pad-l); }
     .intro { padding-top: calc(var(--pad-t) + 96px); }
     .about, .contact { grid-template-columns: 1fr; }
@@ -214,13 +222,20 @@
 
 <!-- ============ HOME ============ -->
 <main id="home">
-  <section class="hero-section">
-    <div class="mobile-tone" role="group" aria-label="Tone">
-      <button data-tone="bw" aria-pressed="true">B&amp;W</button>
-      <button data-tone="color" aria-pressed="false">Colors</button>
+  <section class="hero-section" id="heroSection">
+    <div class="hero-bg" aria-hidden="true">
+      <img class="hero-layer" id="heroBgA" alt="" decoding="async">
+      <img class="hero-layer" id="heroBgB" alt="" decoding="async">
     </div>
-    <figure class="centered-hero"><img id="heroImg" alt="" decoding="async"></figure>
+    <div class="hero-overlay" aria-hidden="true"></div>
+    <div class="hero-content">
+      <nav class="hero-collections" id="heroCollections" aria-label="Collections"></nav>
+    </div>
   </section>
+  <div class="mobile-tone" role="group" aria-label="Tone">
+    <button data-tone="bw" aria-pressed="true">B&amp;W</button>
+    <button data-tone="color" aria-pressed="false">Colors</button>
+  </div>
   <section class="gallery" id="gallery" aria-label="All photographs">
     <div class="gallery-grid" id="galleryGrid"></div>
   </section>
@@ -340,19 +355,68 @@
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  /* ---------- gallery view ---------- */
-  /* Hero at top (first photo, full width). Below: one horizontal on its own row,
-     then three verticals side by side, alternating. Horizontals and verticals keep
-     their curated order within their own queue. */
+  /* ---------- hero: fullscreen photo, collections as text, hover swaps bg ---------- */
   const grid = document.getElementById('galleryGrid');
   const NOTES = window.NOTES || {};
-  const heroImg = document.getElementById('heroImg');
   const altText = p => (p.tone === 'bw' ? 'black and white' : 'colour') + ' film photograph';
 
-  function setHero(p) {
-    if (!heroImg || !p) return;
-    heroImg.src = p.preview || p.src;
-    heroImg.alt = altText(p);
+  // "square framed" = clean 3:2 scan (no film-edge stroke); accept 1.40–1.65 horizontal and 0.55–0.72 vertical
+  const heroCandidates = ALL.filter(p => {
+    const r = p.w / p.h;
+    return (r >= 1.40 && r <= 1.65) || (r >= 0.55 && r <= 0.72);
+  });
+  // one representative photo per collection — prefer a horizontal clean frame
+  const heroByCollection = {};
+  for (const name of COLLECTIONS) {
+    const all = heroCandidates.filter(p => p.collection === name);
+    const horiz = all.filter(p => p.w >= p.h);
+    const chosen = horiz[0] || all[0];
+    if (chosen) heroByCollection[name] = chosen;
+  }
+  const defaultHero = heroByCollection[COLLECTIONS[0]] || heroCandidates[0] || ALL[0];
+
+  const bgA = document.getElementById('heroBgA');
+  const bgB = document.getElementById('heroBgB');
+  let activeBg = bgA, inactiveBg = bgB;
+  let currentBgSrc = '';
+  let introRunning = false;
+
+  function setHeroBg(src) {
+    if (!src || src === currentBgSrc || introRunning) return;
+    currentBgSrc = src;
+    const next = inactiveBg;
+    next.onload = () => {
+      activeBg.classList.remove('active');
+      next.classList.add('active');
+      const tmp = activeBg; activeBg = next; inactiveBg = tmp;
+    };
+    next.src = encodeURI(src);
+  }
+
+  function buildHeroCollections() {
+    const list = document.getElementById('heroCollections');
+    const items = COLLECTIONS.filter(n => heroByCollection[n]).map(name => {
+      const p = heroByCollection[name];
+      const src = p.preview || p.src;
+      const toneLabel = p.tone === 'bw' ? 'Black & white' : 'Colour';
+      return `<button class="hero-coll" type="button" data-bg="${encodeURI(src)}" data-collection="${name}" data-tone="${p.tone}"><span>${name}</span><span class="hero-coll-meta">${toneLabel}</span></button>`;
+    }).join('');
+    list.innerHTML = items;
+    const defaultSrc = defaultHero ? (defaultHero.preview || defaultHero.src) : '';
+    list.querySelectorAll('.hero-coll').forEach(el => {
+      const show = () => setHeroBg(decodeURI(el.dataset.bg));
+      el.addEventListener('mouseenter', show);
+      el.addEventListener('focus', show);
+      el.addEventListener('click', () => {
+        const target = el.dataset.collection;
+        if (el.dataset.tone !== tone) setTone(el.dataset.tone);
+        requestAnimationFrame(() => {
+          const h = Array.from(document.querySelectorAll('.coll-head h2')).find(x => x.textContent === target);
+          (h || document.querySelector('.gallery')).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    });
+    list.addEventListener('mouseleave', () => setHeroBg(defaultSrc));
   }
 
   function buildGallery() {
@@ -379,14 +443,8 @@
       }
       return out;
     };
-    // hero = first horizontal in the whole tone, skipped once in its own section
-    const horizAll = photos.filter(p => p.w >= p.h);
-    const hero = horizAll[0] || photos[0];
-    if (!introRunning) setHero(hero);
-    // group by collection; order follows window.COLLECTIONS, unknowns last
     const byColl = new Map();
     for (const p of photos) {
-      if (p === hero) continue;
       const k = p.collection || '';
       if (!byColl.has(k)) byColl.set(k, []);
       byColl.get(k).push(p);
@@ -400,19 +458,8 @@
         : '';
       return `<section class="coll">${head}${rows(list)}</section>`;
     };
-    let html = '';
-    if (hero) {
-      // hero sits at the top of its own collection section, so the opening image reads as part of its place
-      const name = hero.collection || '';
-      const rest = byColl.get(name) || [];
-      byColl.delete(name);
-      const idx = order.indexOf(name); if (idx >= 0) order.splice(idx, 1);
-      html += sectionFor(name, [hero, ...rest]);
-    }
-    for (const k of order) html += sectionFor(k, byColl.get(k));
-    grid.innerHTML = html;
+    grid.innerHTML = order.map(k => sectionFor(k, byColl.get(k))).join('');
   }
-  let introRunning = false;
 
   /* ---------- work placeholders ---------- */
   // put a cover image in assets/images/work/<folder>/cover.webp and set "cover" below
@@ -464,20 +511,18 @@
   }
   window.addEventListener('hashchange', route);
 
-  /* ---------- opening slider (once per session, runs inside the hero img) ---------- */
+  /* ---------- opening slider (once per session, runs inside the hero bg) ---------- */
   function playIntro() {
-    if (!heroImg || !photos.length) return;
-    const horiz = photos.filter(p => p.w >= p.h);
-    const final = horiz[0] || photos[0];
-    const finalSrc = final.preview || final.src;
+    if (!defaultHero) return;
+    const finalSrc = defaultHero.preview || defaultHero.src;
     let seen = false;
     try { seen = sessionStorage.getItem('introSeen') === '1'; sessionStorage.setItem('introSeen', '1'); } catch (_) {}
-    if (seen || body.dataset.view !== 'home' || reduceMotion.matches || !ALL.length) {
-      setHero(final);
+    if (seen || body.dataset.view !== 'home' || reduceMotion.matches || !heroCandidates.length) {
+      setHeroBg(finalSrc);
       return;
     }
     introRunning = true;
-    const pool = ALL.filter(p => (p.preview || p.src) !== finalSrc).slice();
+    const pool = heroCandidates.filter(p => (p.preview || p.src) !== finalSrc).slice();
     const picks = [];
     for (let i = 0; i < 10 && pool.length; i++) {
       const idx = Math.floor(Math.random() * pool.length);
@@ -485,15 +530,24 @@
       pool.splice(idx, 1);
     }
     const run = [...picks, finalSrc];
-    heroImg.alt = altText(final);
-    const preload = Promise.all(run.map(src => new Promise(res => { const i = new Image(); i.onload = i.onerror = res; i.src = src; })));
+    // during intro, swap src on a single layer with no crossfade — fast hard cuts
+    activeBg.style.transition = 'none';
+    activeBg.style.opacity = '1';
+    activeBg.classList.add('active');
+    const preload = Promise.all(run.map(s => new Promise(res => { const i = new Image(); i.onload = i.onerror = res; i.src = s; })));
     const timeout = new Promise(res => setTimeout(res, 3000));
     Promise.race([preload, timeout]).then(() => {
       let i = 0;
       const tick = () => {
-        heroImg.src = run[i];
-        if (i === run.length - 1) { introRunning = false; return; }
-        const delay = 90 + Math.max(0, i - (run.length - 5)) * 35;   // fast, easing slightly near the end
+        activeBg.src = run[i];
+        if (i === run.length - 1) {
+          introRunning = false;
+          currentBgSrc = run[i];
+          // restore crossfade behaviour for subsequent hovers
+          requestAnimationFrame(() => { activeBg.style.transition = ''; activeBg.style.opacity = ''; });
+          return;
+        }
+        const delay = 90 + Math.max(0, i - (run.length - 5)) * 35;
         i++; setTimeout(tick, delay);
       };
       tick();
@@ -521,26 +575,31 @@
   setTopH();
   window.addEventListener('resize', setTopH);
 
-  /* ---------- hide navbar on scroll past hero, show on scroll up ---------- */
+  /* ---------- navbar: transparent over hero; hide on scroll down past hero ---------- */
   const topBar = document.querySelector('.top');
-  const heroSection = document.querySelector('.hero-section');
+  const heroSection = document.getElementById('heroSection');
   let lastY = window.scrollY, navTicking = false;
+  function updateTop() {
+    const y = window.scrollY;
+    const heroH = heroSection ? heroSection.offsetHeight : 0;
+    const topH = topBar.offsetHeight;
+    const goingDown = y > lastY;
+    if (goingDown && y > heroH) topBar.classList.add('hidden');
+    else if (!goingDown || y <= heroH) topBar.classList.remove('hidden');
+    if (body.dataset.view === 'home' && y < heroH - topH) topBar.classList.add('over-hero');
+    else topBar.classList.remove('over-hero');
+    lastY = y;
+  }
   window.addEventListener('scroll', () => {
     if (navTicking) return;
     navTicking = true;
-    requestAnimationFrame(() => {
-      const y = window.scrollY;
-      const heroBottom = heroSection.offsetTop + heroSection.offsetHeight;
-      const goingDown = y > lastY;
-      if (goingDown && y > heroBottom) topBar.classList.add('hidden');
-      else if (!goingDown || y <= heroBottom) topBar.classList.remove('hidden');
-      lastY = y;
-      navTicking = false;
-    });
+    requestAnimationFrame(() => { updateTop(); navTicking = false; });
   }, { passive: true });
+  window.addEventListener('hashchange', () => setTimeout(updateTop, 10));
 
-  applyFilter(); renderTones(); buildGallery();
+  applyFilter(); renderTones(); buildGallery(); buildHeroCollections();
   route();
+  updateTop();
   playIntro();
 })();
 </script>
