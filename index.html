@@ -16,7 +16,7 @@
   if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
   else if (window.matchMedia('(max-width: 760px)').matches) document.documentElement.dataset.theme = 'dark';
 </script>
-<script src="assets/data/photos.js?v=1795283735"></script>
+<script src="assets/data/photos.js?v=1795285137"></script>
 <style>
   :root {
     --paper: #ffffff;
@@ -72,7 +72,7 @@
   .brand { justify-self: start; font-size: 24px; font-weight: 400; text-decoration: none; line-height: 1.1; white-space: nowrap; display: inline-flex; align-items: baseline; }
   /* "AB" opens into "Alberto Bonino" on hover */
   .brand .x { display: inline-block; overflow: hidden; max-width: 0; white-space: pre; vertical-align: bottom; opacity: 0; transition: max-width .6s cubic-bezier(.65,0,.25,1), opacity .45s ease; }
-  .brand .dot { display: inline-block; width: .3em; height: .3em; border-radius: 50%; background: currentColor; margin: 0 .4em; align-self: center; transition: background-color .35s ease, transform .35s ease; }
+  .brand .dot { display: inline-block; width: .6em; height: .6em; border-radius: 50%; background: currentColor; margin: 0 .36em; align-self: center; transition: background-color .35s ease, transform .35s ease; }
   .brand:hover .x, .brand:focus-visible .x { max-width: 5em; opacity: 1; }
   .brand:hover .dot, .brand:focus-visible .dot { background: var(--accent); transform: scale(1.15); }
 
@@ -84,8 +84,9 @@
   .right { justify-self: end; display: flex; align-items: center; gap: 20px; }
   .nav { display: flex; gap: 30px; }
   .nav a { text-decoration: none; text-transform: uppercase; font-size: 17px; letter-spacing: .01em; }
-  .nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 5px; }
-  .nav a:hover { color: var(--muted); }
+  .nav:has(a[aria-current]) a:not([aria-current]) { color: var(--muted); }
+  .nav a { transition: color .2s ease; }
+  .nav a:hover { color: var(--ink) !important; opacity: .7; }
   .nav-toggle { display: none; padding: 4px; }
   .nav-toggle svg { display: block; }
   /* collection pages use the hamburger at every width, like the design */
@@ -157,6 +158,9 @@
   .panel .soon { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
   /* prints: framed photo sitting on the panel */
   .panels > .panel { align-self: stretch; }                 /* a tall text card keeps its neighbour the same height */
+  .print-item { margin: 0; }
+  .print-item figcaption { padding: 14px calc(var(--edge-l) - var(--gap)) 30px; font-size: clamp(20px, 2.133vw, 30.7px); line-height: 1; }   /* 2/3 of the page title */
+  .panels.dense .print-item figcaption { font-size: clamp(15px, 1.2vw, 20px); padding-bottom: 20px; }
   .panel.print { display: grid; place-items: center; container-type: size; }
   .panel.print .frame { display: block; background: #28221d; padding: clamp(8px, 1.1cqw, 14px); box-shadow: 0 12px 30px rgba(0,0,0,.18), inset 0 0 0 1px rgba(0,0,0,.35); }
   .panel.print .inner { position: relative; }
@@ -176,7 +180,10 @@
   .send { align-self: flex-start; border: 1px solid var(--ink); padding: 10px 20px; font-size: 14px; }
   .send:hover { background: var(--ink); color: var(--paper); }
   .note { font-size: 13px; min-height: 1.4em; margin: 0; }
-  .panel.text .stack { display: flex; flex-direction: column; gap: 28px; }
+  .stack { display: flex; flex-direction: column; gap: 32px; max-width: 34em; }
+  /* text straight on the page, in the right column under the page title */
+  .plain { grid-column: 2; padding: 0 calc(var(--edge-r) - var(--gap)) 0 0; }
+  .plain p { font-size: clamp(16px, 1.25vw, 19px); font-weight: 300; line-height: 1.55; max-width: 32em; margin: 0 0 1em; }
 
   /* ---------- footer: link list + wordmark (every page) ---------- */
   .foot { padding-top: clamp(120px, 14vw, 220px); overflow: hidden; }
@@ -188,6 +195,25 @@
   .foot-links a:hover svg { transform: translate(3px, -3px); }
   .foot-links a:hover .t { color: var(--muted); }
   .wordmark { font-size: min(22.6vw, calc(var(--maxw) * .226)); padding-left: var(--side); line-height: .78; letter-spacing: -0.035em; color: var(--wordmark); font-weight: 400; white-space: nowrap; margin: clamp(80px, 9vw, 140px) 0 0 -0.04em; padding-bottom: .02em; user-select: none; transition: color .35s ease; }
+
+  /* ---------- back to top: small white arrow, top right (blends so it shows on light and dark) ---------- */
+  .to-top { position: fixed; z-index: 25; top: calc(var(--top-h, 64px) + 14px); right: var(--pad-r); width: 34px; height: 34px; display: grid; place-items: center; mix-blend-mode: difference; opacity: 0; transform: translateY(8px); transition: opacity .3s ease, transform .3s ease; }
+  .to-top.show { opacity: 1; transform: none; }
+  .to-top svg { width: 22px; height: 22px; }
+  .to-top:hover svg { transform: translateY(-2px); transition: transform .2s ease; }
+
+  /* ---------- opening: the collection covers in a fast full-screen run ---------- */
+  .intro { position: fixed; inset: 0; z-index: 100; background: #000; transition: opacity .5s ease; cursor: pointer; }
+  .intro img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .intro.done { opacity: 0; pointer-events: none; }
+  html.intro-on { overflow: hidden; }
+  /* while the covers run, the page waits below; then everything slides up into place */
+  html.intro-on .top, html.intro-on .home-head > *, html.intro-on #homeCards > .card:nth-child(-n+2) { opacity: 0; transform: translateY(48px); }
+  html.reveal .top, html.reveal .home-head > *, html.reveal #homeCards > .card:nth-child(-n+2) { transition: opacity 1.4s cubic-bezier(.25,.1,.25,1), transform 1.8s cubic-bezier(.22,1,.36,1); }
+  html.reveal .home-head > :nth-child(1) { transition-delay: .14s; }
+  html.reveal .home-head > :nth-child(2) { transition-delay: .26s; }
+  html.reveal #homeCards > .card:nth-child(1) { transition-delay: .4s; }
+  html.reveal #homeCards > .card:nth-child(2) { transition-delay: .52s; }
 
   /* ---------- phones ---------- */
   @media (max-width: 760px) {
@@ -208,6 +234,7 @@
     .cards.dense .card .label { font-size: 17px; }
     .photos.dense .row { flex-direction: row; }
     .panel { aspect-ratio: 3 / 4; }
+    .plain { grid-column: auto; padding: 24px calc(var(--edge-r) - var(--gap)) 0 calc(var(--edge-l) - var(--gap)); }
     .split-head { grid-template-columns: 1fr auto; row-gap: 10px; padding: 0 var(--pad-r) 24px var(--pad-l); }
     .split-head > :first-child { grid-column: 1 / -1; grid-row: 2; padding-left: 0; font-size: 12px; }
     .split-head > :is(h1, h2):not(:first-child) { grid-column: 1; }
@@ -221,6 +248,17 @@
 </style>
 </head>
 <body data-view="home">
+<!-- opening sequence (once per visit, only when landing on the home page) -->
+<div class="intro" id="intro" aria-hidden="true"><img id="introImg" alt=""></div>
+<script>
+  (function () {
+    let seen = false;
+    try { seen = sessionStorage.getItem('introSeen') === '1'; } catch (_) {}
+    const skip = seen || (location.hash && location.hash !== '#') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (skip) document.getElementById('intro').remove();
+    else document.documentElement.classList.add('intro-on');
+  })();
+</script>
 
 <header class="top">
   <a class="brand" href="#" aria-label="Alberto Bonino Studio, home"><span>A</span><span class="x" aria-hidden="true">lberto&nbsp;</span><span>B</span><span class="x" aria-hidden="true">onino</span><span class="dot" aria-hidden="true"></span><span>Studio</span></a>
@@ -299,13 +337,13 @@
 <!-- ============ ABOUT ============ -->
 <main id="about" hidden>
   <header class="split-head first">
-    <p class="caps">This is me<br>35mm film</p>
+    <p class="caps">Welcome</p>
     <h1>About<span class="idx">( 2 )</span></h1>
     <span aria-hidden="true"></span>
   </header>
   <div class="panels">
     <figure class="panel" role="img" aria-label="Portrait placeholder"></figure>
-    <div class="panel text">
+    <div class="plain">
       <p>I photograph on 35mm film, in black and white and in colour. Most of my pictures start with a single figure or object and a lot of empty space around it: a surfer leaving the water, a lighthouse on a dark coast, a figure floating in grey water.</p>
       <p>Replace this text with your own story: where you are based, how you started, what you look for when you press the shutter.</p>
       <dl class="facts">
@@ -325,7 +363,7 @@
     <span aria-hidden="true"></span>
   </header>
   <div class="panels">
-    <div class="panel text">
+    <div class="plain">
       <div class="stack">
         <div>
           <p class="caps" style="margin-bottom:8px">Email</p>
@@ -345,9 +383,12 @@
         </form>
       </div>
     </div>
-    <figure class="panel"><img src="assets/images/preview/bw/Blurry/R1-02540-0012.webp" alt="Black and white film photograph" loading="lazy" decoding="async"></figure>
   </div>
 </main>
+
+<button class="to-top" id="toTop" type="button" aria-label="Back to the top of the page" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 21V4M5 10.5l7-7 7 7"/></svg>
+</button>
 
 <!-- ============ FOOTER (every page) ============ -->
 <footer class="foot">
@@ -482,14 +523,9 @@
     `<figure class="panel">${w.cover ? `<img src="${w.cover}" alt="" loading="lazy">` : '<span class="soon">Images coming soon</span>'}<figcaption class="panel-cap"${w.cover ? '' : ' style="color:var(--ink);background:none"'}><h3>${w.title}</h3><p>${w.text}</p></figcaption></figure>`).join('');
 
   /* ---------- prints: file names of the photos to show, in order ---------- */
-  const PRINTS = [
-    'R1-06986-0002.webp', 'R1-06987-0027.webp', 'R1-06986-0033.webp', 'R1-02540-0019.webp',
-    'R1-06986-0022.webp', 'R1-06986-0019.webp', 'R1-06986-0016.webp', 'R1-06987-0026.webp',
-    'R1-06987-0021.webp', 'R1-06987-0035.webp',
-  ];
-  document.getElementById('printsList').innerHTML = PRINTS
-    .map(f => ALL.find(p => p.src.endsWith('/' + f))).filter(Boolean)
-    .map(p => `<figure class="panel print"><span class="frame"><span class="inner"><img src="${encodeURI(p.preview || p.src)}" alt="Framed print, ${esc(p.collection)}" loading="lazy" decoding="async" style="aspect-ratio:${p.w}/${p.h}"></span></span></figure>`).join('');
+  /* ---------- prints: every collection's cover as a framed print, name underneath ---------- */
+  document.getElementById('printsList').innerHTML = COLLECTIONS.filter(n => COVERS[n]).map(n =>
+    `<figure class="print-item"><div class="panel print"><span class="frame"><span class="inner"><img src="${encodeURI(COVERS[n])}" alt="Framed print, ${esc(n)}" loading="lazy" decoding="async"></span></span></div><figcaption>${esc(n)}<span class="idx">( ${COLLECTIONS.indexOf(n) + 1} )</span></figcaption></figure>`).join('');
 
   /* ---------- first screen: heading on top, first row of pictures resting on the bottom edge ---------- */
   function fitHeads() {
@@ -523,6 +559,7 @@
     if (view === 'collection') showCollection(bySlug[h.slice(2)]);    // after un-hiding, so the photos load straight away
     else document.title = (TITLES[view] ? TITLES[view] + ' — ' : '') + 'Alberto Bonino Studio';
     document.querySelectorAll('.nav a').forEach(a => a.hash === '#' + view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    document.querySelectorAll('.foot-links li').forEach(li => li.hidden = li.querySelector('a').hash === '#' + view);
     closeNav();
     fitHeads();
     window.scrollTo(0, 0);
@@ -547,6 +584,12 @@
   const topBar = document.querySelector('.top');
   function setTopH() { root.style.setProperty('--top-h', topBar.offsetHeight + 'px'); }
   setTopH(); window.addEventListener('resize', setTopH);
+  const toTop = document.getElementById('toTop');
+  toTop.hidden = false;
+  toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotionMQ.matches ? 'auto' : 'smooth' }));
+  const reduceMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function updateToTop() { const on = window.scrollY > innerHeight * 0.9; toTop.classList.toggle('show', on); toTop.tabIndex = on ? 0 : -1; }
+  window.addEventListener('scroll', updateToTop, { passive: true }); updateToTop();
   let lastY = window.scrollY, ticking = false;
   window.addEventListener('scroll', () => {
     if (ticking) return; ticking = true;
@@ -558,6 +601,44 @@
   }, { passive: true });
 
   route();
+  playIntro();
+
+  /* ---------- opening sequence: covers flash by, then the site fades in ---------- */
+  function playIntro() {
+    const box = document.getElementById('intro');
+    if (!box) return;
+    try { sessionStorage.setItem('introSeen', '1'); } catch (_) {}
+    const img = document.getElementById('introImg');
+    const list = COLLECTIONS.map(n => COVERS[n]).filter(Boolean).map(s => s.replace(/\.webp$/, '-s.webp'));
+    let finished = false;
+    const finish = () => {
+      if (finished) return; finished = true;
+      const root = document.documentElement;
+      root.classList.add('reveal');                       // switch transitions on, then let the page slide up
+      box.classList.add('done');
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('intro-on')));
+      setTimeout(() => { box.remove(); root.classList.remove('reveal'); }, 2600);
+    };
+    box.addEventListener('click', finish);                       // tap / click skips it
+    if (!list.length) return finish();
+    // load all covers (max 2.5 s), then show the ones that arrived
+    const loaded = [];
+    const loads = list.map(src => new Promise(res => {
+      const i = new Image(); i.onload = () => { loaded.push(src); res(); }; i.onerror = res; i.src = src;
+    }));
+    Promise.race([Promise.all(loads), new Promise(r => setTimeout(r, 2500))]).then(() => {
+      const run = list.filter(s => loaded.includes(s));
+      if (!run.length) return finish();
+      let k = 0;
+      const tick = () => {
+        if (finished) return;
+        img.src = run[k];
+        if (k === run.length - 1) return setTimeout(finish, 300);   // hold the last one a moment
+        k++; setTimeout(tick, 65);
+      };
+      tick();
+    });
+  }
 })();
 </script>
 </body>

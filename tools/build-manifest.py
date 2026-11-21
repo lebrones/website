@@ -93,11 +93,15 @@ for name in names:
     rel = f"{PREVIEW}/covers/{slug}.webp"
     out = os.path.join(ROOT, rel)
     meta = out + ".src"
-    if not os.path.exists(out) or open(meta).read() != pick["src"] if os.path.exists(meta) else True:
+    small = out[:-5] + "-s.webp"   # light copy for the opening sequence
+    stale = not os.path.exists(out) or not os.path.exists(small) or not os.path.exists(meta) or open(meta).read() != pick["src"]
+    if stale:
         os.makedirs(os.path.dirname(out), exist_ok=True)
         im = Image.open(src_path).convert("RGB").crop(film_box(src_path))
         im.thumbnail((1800, 1800), Image.LANCZOS)
         im.save(out, "WEBP", quality=82)
+        im.thumbnail((1100, 1100), Image.LANCZOS)
+        im.save(small, "WEBP", quality=62)
         open(meta, "w").write(pick["src"])
     cover_paths[name] = rel
 
