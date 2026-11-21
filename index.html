@@ -5,249 +5,301 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Alberto Bonino — Photography</title>
 <meta name="description" content="Film photography by Alberto Bonino, in black and white and colour.">
-<script src="assets/data/photos.js?v=1794695216"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+<script>
+  // light / dark: a saved choice wins, otherwise follow the system setting
+  try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (_) {}
+</script>
+<script src="assets/data/photos.js?v=1795264403"></script>
 <style>
   :root {
     --paper: #ffffff;
     --ink: #111111;
-    --muted: #a0a0a0;
-    --line: #dddddd;
+    --muted: #6f6f6f;
+    --line: #dcdcdc;
     --empty: #ececec;
-    --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    --pad-l: max(16px, env(safe-area-inset-left, 0px));
-    --pad-r: max(16px, env(safe-area-inset-right, 0px));
+    --wordmark: #d4d4d4;
+    --accent: #e10600;
+    --font: "Roboto", "Helvetica Neue", Arial, sans-serif;
+    --mono: "Roboto Mono", ui-monospace, monospace;
+    /* content is full width up to --maxw (bigger than any laptop / 1920px screen); beyond that it stays centred */
+    --maxw: 2240px;
+    --side: max(0px, (100vw - var(--maxw)) / 2);
+    --edge-l: max(16px, env(safe-area-inset-left, 0px));
+    --edge-r: max(16px, env(safe-area-inset-right, 0px));
+    --pad-l: calc(var(--edge-l) + var(--side));
+    --pad-r: calc(var(--edge-r) + var(--side));
     --pad-t: max(14px, env(safe-area-inset-top, 0px));
-    --pad-b: max(14px, env(safe-area-inset-bottom, 0px));
+    --gap: 6px;
     color-scheme: light;
   }
-  @media (min-width: 900px) {
-    :root { --pad-l: max(36px, env(safe-area-inset-left, 0px)); --pad-r: max(36px, env(safe-area-inset-right, 0px)); --pad-t: 26px; --pad-b: 28px; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --paper: #000; --ink: #f2f2f2; --muted: #8a8a8a; --line: #2e2e2e; --empty: #151515; --wordmark: #555; color-scheme: dark; }
   }
+  :root[data-theme="dark"] { --paper: #000; --ink: #f2f2f2; --muted: #8a8a8a; --line: #2e2e2e; --empty: #151515; --wordmark: #555; color-scheme: dark; }
+  @media (min-width: 900px) {
+    :root { --edge-l: max(36px, env(safe-area-inset-left, 0px)); --edge-r: max(36px, env(safe-area-inset-right, 0px)); --pad-t: 24px; }
+  }
+  @media (max-width: 760px) { :root { --gap: 4px; } }
 
   *, *::before, *::after { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--paper); color: var(--ink); }
-  html { scroll-snap-type: y proximity; }
-  body { font-family: var(--font); font-size: 16px; line-height: 1.4; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  html, body { margin: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.4; -webkit-font-smoothing: antialiased; overflow-x: clip; transition: background-color .35s ease, color .35s ease; }
   a { color: inherit; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   :focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
-  .views button:focus, .side button:focus, .brand:focus { outline: none; }
   img { display: block; }
+  [hidden] { display: none !important; }
 
-  /* ---------- top bar: name · List/Gallery · links ---------- */
+  /* small monospace counter: ( 1 ), ( ALL ) */
+  .idx { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; vertical-align: top; position: relative; top: -.2em; margin-left: 1.4em; white-space: nowrap; font-weight: 400; }
+  .caps { font-size: 15px; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); line-height: 1.35; margin: 0; }
+
+  /* ---------- top bar: brand · theme icons (centre) · links ---------- */
   .top {
     position: fixed; z-index: 30; inset: 0 0 auto; background: var(--paper); color: var(--ink);
     display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
-    padding: var(--pad-t) var(--pad-r) 14px var(--pad-l);
-    transition: transform .3s ease, background .35s ease, color .35s ease;
+    padding: var(--pad-t) var(--pad-r) 16px var(--pad-l);
+    transition: transform .3s ease, background-color .35s ease, color .35s ease;
   }
   .top.hidden { transform: translateY(-100%); }
-  .top > * { pointer-events: auto; }
-  .brand, .views button, .nav a { font-size: 17px; font-weight: 500; }
-  .brand { text-decoration: none; justify-self: start; line-height: 1; text-transform: uppercase; color: inherit; }
-  .views { display: flex; gap: 18px; justify-self: center; }
-  .views button { color: var(--muted); text-transform: uppercase; }
-  .views button[aria-pressed="true"] { color: var(--ink); }
-  .views button:hover { color: var(--ink); }
-  .nav { display: flex; gap: 20px; justify-self: end; }
-  .nav a { text-decoration: none; text-transform: uppercase; color: inherit; }
-  .nav a[aria-current="page"] { font-weight: 600; }
+  .brand { justify-self: start; font-size: 24px; font-weight: 400; text-decoration: none; line-height: 1.1; white-space: nowrap; display: inline-flex; align-items: baseline; }
+  /* "AB" opens into "Alberto Bonino" on hover */
+  .brand .x { display: inline-block; overflow: hidden; max-width: 0; white-space: pre; vertical-align: bottom; opacity: 0; transition: max-width .6s cubic-bezier(.65,0,.25,1), opacity .45s ease; }
+  .brand .dot { display: inline-block; width: .3em; height: .3em; border-radius: 50%; background: currentColor; margin: 0 .4em; align-self: center; transition: background-color .35s ease, transform .35s ease; }
+  .brand:hover .x, .brand:focus-visible .x { max-width: 5em; opacity: 1; }
+  .brand:hover .dot, .brand:focus-visible .dot { background: var(--accent); transform: scale(1.15); }
+
+  .theme { display: flex; gap: 14px; justify-self: center; }
+  .theme button { display: grid; place-items: center; width: 28px; height: 28px; color: var(--muted); transition: color .2s ease; }
+  .theme button:hover, .theme button[aria-pressed="true"] { color: var(--ink); }
+
+  .right { justify-self: end; display: flex; align-items: center; gap: 20px; }
+  .nav { display: flex; gap: 30px; }
+  .nav a { text-decoration: none; text-transform: uppercase; font-size: 17px; letter-spacing: .01em; }
+  .nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 5px; }
   .nav a:hover { color: var(--muted); }
-  .nav-toggle { display: none; background: none; border: 0; padding: 4px; color: inherit; cursor: pointer; justify-self: end; }
+  .nav-toggle { display: none; padding: 4px; }
   .nav-toggle svg { display: block; }
-  .mobile-tone { display: none; }
-  body:not([data-view="home"]) .views { visibility: hidden; }
-
-  /* top bar floating over the hero: transparent + light text */
-  body[data-view="home"] .top.over-hero { background: transparent; color: #fff; }
-  body[data-view="home"] .top.over-hero .views button { color: rgba(255,255,255,.55); }
-  body[data-view="home"] .top.over-hero .views button[aria-pressed="true"],
-  body[data-view="home"] .top.over-hero .views button:hover { color: #fff; }
-  body[data-view="home"] .top.over-hero .nav a:hover { color: rgba(255,255,255,.65); }
-
-  /* ---------- opening sequence: a rapid run of photos, landing on a vertical one ---------- */
-  .flash { position: fixed; z-index: 25; inset: 0; background: var(--paper); display: grid; place-items: center; padding-top: 32px; transition: opacity .7s ease; }
-  .flash[hidden] { display: none; }
-  .flash img { max-width: min(50vw, 1000px); max-height: calc(100vh - 160px); max-height: calc(100svh - 160px); width: auto; height: auto; }
-  .flash img[data-empty] { visibility: hidden; }
-  .flash.done { opacity: 0; pointer-events: none; }
-  @media (max-width: 760px) { .flash img { max-width: calc(100vw - 32px); max-height: calc(100svh - 190px); } }
-
-  /* ---------- fullscreen hero: a photo behind, collections listed over it ---------- */
-  .hero-section { position: relative; min-height: 100svh; margin: 0; overflow: hidden; background: #0a0a0a; }
-  .hero-bg { position: absolute; inset: 0; z-index: 0; }
-  .hero-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .9s ease; background: #0a0a0a; }
-  .hero-layer.active { opacity: 1; }
-  .hero-overlay { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.15) 30%, rgba(0,0,0,.25) 55%, rgba(0,0,0,.7) 100%); }
-  .hero-content { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--pad-l) clamp(32px, 6vh, 72px) var(--pad-l); color: #fff; pointer-events: none; }
-  .hero-content > * { pointer-events: auto; }
-  .hero-collections {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: clamp(14px, 1.6vw, 24px) clamp(18px, 2vw, 40px);
-    max-width: 1600px;
+  /* collection pages use the hamburger at every width, like the design */
+  body[data-view="collection"] .nav { display: none; }
+  body[data-view="collection"] .nav-toggle { display: block; }
+  .nav.open {
+    display: flex !important; flex-direction: column; align-items: flex-end;
+    position: fixed; top: var(--top-h, 64px); left: 0; width: 100vw;
+    height: calc(100svh - var(--top-h, 64px)); z-index: 29;
+    background: var(--paper); padding: 24px var(--pad-r); gap: 18px;
   }
-  .hero-coll { cursor: pointer; color: rgba(255,255,255,.88); font: 500 clamp(14px, 1.15vw, 17px)/1.3 var(--font); letter-spacing: 0.005em; text-decoration: none; transition: color .25s ease, opacity .25s ease; background: none; border: 0; padding: 0; text-align: left; display: block; }
-  .hero-collections:hover .hero-coll:not(:hover) { opacity: .45; }
-  .hero-coll:hover { color: #fff; }
-  .hero-coll:focus-visible { outline: 1px solid rgba(255,255,255,.7); outline-offset: 4px; }
-  .hero-coll-meta { display: block; font-size: 12px; font-weight: 400; color: rgba(255,255,255,.6); margin-top: 4px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .nav.open a { font-size: 24px; }
 
-  /* ---------- gallery: 2H pair + 1H full + 3V triple, repeating ---------- */
-  .gallery { padding: 0 var(--pad-r) 160px var(--pad-l); }
-  .gallery-grid { display: flex; flex-direction: column; align-items: center; gap: clamp(72px, 9vw, 150px); }
-  .gallery-grid > * { width: 100%; max-width: 1920px; }
-  .intro { min-height: 50vh; min-height: 50svh; padding: calc(var(--pad-t) + 72px) 0 clamp(36px, 5vh, 64px); display: flex; flex-direction: column; justify-content: flex-end; }
-  .intro h2 { font-size: clamp(44px, 6vw, 92px); font-weight: 500; line-height: 1; letter-spacing: -0.02em; margin: 0 0 20px; }
-  .intro p { font-size: 17px; font-weight: 400; line-height: 1.45; max-width: 36em; margin: 0; color: var(--muted); }
-  .gallery figure { margin: 0; min-width: 0; position: relative; }
-  .gallery img { width: 100%; height: auto; aspect-ratio: var(--r); background: var(--empty); display: block; }
-  .gallery figcaption { position: absolute; left: calc(100% + 16px); bottom: -3px; white-space: nowrap; font-family: var(--font); font-size: 13px; line-height: 1.4; color: var(--muted); }
-  .coll { display: flex; flex-direction: column; align-items: center; gap: clamp(72px, 9vw, 150px); width: 100%; max-width: 1920px; }
-  .coll + .coll { margin-top: clamp(96px, 12vw, 180px); }
-  .coll-head { width: 100%; max-width: 1280px; text-align: left; padding: 0 clamp(16px, 4vw, 64px); margin-bottom: clamp(24px, 3vw, 48px); align-self: center; }
-  .coll-head h2 { font-size: clamp(28px, 3.4vw, 48px); font-weight: 500; letter-spacing: -0.01em; line-height: 1.1; margin: 0; }
-  .coll-head p { font-size: 15px; line-height: 1.55; color: var(--muted); max-width: 42em; margin: 10px 0 0; }
-  .gallery-row { display: flex; width: 100%; }
-  .gallery-row.pair { gap: clamp(16px, 2vw, 32px); }
-  .gallery-row.pair > figure { flex: var(--r) 1 0; }
-  .gallery-row.triple { gap: clamp(16px, 2vw, 32px); }
-  .gallery-row.triple > figure { flex: var(--r) 1 0; }
+  /* ---------- home head: centred in the first screen ---------- */
+  /* home head takes the screen minus the first row of cards, so those two cards sit fully visible at the bottom */
+  .home-head { --row1: calc((min(100vw, var(--maxw)) - 3 * var(--gap)) * 9 / 32);
+    height: max(240px, calc(100vh - var(--row1))); height: max(240px, calc(100svh - var(--row1)));
+    display: flex; flex-direction: column; justify-content: center; padding: calc(var(--pad-t) + 40px) var(--pad-l) 0; }
+  /* grids stop growing on very large screens */
+  .split-head, .cards, .photos, .panels { width: 100%; max-width: var(--maxw); margin-inline: auto; }
+  .home-head h1, .split-head h1, .split-head h2 { font-weight: 400; letter-spacing: -0.01em; line-height: 1; margin: 0; }
+  .home-head h1 { font-size: clamp(40px, 4.4vw, 64px); margin-bottom: 18px; }
 
+  /* left caption · centred title · right icon (collection, prints, about, work, contact) */
+  .split-head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; align-content: end; column-gap: var(--gap); padding: 0 var(--gap) 28px; }
+  .split-head > :first-child { grid-column: 1; grid-row: 1; padding-left: calc(var(--edge-l) - var(--gap)); }
+  .split-head > :not(:first-child) { grid-column: 2; grid-row: 1; }
+  .split-head h1, .split-head h2 { font-size: clamp(30px, 3.2vw, 46px); justify-self: start; }
+  .split-head .corner { justify-self: end; color: var(--muted); display: block; padding: 4px; margin: 0 calc(var(--edge-r) - var(--gap) - 4px) 4px 0; }
+  .corner .out { display: none; }
+  .corner[aria-pressed="true"] .in { display: none; }
+  .corner[aria-pressed="true"] .out { display: block; }
+  .split-head .corner:hover { color: var(--ink); }
+  .split-head.first { padding-top: calc(var(--pad-t) + 120px); }   /* min-height set by fitHeads() so the first row ends at the bottom of the screen */
 
-  /* ---------- inner pages ---------- */
-  .page { min-height: 100vh; padding: calc(var(--pad-t) + 110px) var(--pad-r) 96px var(--pad-l); }
-  .page[hidden], main[hidden], .list[hidden], .gallery[hidden] { display: none !important; }
-  .eyebrow { font-size: 13px; color: var(--muted); margin: 0 0 18px; }
-  .page h1 { font-size: clamp(32px, 5vw, 68px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; margin: 0 0 48px; }
-  .about { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 80px); align-items: start; max-width: 1200px; }
-  .about .portrait { aspect-ratio: 3 / 4; background: var(--empty); max-width: 420px; }
-  .about p { font-size: 18px; line-height: 1.55; max-width: 34em; margin: 0 0 1em; }
-  .facts { margin-top: 40px; display: grid; grid-template-columns: max-content 1fr; gap: 10px 32px; font-size: 15px; max-width: 36em; }
+  /* ---------- collection cards: 16:9 on desktop, 3:4 on phones ---------- */
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); padding: 0 var(--gap); }
+  .card { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--empty); color: #fff; text-decoration: none; }
+  .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .card .go { position: absolute; z-index: 2; top: clamp(12px, 1.4vw, 22px); right: clamp(12px, 1.4vw, 22px); width: clamp(16px, 1.35vw, 24px); height: auto; opacity: 0; transition: opacity .25s ease; filter: drop-shadow(0 0 1.5px rgba(0,0,0,.18)); }
+  .card:hover .go, .card:focus-visible .go { opacity: 1; }
+  /* denser view (the corner button): more, smaller cards per row */
+  .cards.dense, .panels.dense { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cards.dense .card .label { font-size: clamp(16px, 1.3vw, 22px); }
+  .photos.dense .row > figure { flex: var(--r) 1 0 !important; width: auto !important; }
+  .card .label { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; font-size: clamp(22px, 2.2vw, 32px); font-weight: 400; text-shadow: 0 1px 14px rgba(0,0,0,.25); }
+  .card .label span { display: inline-block; }
+
+  /* ---------- collection page: photos ---------- */
+  .photos { display: flex; flex-direction: column; gap: var(--gap); padding: 0 var(--gap); }
+  .row { display: flex; gap: var(--gap); }
+  .row > figure { flex: var(--r) 1 0; margin: 0; min-width: 0; }
+  .row img { width: 100%; height: auto; aspect-ratio: var(--r); background: var(--empty); }
+  .row.single.v { justify-content: center; }
+  .row.single.v > figure { flex: 0 1 auto; width: min(100%, calc(92svh * var(--r))); }
+  .others { margin-top: clamp(120px, 14vw, 220px); }
+
+  /* ---------- inner pages: two large panels side by side ---------- */
+  .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); padding: 0 var(--gap); }
+  .panel { position: relative; aspect-ratio: 4 / 3; background: var(--empty); margin: 0; overflow: hidden; }
+  .panel > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .panel.text { display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(24px, 3.4vw, 56px); overflow: visible; }
+  .panel.text p { font-size: clamp(16px, 1.25vw, 19px); font-weight: 300; line-height: 1.55; max-width: 32em; margin: 0 0 1em; }
+  .panel .panel-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 20px; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.45)); }
+  .panel .panel-cap h3 { font-size: clamp(18px, 1.6vw, 24px); font-weight: 400; margin: 0 0 4px; }
+  .panel .panel-cap p { font-size: 14px; margin: 0; opacity: .8; max-width: 34em; }
+  .panel .soon { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+  /* prints: framed photo sitting on the panel */
+  .panels > .panel { align-self: stretch; }                 /* a tall text card keeps its neighbour the same height */
+  .panel.print { display: grid; place-items: center; container-type: size; }
+  .panel.print .frame { display: block; background: #28221d; padding: clamp(8px, 1.1cqw, 14px); box-shadow: 0 12px 30px rgba(0,0,0,.18), inset 0 0 0 1px rgba(0,0,0,.35); }
+  .panel.print .inner { position: relative; }
+  .panel.print img { display: block; width: auto; height: auto; max-height: 68cqh; max-width: 74cqw; }
+  .panel.print .inner::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 2px 2px 4px rgba(0,0,0,.28), inset -1px -1px 2px rgba(0,0,0,.12); }
+  .facts { margin: 8px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 28px; font-size: 14px; }
   .facts dt { color: var(--muted); }
   .facts dd { margin: 0; }
-  .work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px clamp(20px, 3vw, 48px); max-width: 1400px; }
-  .work-grid figure { margin: 0; }
-  .work-grid .ph { aspect-ratio: 3 / 2; width: 100%; object-fit: cover; background: var(--empty); display: grid; place-items: center; color: var(--muted); font-size: 13px; }
-  .work-grid figcaption { margin-top: 14px; }
-  .work-grid h2 { font-size: clamp(20px, 1.8vw, 26px); font-weight: 500; line-height: 1.2; margin: 0 0 8px; }
-  .work-grid p { font-size: 15px; line-height: 1.5; color: var(--muted); margin: 0; max-width: 34em; }
-  .contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.85fr); gap: clamp(32px, 5vw, 80px); max-width: 1400px; align-items: start; }
-  .contact-photo { margin: 0; }
-  .contact-photo img { width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; background: var(--empty); }
-  .contact .mail { font-size: clamp(20px, 2.4vw, 30px); user-select: all; word-break: break-all; }
-  .copy { margin-top: 14px; font-size: 14px; color: var(--muted); }
+  .mail { font-size: clamp(20px, 2.2vw, 30px); user-select: all; word-break: break-all; margin-bottom: 4px; }
+  .copy { font-size: 14px; color: var(--muted); }
   .copy:hover { color: var(--ink); }
-  form { display: flex; flex-direction: column; gap: 22px; }
-  label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
-  input, textarea { font: inherit; font-size: 17px; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 8px 0; border-radius: 0; }
+  form { display: flex; flex-direction: column; gap: 18px; width: 100%; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+  input, textarea { font: inherit; font-size: 16px; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 6px 0; border-radius: 0; }
   input:focus, textarea:focus { outline: none; border-bottom-color: var(--ink); }
-  textarea { resize: vertical; min-height: 110px; }
-  .send { align-self: flex-start; border: 1px solid var(--ink); padding: 12px 22px; font-size: 15px; }
+  textarea { resize: vertical; min-height: 70px; }
+  .send { align-self: flex-start; border: 1px solid var(--ink); padding: 10px 20px; font-size: 14px; }
   .send:hover { background: var(--ink); color: var(--paper); }
-  .note { font-size: 14px; min-height: 1.4em; margin: 0; }
+  .note { font-size: 13px; min-height: 1.4em; margin: 0; }
+  .panel.text .stack { display: flex; flex-direction: column; gap: 28px; }
 
-  /* ---------- prints: same layout as the home gallery, each photo in a thin dark wooden frame ---------- */
-  .print .frame { display: block; background: #28221d; padding: 3.8%;            /* moulding: 3.8% of the short side */
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35); }
-  .print.h .frame { padding: calc(3.8% / var(--r)); }                               /* frame turned on its side */
-  .print .inner { position: relative; aspect-ratio: var(--r); }
-  .print .inner img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; background: var(--empty); }
-  .print .inner::after { content: ""; position: absolute; inset: 0; pointer-events: none;   /* a little depth where glass meets wood */
-    box-shadow: inset 2px 2px 4px rgba(0, 0, 0, .28), inset -1px -1px 2px rgba(0, 0, 0, .12); }
-  .prints .gallery-row.single { max-width: min(60%, calc(50svh * var(--a))); }      /* prints sit smaller than photos */
-  .prints .gallery-row:not(.single) { max-width: min(100%, calc(50svh * var(--a) + var(--g))); }
-  .prints figure { cursor: default; }
-  @media (max-width: 600px) { .prints .gallery-row.single, .prints .gallery-row:not(.single) { max-width: 100%; } }
-
-  footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 24px var(--pad-r) calc(var(--pad-b) + 8px) var(--pad-l); font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
+  /* ---------- footer: link list + wordmark (every page) ---------- */
+  .foot { padding-top: clamp(120px, 14vw, 220px); overflow: hidden; }
+  .foot-links { list-style: none; margin: 0; padding: 0; }
+  .foot-links a { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 16px; padding: 18px var(--pad-r) 8px var(--pad-l); border-bottom: 1px solid var(--line); text-decoration: none; }
+  .foot-links .t { font-size: clamp(20px, 1.9vw, 28px); line-height: 1; justify-self: start; }
+  .foot-links .caps { padding-bottom: 2px; }
+  .foot-links svg { justify-self: end; transition: transform .25s ease; }
+  .foot-links a:hover svg { transform: translate(3px, -3px); }
+  .foot-links a:hover .t { color: var(--muted); }
+  .wordmark { font-size: min(22.6vw, calc(var(--maxw) * .226)); padding-left: var(--side); line-height: .78; letter-spacing: -0.035em; color: var(--wordmark); font-weight: 400; white-space: nowrap; margin: clamp(80px, 9vw, 140px) 0 0 -0.04em; padding-bottom: .02em; user-select: none; transition: color .35s ease; }
 
   /* ---------- phones ---------- */
   @media (max-width: 760px) {
-    .top { grid-template-columns: 1fr auto; padding-bottom: 12px; }
-    .brand { font-size: 15px; }
-    .nav a { font-size: 15px; }
-    .views { display: none; }
+    .top { grid-template-columns: 1fr auto auto; gap: 10px; }   /* no room to centre: icons sit beside the menu */
+    .brand { font-size: 18px; }
+    .brand .x { max-width: 5em; opacity: 1; }        /* no hover on touch: show the full name */
+    .theme { gap: 4px; }
+    .theme button { width: 26px; height: 26px; }
+    .right { gap: 10px; }
     .nav { display: none; }
-    .nav.open {
-      display: flex; flex-direction: column; align-items: flex-end;
-      position: fixed; top: var(--top-h, 64px); left: 0; width: 100vw;
-      height: calc(100svh - var(--top-h, 64px)); z-index: 29;
-      background: var(--paper); padding: 16px var(--pad-r);
-      gap: 14px;
-    }
     .nav-toggle { display: block; }
-    .mobile-tone {
-      display: flex; gap: 18px; padding: 28px var(--pad-l) 0; justify-content: flex-start;
-    }
-    .mobile-tone button {
-      color: var(--muted); text-transform: uppercase; font-size: 15px; font-weight: 500;
-      background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit;
-    }
-    .mobile-tone button[aria-pressed="true"] { color: var(--ink); }
-    .hero-collections { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
-    .gallery { padding: 32px var(--pad-r) 96px var(--pad-l); }
-    .intro { padding-top: calc(var(--pad-t) + 96px); }
-    .about, .contact { grid-template-columns: 1fr; }
-    .contact-photo { max-width: 420px; }
-    .work-grid { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 600px) {
-    .gallery-row.triple, .gallery-row.pair { flex-direction: column; gap: 14px; }
-    .gallery-row.triple > figure, .gallery-row.pair > figure { flex: none; }
+    .home-head h1 { font-size: 34px; margin-bottom: 10px; }
+    .home-head .caps { font-size: 12px; }
+    .cards, .panels { grid-template-columns: 1fr; }
+    .card { aspect-ratio: 3 / 4; }
+    .home-head { --row1: calc((100vw - 2 * var(--gap)) * 4 / 3); padding-top: calc(var(--pad-t) + 30px); }
+    .card .label { font-size: 28px; }
+    .cards.dense, .panels.dense { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cards.dense .card .label { font-size: 17px; }
+    .photos.dense .row { flex-direction: row; }
+    .panel { aspect-ratio: 3 / 4; }
+    .split-head { grid-template-columns: 1fr auto; row-gap: 10px; padding: 0 var(--pad-r) 24px var(--pad-l); }
+    .split-head > :first-child { grid-column: 1 / -1; grid-row: 2; padding-left: 0; font-size: 12px; }
+    .split-head > :is(h1, h2):not(:first-child) { grid-column: 1; }
+    .split-head > :not(:first-child):not(h1):not(h2) { grid-column: 2; margin-right: 0; }
+    .split-head.first { padding-top: calc(var(--pad-t) + 110px); }
+    .photos .row { flex-direction: column; }
+    .photos .row > figure { flex: none; width: 100% !important; }
+    .foot-links a { grid-template-columns: 1fr auto; }
+    .foot-links .caps { display: none; }
   }
 </style>
 </head>
 <body data-view="home">
 
 <header class="top">
-  <a class="brand" href="#" aria-label="Alberto Bonino Studio">Alberto Bonino Studio</a>
-  <div class="views" role="group" aria-label="Tone">
-    <button data-tone="bw" aria-pressed="true">B&amp;W</button>
-    <button data-tone="color" aria-pressed="false">Colors</button>
+  <a class="brand" href="#" aria-label="Alberto Bonino Studio, home"><span>A</span><span class="x" aria-hidden="true">lberto&nbsp;</span><span>B</span><span class="x" aria-hidden="true">onino</span><span class="dot" aria-hidden="true"></span><span>Studio</span></a>
+  <div class="theme" role="group" aria-label="Colour theme">
+    <button type="button" data-set-theme="light" aria-label="Light mode" aria-pressed="false">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="3.4"/><path d="M9 1.5v1.8M9 14.7v1.8M1.5 9h1.8M14.7 9h1.8M3.7 3.7l1.3 1.3M13 13l1.3 1.3M3.7 14.3 5 13M13 5l1.3-1.3"/></svg>
+    </button>
+    <button type="button" data-set-theme="dark" aria-label="Dark mode" aria-pressed="false">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 11.2A6.6 6.6 0 0 1 6.8 2.8a6.6 6.6 0 1 0 8.4 8.4Z"/></svg>
+    </button>
   </div>
-  <nav class="nav" id="mainNav" aria-label="Main">
-    <a href="#contact">Contact</a>
-    <a href="#about">About</a>
-    <a href="#work">Work</a>
-    <a href="#prints">Prints</a>
-  </nav>
-  <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="mainNav">
-    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square">
-      <line x1="3" y1="8" x2="19" y2="8"/>
-      <line x1="3" y1="14" x2="19" y2="14"/>
-    </svg>
-  </button>
+  <div class="right">
+    <nav class="nav" id="mainNav" aria-label="Main">
+      <a href="#prints">Prints</a>
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="mainNav">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square">
+        <line x1="3" y1="10" x2="21" y2="10"/>
+        <line x1="3" y1="14" x2="21" y2="14"/>
+      </svg>
+    </button>
+  </div>
 </header>
 
-<!-- ============ HOME ============ -->
+<!-- ============ HOME: all collections ============ -->
 <main id="home">
-  <section class="hero-section" id="heroSection">
-    <div class="hero-bg" aria-hidden="true">
-      <img class="hero-layer" id="heroBgA" alt="" decoding="async">
-      <img class="hero-layer" id="heroBgB" alt="" decoding="async">
-    </div>
-    <div class="hero-overlay" aria-hidden="true"></div>
-    <div class="hero-content">
-      <nav class="hero-collections" id="heroCollections" aria-label="Collections"></nav>
-    </div>
-  </section>
-  <div class="mobile-tone" role="group" aria-label="Tone">
-    <button data-tone="bw" aria-pressed="true">B&amp;W</button>
-    <button data-tone="color" aria-pressed="false">Colors</button>
-  </div>
-  <section class="gallery" id="gallery" aria-label="All photographs">
-    <div class="gallery-grid" id="galleryGrid"></div>
+  <header class="home-head">
+    <h1>All Collections<span class="idx">( ALL )</span></h1>
+    <p class="caps">Film — Random Access Memory</p>
+  </header>
+  <div class="cards" id="homeCards"></div>
+</main>
+
+<!-- ============ COLLECTION PAGE ============ -->
+<main id="collection" hidden>
+  <header class="split-head first">
+    <p class="caps" id="collCaption"></p>
+    <h1 id="collTitle"></h1>
+    <button class="corner" type="button" data-dense="collPhotos" aria-pressed="false" aria-label="More per row"><svg class="in" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13 1v8h8M1 13h8v8"/></svg><svg class="out" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M15 1h6v6M7 21H1v-6"/></svg></button>
+  </header>
+  <div class="photos" id="collPhotos"></div>
+
+  <section class="others" aria-label="Other collections">
+    <header class="split-head">
+      <p class="caps">Film — Random Access Memory</p>
+      <h2>Other collections<span class="idx">( ALL )</span></h2>
+      <button class="corner" type="button" data-dense="otherCards" aria-pressed="false" aria-label="More per row"><svg class="in" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13 1v8h8M1 13h8v8"/></svg><svg class="out" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M15 1h6v6M7 21H1v-6"/></svg></button>
+    </header>
+    <div class="cards" id="otherCards"></div>
   </section>
 </main>
 
+<!-- ============ PRINTS ============ -->
+<main id="prints" hidden>
+  <header class="split-head first">
+    <p class="caps">Print print print<br>Framed, on request</p>
+    <h1>Prints<span class="idx">( 1 )</span></h1>
+    <button class="corner" type="button" data-dense="printsList" aria-pressed="false" aria-label="More per row"><svg class="in" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13 1v8h8M1 13h8v8"/></svg><svg class="out" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M15 1h6v6M7 21H1v-6"/></svg></button>
+  </header>
+  <div class="panels" id="printsList"></div>
+</main>
+
+<!-- ============ WORK ============ -->
+<main id="work" hidden>
+  <header class="split-head first">
+    <p class="caps">Work work work<br>Photography and design</p>
+    <h1>Work<span class="idx">( 3 )</span></h1>
+    <button class="corner" type="button" data-dense="workGrid" aria-pressed="false" aria-label="More per row"><svg class="in" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13 1v8h8M1 13h8v8"/></svg><svg class="out" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M15 1h6v6M7 21H1v-6"/></svg></button>
+  </header>
+  <div class="panels" id="workGrid"></div>
+</main>
+
 <!-- ============ ABOUT ============ -->
-<section class="page" id="about" hidden>
-  <p class="eyebrow">About</p>
-  <h1>Alberto Bonino</h1>
-  <div class="about">
-    <div class="portrait" role="img" aria-label="Portrait placeholder"></div>
-    <div>
+<main id="about" hidden>
+  <header class="split-head first">
+    <p class="caps">This is me<br>35mm film</p>
+    <h1>About<span class="idx">( 2 )</span></h1>
+    <span aria-hidden="true"></span>
+  </header>
+  <div class="panels">
+    <figure class="panel" role="img" aria-label="Portrait placeholder"></figure>
+    <div class="panel text">
       <p>I photograph on 35mm film, in black and white and in colour. Most of my pictures start with a single figure or object and a lot of empty space around it: a surfer leaving the water, a lighthouse on a dark coast, a figure floating in grey water.</p>
       <p>Replace this text with your own story: where you are based, how you started, what you look for when you press the shutter.</p>
       <dl class="facts">
@@ -257,211 +309,162 @@
       </dl>
     </div>
   </div>
-</section>
-
-<!-- ============ WORK ============ -->
-<section class="page" id="work" hidden>
-  <p class="eyebrow">Work</p>
-  <h1>Projects</h1>
-  <div class="work-grid" id="workGrid"></div>
-</section>
-
-<!-- ============ PRINTS ============ -->
-<section class="gallery prints" id="prints" hidden>
-  <header class="intro"><h2>Prints</h2><p>A selection of the photographs as framed prints. For sizes and availability, get in touch.</p></header>
-  <div class="gallery-grid" id="printsList"></div>
-</section>
+</main>
 
 <!-- ============ CONTACT ============ -->
-<section class="page" id="contact" hidden>
-  <p class="eyebrow">Contact</p>
-  <h1>Let's work together</h1>
-  <div class="contact">
-    <div>
-      <p class="eyebrow">Email</p>
-      <div class="mail" id="mail">hello@albertobonino.com</div>
-      <button class="copy" id="copyBtn">Copy address</button>
-      <p class="eyebrow" style="margin-top:40px">Instagram</p>
-      <div class="mail">@albertobonino</div>
+<main id="contact" hidden>
+  <header class="split-head first">
+    <p class="caps">Reach out<br>Prints, commissions, hello</p>
+    <h1>Contact<span class="idx">( 4 )</span></h1>
+    <span aria-hidden="true"></span>
+  </header>
+  <div class="panels">
+    <div class="panel text">
+      <div class="stack">
+        <div>
+          <p class="caps" style="margin-bottom:8px">Email</p>
+          <div class="mail" id="mail">hello@albertobonino.com</div>
+          <button class="copy" id="copyBtn">Copy address</button>
+        </div>
+        <div>
+          <p class="caps" style="margin-bottom:8px">Instagram</p>
+          <div class="mail">@albertobonino</div>
+        </div>
+        <form id="form" novalidate>
+          <label for="f-name">Name<input id="f-name" name="name" autocomplete="name" required></label>
+          <label for="f-email">Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
+          <label for="f-msg">Project<textarea id="f-msg" name="message" required></textarea></label>
+          <button class="send" type="submit">Send message</button>
+          <p class="note" id="note" role="status"></p>
+        </form>
+      </div>
     </div>
-    <form id="form" novalidate>
-      <label for="f-name">Name<input id="f-name" name="name" autocomplete="name" required></label>
-      <label for="f-email">Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
-      <label for="f-msg">Project<textarea id="f-msg" name="message" required></textarea></label>
-      <button class="send" type="submit">Send message</button>
-      <p class="note" id="note" role="status"></p>
-    </form>
-    <figure class="contact-photo"><img src="assets/images/projects/black-and-white/Lisbon%202025/R1-02540-0012.webp" width="2011" height="3000" alt="Black and white film photograph" loading="lazy" decoding="async"></figure>
+    <figure class="panel"><img src="assets/images/preview/bw/Blurry/R1-02540-0012.webp" alt="Black and white film photograph" loading="lazy" decoding="async"></figure>
   </div>
-</section>
+</main>
 
-<footer>
-  <span>© 2026 Alberto Bonino</span>
-  <span>35mm film</span>
+<!-- ============ FOOTER (every page) ============ -->
+<footer class="foot">
+  <ul class="foot-links">
+    <li><a href="#prints"><span class="caps">Print print print</span><span class="t">Prints<span class="idx">( 1 )</span></span><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+    <li><a href="#about"><span class="caps">This is me</span><span class="t">About<span class="idx">( 2 )</span></span><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+    <li><a href="#work"><span class="caps">Work work work</span><span class="t">Work<span class="idx">( 3 )</span></span><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+    <li><a href="#contact"><span class="caps">Reach out</span><span class="t">Contact<span class="idx">( 4 )</span></span><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+  </ul>
+  <div class="wordmark" aria-hidden="true">AB Studio</div>
 </footer>
 
 <script>
 (function () {
   const body = document.body;
+  const root = document.documentElement;
+
+  /* ---------- light / dark ---------- */
+  const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+  const currentTheme = () => root.dataset.theme || (darkMQ.matches ? 'dark' : 'light');
+  function renderTheme() {
+    const t = currentTheme();
+    document.querySelectorAll('[data-set-theme]').forEach(b => b.setAttribute('aria-pressed', b.dataset.setTheme === t));
+  }
+  document.querySelectorAll('[data-set-theme]').forEach(b => b.addEventListener('click', () => {
+    root.dataset.theme = b.dataset.setTheme;
+    try { localStorage.setItem('theme', b.dataset.setTheme); } catch (_) {}
+    renderTheme();
+  }));
+  darkMQ.addEventListener('change', renderTheme);
+  renderTheme();
 
   /* ---------- data (assets/data/photos.js, built by tools/build-manifest.py) ---------- */
-  // accept the current list format and the older { bw: [...] } format (from a cached photos.js)
-  const RAW = window.PHOTOS || [];
-  const ALL = Array.isArray(RAW) ? RAW
-    : Object.entries(RAW).flatMap(([t, list]) => list.map(p => ({ ...p, tone: t, collection: null })));
-  const TONES = window.TONES || { bw: 'Black & white' };
-  const COLLECTIONS = window.COLLECTIONS || [];
-  let tone = 'bw';
-  let collection = 'all';
-  let photos = [];
-
-  function applyFilter() {
-    const inTone = ALL.filter(p => p.tone === tone);
-    if (collection !== 'all' && !inTone.some(p => p.collection === collection)) collection = 'all';
-    photos = collection === 'all' ? inTone : inTone.filter(p => p.collection === collection);
-  }
-
-  /* ---------- tone toggle (desktop top bar + mobile above-hero) ---------- */
-  function renderTones() {
-    document.querySelectorAll('[data-tone]').forEach(el => {
-      el.setAttribute('aria-pressed', el.dataset.tone === tone);
-    });
-  }
-  function setTone(k) {
-    if (k === tone) return;
-    tone = k;
-    applyFilter(); renderTones(); buildGallery();
-    window.scrollTo(0, 0);
-  }
-  document.querySelectorAll('[data-tone]').forEach(el => {
-    el.addEventListener('click', () => setTone(el.dataset.tone));
-  });
-
-  /* ---------- mobile nav hamburger ---------- */
-  const navToggle = document.querySelector('.nav-toggle');
-  const navEl = document.querySelector('.nav');
-  if (navToggle && navEl) {
-    navToggle.addEventListener('click', () => {
-      const open = navEl.classList.toggle('open');
-      navToggle.setAttribute('aria-expanded', open);
-    });
-    navEl.addEventListener('click', e => {
-      if (e.target.tagName === 'A') {
-        navEl.classList.remove('open');
-        navToggle.setAttribute('aria-expanded', 'false');
-      }
-    });
-  }
-
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  /* ---------- hero: fullscreen photo, collections as text, hover swaps bg ---------- */
-  const grid = document.getElementById('galleryGrid');
+  const ALL = Array.isArray(window.PHOTOS) ? window.PHOTOS : [];
   const NOTES = window.NOTES || {};
-  const altText = p => (p.tone === 'bw' ? 'black and white' : 'colour') + ' film photograph';
-
-  // "square framed" = clean 3:2 scan (no film-edge stroke); accept 1.40–1.65 horizontal and 0.55–0.72 vertical
-  const heroCandidates = ALL.filter(p => {
+  const COVERS = window.COVERS || {};
+  const COLLECTIONS = (window.COLLECTIONS || []).filter(n => ALL.some(p => p.collection === n));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const slug = n => n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const bySlug = Object.fromEntries(COLLECTIONS.map(n => [slug(n), n]));
+  const photosOf = n => ALL.filter(p => p.collection === n);
+  const isH = p => p.w >= p.h;
+  const altText = p => (p.tone === 'bw' ? 'Black and white' : 'Colour') + ' film photograph' + (p.collection ? ', ' + p.collection : '');
+  // 1400px preview first (fast), the full scan only where the screen needs it
+  const srcAttrs = (p, sizes) => {
+    if (!p.preview) return `src="${encodeURI(p.src)}"`;
     const r = p.w / p.h;
-    return (r >= 1.40 && r <= 1.65) || (r >= 0.55 && r <= 0.72);
-  });
-  // one representative photo per collection — prefer a horizontal clean frame
-  const heroByCollection = {};
-  for (const name of COLLECTIONS) {
-    const all = heroCandidates.filter(p => p.collection === name);
-    const horiz = all.filter(p => p.w >= p.h);
-    const chosen = horiz[0] || all[0];
-    if (chosen) heroByCollection[name] = chosen;
+    return `src="${encodeURI(p.preview)}" srcset="${encodeURI(p.preview)} ${Math.round(r >= 1 ? 1400 : 1400 * r)}w, ${encodeURI(p.src)} ${p.w}w" sizes="${sizes}"`;
+  };
+
+  // card photo: cropped by tools/build-manifest.py (film border removed); fall back to the first horizontal
+  function coverSrc(name) {
+    if (COVERS[name]) return COVERS[name];
+    const list = photosOf(name); const p = list.find(isH) || list[0];
+    return p ? (p.preview || p.src) : '';
   }
-  const defaultHero = heroByCollection[COLLECTIONS[0]] || heroCandidates[0] || ALL[0];
+  const ARROW = '<svg class="go" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 21 20.5 3.5M7 3h14v14"/></svg>';
 
-  const bgA = document.getElementById('heroBgA');
-  const bgB = document.getElementById('heroBgB');
-  let activeBg = bgA, inactiveBg = bgB;
-  let currentBgSrc = '';
-  let introRunning = false;
-
-  function setHeroBg(src) {
-    if (!src || src === currentBgSrc || introRunning) return;
-    currentBgSrc = src;
-    const next = inactiveBg;
-    next.onload = () => {
-      activeBg.classList.remove('active');
-      next.classList.add('active');
-      const tmp = activeBg; activeBg = next; inactiveBg = tmp;
-    };
-    next.src = encodeURI(src);
+  /* ---------- collection cards ---------- */
+  function card(name) {
+    const src = coverSrc(name);
+    const n = COLLECTIONS.indexOf(name) + 1;
+    const img = src ? `<img src="${encodeURI(src)}" alt="" loading="lazy" decoding="async">` : '';
+    return `<a class="card" href="#c/${slug(name)}">${img}${ARROW}<span class="label"><span>${esc(name)}<span class="idx">( ${n} )</span></span></span></a>`;
   }
+  document.getElementById('homeCards').innerHTML = COLLECTIONS.map(card).join('');
 
-  function buildHeroCollections() {
-    const list = document.getElementById('heroCollections');
-    const items = COLLECTIONS.filter(n => heroByCollection[n]).map(name => {
-      const p = heroByCollection[name];
-      const src = p.preview || p.src;
-      const toneLabel = p.tone === 'bw' ? 'Black & white' : 'Colour';
-      return `<button class="hero-coll" type="button" data-bg="${encodeURI(src)}" data-collection="${name}" data-tone="${p.tone}"><span>${name}</span><span class="hero-coll-meta">${toneLabel}</span></button>`;
-    }).join('');
-    list.innerHTML = items;
-    const defaultSrc = defaultHero ? (defaultHero.preview || defaultHero.src) : '';
-    list.querySelectorAll('.hero-coll').forEach(el => {
-      const show = () => setHeroBg(decodeURI(el.dataset.bg));
-      el.addEventListener('mouseenter', show);
-      el.addEventListener('focus', show);
-      el.addEventListener('click', () => {
-        const target = el.dataset.collection;
-        if (el.dataset.tone !== tone) setTone(el.dataset.tone);
-        requestAnimationFrame(() => {
-          const h = Array.from(document.querySelectorAll('.coll-head h2')).find(x => x.textContent === target);
-          (h || document.querySelector('.gallery')).scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      });
-    });
-    list.addEventListener('mouseleave', () => setHeroBg(defaultSrc));
-  }
-
-  function buildGallery() {
-    if (!photos.length) { grid.innerHTML = '<p class="eyebrow">No photos here yet.</p>'; return; }
-    const fig = p => `<figure style="--r:${(p.w / p.h).toFixed(4)}"><img src="${encodeURI(p.src)}" width="${p.w}" height="${p.h}" alt="${altText(p)}" loading="lazy" decoding="async">${p.title ? `<figcaption>${p.title}</figcaption>` : ''}</figure>`;
-    // pattern inside each collection: 2H pair → 1H full → 3V triple, repeating
-    const rows = list => {
-      const horiz = list.filter(p => p.w >= p.h);
-      const vert = list.filter(p => p.h > p.w);
-      let hi = 0, vi = 0, out = '';
-      while (hi < horiz.length || vi < vert.length) {
-        if (hi < horiz.length) {
-          const pair = horiz.slice(hi, hi + 2); hi += pair.length;
-          out += `<div class="gallery-row pair">${pair.map(fig).join('')}</div>`;
-        }
-        if (hi < horiz.length) {
-          const p = horiz[hi++];
-          out += `<div class="gallery-row single" style="--r:${(p.w / p.h).toFixed(4)}">${fig(p)}</div>`;
-        }
-        if (vi < vert.length) {
-          const trio = vert.slice(vi, vi + 3); vi += trio.length;
-          out += `<div class="gallery-row triple">${trio.map(fig).join('')}</div>`;
-        }
-      }
+  /* ---------- collection page: every photo of the collection ---------- */
+  /* horizontal pair → horizontal full width → vertical pair, repeating */
+  const fig = (p, i) => `<figure style="--r:${(p.w / p.h).toFixed(4)}"><img ${srcAttrs(p, '(max-width: 760px) 100vw, 50vw')} width="${p.w}" height="${p.h}" alt="${esc(altText(p))}" ${i < 4 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></figure>`;
+  const phoneMQ = window.matchMedia('(max-width: 760px)');
+  function rows(list, dense) {
+    let k = 0;
+    const row = (items, cls) => `<div class="row ${cls}" style="--r:${(items[0].w / items[0].h).toFixed(4)}">${items.map(p => fig(p, k++)).join('')}</div>`;
+    if (dense) {   // smaller pictures: every photo in order, 4 to a row (2 on phones), rows of equal height
+      const n = phoneMQ.matches ? 2 : 4; let out = '';
+      for (let i = 0; i < list.length; i += n) out += row(list.slice(i, i + n), 'dense-row');
       return out;
-    };
-    const byColl = new Map();
-    for (const p of photos) {
-      const k = p.collection || '';
-      if (!byColl.has(k)) byColl.set(k, []);
-      byColl.get(k).push(p);
     }
-    const order = COLLECTIONS.filter(c => byColl.has(c));
-    for (const k of byColl.keys()) if (!order.includes(k)) order.push(k);
-    const sectionFor = (name, list) => {
-      const note = NOTES[name];
-      const head = name
-        ? `<header class="coll-head"><h2>${name}</h2>${note ? `<p>${note}</p>` : ''}</header>`
-        : '';
-      return `<section class="coll">${head}${rows(list)}</section>`;
-    };
-    grid.innerHTML = order.map(k => sectionFor(k, byColl.get(k))).join('');
+    const H = list.filter(isH), V = list.filter(p => !isH(p));
+    let hi = 0, vi = 0, out = '';
+    while (hi < H.length || vi < V.length) {
+      if (hi < H.length) { const two = H.slice(hi, hi + 2); hi += two.length; out += row(two, two.length === 1 ? 'single' : 'pair'); }
+      if (hi < H.length) { out += row([H[hi++]], 'single'); }
+      if (vi < V.length) { const two = V.slice(vi, vi + 2); vi += two.length; out += row(two, two.length === 1 ? 'single v' : 'pair'); }
+    }
+    return out;
   }
 
-  /* ---------- work placeholders ---------- */
+  /* ---------- corner button: more (smaller) items per row; the choice is kept while browsing ---------- */
+  const DENSE = {};
+  let current = null;
+  function applyDense(id) {
+    const el = document.getElementById(id);
+    el.classList.toggle('dense', !!DENSE[id]);
+    document.querySelectorAll(`[data-dense="${id}"]`).forEach(b => {
+      b.setAttribute('aria-pressed', !!DENSE[id]);
+      b.setAttribute('aria-label', DENSE[id] ? 'Fewer per row' : 'More per row');
+    });
+    if (id === 'collPhotos' && current) el.innerHTML = rows(photosOf(current), DENSE[id]);
+    fitHeads();
+  }
+  document.querySelectorAll('[data-dense]').forEach(b => b.addEventListener('click', () => {
+    DENSE[b.dataset.dense] = !DENSE[b.dataset.dense]; applyDense(b.dataset.dense);
+  }));
+  phoneMQ.addEventListener('change', () => { if (DENSE.collPhotos) applyDense('collPhotos'); });
+
+  function showCollection(name) {
+    const list = photosOf(name);
+    const n = COLLECTIONS.indexOf(name) + 1;
+    const toneLabel = list[0] && list[0].tone === 'color' ? 'Colour film' : 'B&W film';
+    document.getElementById('collTitle').innerHTML = `${esc(name)}<span class="idx">( ${n} )</span>`;
+    document.getElementById('collCaption').innerHTML = (NOTES[name] ? esc(NOTES[name]) + '<br>' : '') + esc(toneLabel) + ' · ' + list.length + ' photographs';
+    current = name;
+    document.getElementById('collPhotos').innerHTML = rows(list, DENSE.collPhotos);
+    // the next four collections after this one, wrapping around
+    const i = COLLECTIONS.indexOf(name);
+    const others = [1, 2, 3, 4].map(k => COLLECTIONS[(i + k) % COLLECTIONS.length]).filter(o => o && o !== name);
+    document.getElementById('otherCards').innerHTML = [...new Set(others)].map(card).join('');
+    document.title = `${name} — Alberto Bonino Studio`;
+  }
+
+  /* ---------- work ---------- */
   // put a cover image in assets/images/work/<folder>/cover.webp and set "cover" below
   const WORK = [
     { title: 'Deep Tech — photography and design', cover: '',
@@ -470,89 +473,54 @@
       text: 'An art collection: the paintings of Maria Cacciacuori, photographed one by one.' },
   ];
   document.getElementById('workGrid').innerHTML = WORK.map(w =>
-    `<figure>${w.cover ? `<img class="ph" src="${w.cover}" alt="">` : '<div class="ph" aria-hidden="true">Images coming soon</div>'}<figcaption><h2>${w.title}</h2><p>${w.text}</p></figcaption></figure>`).join('');
+    `<figure class="panel">${w.cover ? `<img src="${w.cover}" alt="" loading="lazy">` : '<span class="soon">Images coming soon</span>'}<figcaption class="panel-cap"${w.cover ? '' : ' style="color:var(--ink);background:none"'}><h3>${w.title}</h3><p>${w.text}</p></figcaption></figure>`).join('');
 
-  /* ---------- routing ---------- */
-  /* ---------- prints: file names of the photos to show, in order (two verticals in a row share it) ---------- */
+  /* ---------- prints: file names of the photos to show, in order ---------- */
   const PRINTS = [
     'R1-06986-0002.webp', 'R1-06987-0027.webp', 'R1-06986-0033.webp', 'R1-02540-0019.webp',
     'R1-06986-0022.webp', 'R1-06986-0019.webp', 'R1-06986-0016.webp', 'R1-06987-0026.webp',
-    'R1-06987-0021.webp', 'color-05.jpg', 'R1-06987-0035.webp', 'edited.webp',
-    'color-07.jpg', '15--4630alberto931.webp',
+    'R1-06987-0021.webp', 'R1-06987-0035.webp',
   ];
-  (function buildPrints() {
-    const list = PRINTS.map(f => ALL.find(p => p.src.endsWith('/' + f))).filter(Boolean);
-    const vertical = p => p && p.h > p.w;
-    const fig = p => {
-      const r = p.w / p.h;
-      const srcset = p.preview ? `srcset="${encodeURI(p.preview)} ${Math.round(r >= 1 ? 1400 : 1400 * r)}w, ${encodeURI(p.src)} ${p.w}w" sizes="(max-width: 760px) 100vw, 640px"` : '';
-      return `<figure class="print ${r < 1 ? 'v' : 'h'}" style="--r:${r.toFixed(4)}"><div class="frame"><div class="inner"><img src="${p.src}" ${srcset} width="${p.w}" height="${p.h}" alt="${p.title ? p.title + ', ' : ''}framed print" loading="lazy" decoding="async"></div></div>${p.title ? `<figcaption>${p.title}</figcaption>` : ''}</figure>`;
-    };
-    let html = '';
-    for (let i = 0; i < list.length;) {
-      const n = vertical(list[i]) && vertical(list[i + 1]) ? 2 : 1;
-      const row = list.slice(i, i + n);
-      const a = row.reduce((t, p) => t + p.w / p.h, 0);
-      html += `<div class="gallery-row${n === 1 ? ' single' : ''}" style="--a:${a.toFixed(4)}">` + row.map(fig).join('') + '</div>';
-      i += n;
-    }
-    document.getElementById('printsList').innerHTML = html;
-  })();
+  document.getElementById('printsList').innerHTML = PRINTS
+    .map(f => ALL.find(p => p.src.endsWith('/' + f))).filter(Boolean)
+    .map(p => `<figure class="panel print"><span class="frame"><span class="inner"><img src="${encodeURI(p.preview || p.src)}" alt="Framed print, ${esc(p.collection)}" loading="lazy" decoding="async" style="aspect-ratio:${p.w}/${p.h}"></span></span></figure>`).join('');
 
-  const PAGES = ['about', 'work', 'contact', 'prints'];
+  /* ---------- first screen: heading on top, first row of pictures resting on the bottom edge ---------- */
+  function fitHeads() {
+    document.querySelectorAll('main:not([hidden]) .split-head.first').forEach(head => {
+      const grid = head.nextElementSibling, first = grid && grid.firstElementChild;
+      head.style.minHeight = '';
+      if (!first) return;
+      const h = first.getBoundingClientRect().height;
+      if (h && h < innerHeight * 0.75) head.style.minHeight = Math.round(innerHeight - h) + 'px';
+    });
+  }
+  window.addEventListener('resize', fitHeads);
+
+  /* ---------- menu ---------- */
+  const navToggle = document.querySelector('.nav-toggle');
+  const navEl = document.getElementById('mainNav');
+  function closeNav() { navEl.classList.remove('open'); navToggle.setAttribute('aria-expanded', 'false'); }
+  navToggle.addEventListener('click', () => navToggle.setAttribute('aria-expanded', navEl.classList.toggle('open')));
+
+  /* ---------- routing: #  ·  #c/<collection>  ·  #prints #work #about #contact ---------- */
+  const PAGES = ['prints', 'work', 'about', 'contact'];
+  const TITLES = { prints: 'Prints', work: 'Work', about: 'About', contact: 'Contact' };
   function route() {
-    const v = location.hash.slice(1);
-    const view = PAGES.includes(v) ? v : 'home';
+    const h = decodeURIComponent(location.hash.slice(1));
+    let view = 'home';
+    if (PAGES.includes(h)) view = h;
+    else if (h.startsWith('c/') && bySlug[h.slice(2)]) view = 'collection';
     body.dataset.view = view;
-    document.getElementById('home').hidden = view !== 'home';
-    PAGES.forEach(id => document.getElementById(id).hidden = id !== view);
+    ['home', 'collection', ...PAGES].forEach(id => document.getElementById(id).hidden = id !== view);
+    if (view === 'collection') showCollection(bySlug[h.slice(2)]);    // after un-hiding, so the photos load straight away
+    else document.title = (TITLES[view] ? TITLES[view] + ' — ' : '') + 'Alberto Bonino Studio';
     document.querySelectorAll('.nav a').forEach(a => a.hash === '#' + view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    closeNav();
+    fitHeads();
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
-
-  /* ---------- opening slider (once per session, runs inside the hero bg) ---------- */
-  function playIntro() {
-    if (!defaultHero) return;
-    const finalSrc = defaultHero.preview || defaultHero.src;
-    let seen = false;
-    try { seen = sessionStorage.getItem('introSeen') === '1'; sessionStorage.setItem('introSeen', '1'); } catch (_) {}
-    if (seen || body.dataset.view !== 'home' || reduceMotion.matches || !heroCandidates.length) {
-      setHeroBg(finalSrc);
-      return;
-    }
-    introRunning = true;
-    const pool = heroCandidates.filter(p => (p.preview || p.src) !== finalSrc).slice();
-    const picks = [];
-    for (let i = 0; i < 10 && pool.length; i++) {
-      const idx = Math.floor(Math.random() * pool.length);
-      picks.push(pool[idx].preview || pool[idx].src);
-      pool.splice(idx, 1);
-    }
-    const run = [...picks, finalSrc];
-    // during intro, swap src on a single layer with no crossfade — fast hard cuts
-    activeBg.style.transition = 'none';
-    activeBg.style.opacity = '1';
-    activeBg.classList.add('active');
-    const preload = Promise.all(run.map(s => new Promise(res => { const i = new Image(); i.onload = i.onerror = res; i.src = s; })));
-    const timeout = new Promise(res => setTimeout(res, 3000));
-    Promise.race([preload, timeout]).then(() => {
-      let i = 0;
-      const tick = () => {
-        activeBg.src = run[i];
-        if (i === run.length - 1) {
-          introRunning = false;
-          currentBgSrc = run[i];
-          // restore crossfade behaviour for subsequent hovers
-          requestAnimationFrame(() => { activeBg.style.transition = ''; activeBg.style.opacity = ''; });
-          return;
-        }
-        const delay = 90 + Math.max(0, i - (run.length - 5)) * 35;
-        i++; setTimeout(tick, delay);
-      };
-      tick();
-    });
-  }
 
   /* ---------- contact ---------- */
   document.getElementById('copyBtn').addEventListener('click', e => {
@@ -565,42 +533,24 @@
     e.preventDefault();
     const f = e.target, note = document.getElementById('note');
     if (!f.checkValidity()) { note.textContent = 'Fill in your name, a valid email and a few words about the project.'; return; }
-    note.textContent = 'Prototype only: this form is not connected yet, so nothing was sent. Email the address on the left.';
+    note.textContent = 'Prototype only: this form is not connected yet, so nothing was sent. Email the address above.';
   });
 
-  function setTopH() {
-    const h = document.querySelector('.top').offsetHeight;
-    document.documentElement.style.setProperty('--top-h', h + 'px');
-  }
-  setTopH();
-  window.addEventListener('resize', setTopH);
-
-  /* ---------- navbar: transparent over hero; hide on scroll down past hero ---------- */
+  /* ---------- top bar: hide on scroll down, show on scroll up ---------- */
   const topBar = document.querySelector('.top');
-  const heroSection = document.getElementById('heroSection');
-  let lastY = window.scrollY, navTicking = false;
-  function updateTop() {
-    const y = window.scrollY;
-    const heroH = heroSection ? heroSection.offsetHeight : 0;
-    const topH = topBar.offsetHeight;
-    const goingDown = y > lastY;
-    if (goingDown && y > heroH) topBar.classList.add('hidden');
-    else if (!goingDown || y <= heroH) topBar.classList.remove('hidden');
-    if (body.dataset.view === 'home' && y < heroH - topH) topBar.classList.add('over-hero');
-    else topBar.classList.remove('over-hero');
-    lastY = y;
-  }
+  function setTopH() { root.style.setProperty('--top-h', topBar.offsetHeight + 'px'); }
+  setTopH(); window.addEventListener('resize', setTopH);
+  let lastY = window.scrollY, ticking = false;
   window.addEventListener('scroll', () => {
-    if (navTicking) return;
-    navTicking = true;
-    requestAnimationFrame(() => { updateTop(); navTicking = false; });
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      const y = window.scrollY;
+      topBar.classList.toggle('hidden', y > lastY && y > 120 && !navEl.classList.contains('open'));
+      lastY = y; ticking = false;
+    });
   }, { passive: true });
-  window.addEventListener('hashchange', () => setTimeout(updateTop, 10));
 
-  applyFilter(); renderTones(); buildGallery(); buildHeroCollections();
   route();
-  updateTop();
-  playIntro();
 })();
 </script>
 </body>

@@ -1,5 +1,4 @@
 {
-  "_note": "Short intro shown above each collection on the gallery. Keys are collection names (match the folder names). '_all_bw' / '_all_color' are the tone-level intros shown when no one collection is selected. After editing, run: python3 tools/build-manifest.py",
-  "_all_bw": "35mm film, mostly black and white. Places and people, picked from the rolls that came back right.",
-  "_all_color": "Colour film, kept for the frames where the colour was the point."
+  "_note": "Short line shown above each collection page (left, small caps). Keys are collection names (match the folder names). After editing, run: python3 tools/build-manifest.py",
+  "Peaks": "Through the lens of the mountains"
 }

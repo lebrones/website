@@ -1,22 +1,31 @@
 {
-  "_note": "Order of collections on the site. Each name must match a subfolder under assets/images/projects/black-and-white/ or colors/. New folders not listed here go to the end. After editing or adding folders, run: python3 tools/build-manifest.py",
+  "_note": "Order of collections on the site. Each name must match a subfolder under assets/images/projects/black-and-white/ or colors/. New folders not listed here go to the end. 'covers' (optional) picks the card photo per collection: collection name -> file name; otherwise the first horizontal photo is used. After editing or adding folders, run: python3 tools/build-manifest.py",
   "order": [
-    "Lisbon 2025",
-    "Malaga 2026",
-    "Paris Normandy",
-    "WIem Berlin",
-    "Marocco Nadine",
-    "france sampeyre",
-    "Barcelona Malaga",
-    "Berlin",
-    "Portugal",
-    "Normandy",
-    "Sampeyre",
-    "Etna Sicilia",
-    "Tenerife",
-    "Marocco Ferran",
+    "Peaks",
+    "Humans",
+    "Wildlife",
+    "Shadows",
+    "Light",
+    "Earth",
+    "Etna",
+    "Philharmonie de Paris",
+    "Contrasts",
+    "Street View",
+    "Stills",
+    "Lost",
     "Ranch Nadine",
-    "Sri Lanka",
-    "Turky"
-  ]
+    "Portugal",
+    "Gibraltar",
+    "Blurry"
+  ],
+  "covers": {
+    "Peaks": "000039000034.webp",
+    "Humans": "R1-06986-0030.webp",
+    "Wildlife": "35--3318alberto8941.webp",
+    "Light": "R1-02537-0002.webp",
+    "Earth": "30043-000300430011.webp",
+    "Etna": "25020-000250800031.webp",
+    "Philharmonie de Paris": "R1-06987-0026-2.webp",
+    "Shadows": "IMG_6492.webp"
+  }
 }
