@@ -1,5 +1,5 @@
 {
-  "_note": "Order of collections on the site. Each name must match a subfolder under assets/images/projects/black-and-white/ or colors/. New folders not listed here go to the end. 'covers' (optional) picks the card photo per collection: collection name -> file name; otherwise the first horizontal photo is used. After editing or adding folders, run: python3 tools/build-manifest.py 'hidden' lists folders kept in the repo but left off the site. 'work' sets cover, edits and fixed rows for each folder in assets/images/work/.",
+  "_note": "Order of collections on the site. Each name must match a subfolder under assets/images/projects/black-and-white/ or colors/. New folders not listed here go to the end. 'covers' (optional) picks the card photo per collection: collection name -> file name; otherwise the first horizontal photo is used. After editing or adding folders, run: python3 tools/build-manifest.py 'hidden' lists folders kept in the repo but left off the site. 'work' sets cover, edits and fixed rows for each folder in assets/images/work/. 'label_shadow' lists cards whose title needs a soft shadow to stay readable.",
   "order": [
     "Humans",
     "Wildlife",
@@ -8,18 +8,18 @@
     "Earth",
     "Etna",
     "Philharmonie de Paris",
-    "Peaks",
-    "Contrasts",
     "Street View",
+    "Contrasts",
+    "Peaks",
     "Stills",
-    "Lost",
+    "Blurry",
     "Ranch Nadine",
     "Portugal",
     "Gibraltar",
-    "Blurry"
+    "Lost"
   ],
   "covers": {
-    "Peaks": "000039000034.webp",
+    "Peaks": "000039000025.webp",
     "Humans": "R1-06986-0030.webp",
     "Wildlife": "35--3318alberto8941.webp",
     "Light": "R1-02537-0002.webp",
@@ -27,7 +27,8 @@
     "Etna": "25020-000250800031.webp",
     "Philharmonie de Paris": "R1-06987-0026-2.webp",
     "Shadows": "IMG_6492.webp",
-    "Blurry": "4--4630alberto931.webp"
+    "Blurry": "4--4630alberto931.webp",
+    "Lost": "Untitled (582).webp"
   },
   "hidden": [
     "Portugal",
@@ -70,5 +71,12 @@
         ]
       ]
     }
-  }
+  },
+  "label_shadow": [
+    "Gibraltar",
+    "Peaks",
+    "Philharmonie de Paris",
+    "Etna",
+    "Humans"
+  ]
 }

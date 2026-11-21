@@ -100,7 +100,7 @@ for name in names:
         im.thumbnail((1800, 1800), Image.LANCZOS)
         im.save(out, "WEBP", quality=82)
         open(meta, "w").write(pick["src"])
-    cover_paths[name] = rel
+    cover_paths[name] = f"{rel}?v={int(os.path.getmtime(out))}"   # changes when the cover changes, so browsers refetch it
 
 # Work projects: each subfolder of assets/images/work/ is one project page.
 # collections.json "work" can crop a photo, centre a transparent render on a background,
@@ -166,15 +166,15 @@ for proj in sorted(os.listdir(os.path.join(ROOT, WORK_DIR))):
     if not items:
         continue
     # fixed rows first (row number in "row"), then everything else in file order
-    ordered, used = [], set()
+    proj_list, used = [], set()
     for k, row in enumerate(cfg.get("rows", [])):
         for f in row:
             if f in items and f not in used:
-                ordered.append({**items[f], "row": k}); used.add(f)
-    ordered += [items[f] for f in items if f not in used]
-    work_photos[proj] = ordered
+                proj_list.append({**items[f], "row": k}); used.add(f)
+    proj_list += [items[f] for f in items if f not in used]
+    work_photos[proj] = proj_list
     want = cfg.get("cover")
-    pick = items.get(want) or next((p for p in ordered if p["w"] >= p["h"] and not p["alpha"]), ordered[0])
+    pick = items.get(want) or next((p for p in proj_list if p["w"] >= p["h"] and not p["alpha"]), proj_list[0])
     work_covers[proj] = pick["preview"]
 
 with open(os.path.join(ROOT, "assets/data/photos.js"), "w") as fh:
@@ -182,6 +182,7 @@ with open(os.path.join(ROOT, "assets/data/photos.js"), "w") as fh:
     fh.write("window.TONES = " + json.dumps({k: v[0] for k, v in TONES.items()}) + ";\n")
     fh.write("window.COLLECTIONS = " + json.dumps(names) + ";\n")
     fh.write("window.COVERS = " + json.dumps(cover_paths) + ";\n")
+    fh.write("window.LABEL_SHADOW = " + json.dumps(coll_cfg.get("label_shadow", []) if isinstance(coll_cfg, dict) else []) + ";\n")
     fh.write("window.WORK_PHOTOS = " + json.dumps(work_photos) + ";\n")
     fh.write("window.WORK_COVERS = " + json.dumps(work_covers) + ";\n")
     notes_path = os.path.join(ROOT, "assets/data/notes.json")

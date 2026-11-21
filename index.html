@@ -19,7 +19,7 @@
   if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
   else if (window.matchMedia('(max-width: 760px)').matches) document.documentElement.dataset.theme = 'dark';
 </script>
-<script src="assets/data/photos.js?v=1795286795"></script>
+<script src="assets/data/photos.js?v=1795288051"></script>
 <style>
   :root {
     --paper: #ffffff;
@@ -137,6 +137,8 @@
   .photos.dense .row > figure { flex: var(--r) 1 0 !important; width: auto !important; }
   .card .label { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; font-size: clamp(22px, 2.2vw, 32px); font-weight: 400; text-shadow: 0 1px 14px rgba(0,0,0,.25); }
   .card .label > span { display: inline-block; position: relative; }
+  /* bright covers (listed in collections.json "label_shadow"): a soft dark halo keeps the title readable */
+  .card.shade .label { text-shadow: 0 0 1px rgba(0,0,0,.35), 0 1px 3px rgba(0,0,0,.3), 0 2px 18px rgba(0,0,0,.35); }
   /* centre the name itself; the ( n ) counter hangs off its right edge */
   .card .label .idx { position: absolute; left: 100%; top: -.15em; margin-left: .7em; }
 
@@ -202,7 +204,8 @@
   .foot-links svg { justify-self: end; transition: transform .25s ease; }
   .foot-links a:hover svg { transform: translate(3px, -3px); }
   .foot-links a:hover .t { color: var(--muted); }
-  .wordmark { font-size: min(22.6vw, calc(var(--maxw) * .226)); padding-left: var(--side); line-height: .78; letter-spacing: -0.035em; color: var(--wordmark); font-weight: 400; white-space: nowrap; margin: clamp(80px, 9vw, 140px) 0 0 -0.04em; padding-bottom: .02em; user-select: none; transition: color .35s ease; }
+  .rights { margin: 0; padding: 14px var(--pad-r) calc(var(--pad-b, 14px) + 10px) calc(var(--side) + var(--gap)); font-size: 11px; letter-spacing: .02em; color: var(--muted); }
+  .wordmark { font-size: min(22.6vw, calc(var(--maxw) * .226)); padding-left: var(--side); line-height: .78; letter-spacing: -0.035em; color: var(--wordmark); font-weight: 400; white-space: nowrap; margin: clamp(80px, 9vw, 140px) 0 0 calc(var(--gap) - .0142em);   /* .0142em = the A's side bearing in Roboto */ padding-bottom: .02em; user-select: none; transition: color .35s ease; }
 
   /* ---------- back to top: small white arrow, top right (blends so it shows on light and dark) ---------- */
   .to-top { position: fixed; z-index: 25; top: calc(var(--top-h, 64px) + 14px); right: var(--pad-r); width: 34px; height: 34px; display: grid; place-items: center; mix-blend-mode: difference; opacity: 0; transform: translateY(8px); transition: opacity .3s ease, transform .3s ease; }
@@ -428,6 +431,7 @@
     <li><a href="#contact"><span class="caps">Reach out</span><span class="t">Contact<span class="idx">( 4 )</span></span><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
   </ul>
   <div class="wordmark" aria-hidden="true">AB Studio</div>
+  <p class="rights">© <span id="year">2026</span> Alberto Bonino. All rights reserved. No images may be used without permission.</p>
 </footer>
 
 <script>
@@ -481,7 +485,8 @@
     const src = coverSrc(name);
     const n = COLLECTIONS.indexOf(name) + 1;
     const img = src ? `<img src="${encodeURI(src)}" alt="" loading="lazy" decoding="async">` : '';
-    return `<a class="card" href="#c/${slug(name)}">${img}${ARROW}<span class="label"><span>${esc(name)}<span class="idx">( ${n} )</span></span></span></a>`;
+    const shade = (window.LABEL_SHADOW || []).includes(name) ? ' shade' : '';
+    return `<a class="card${shade}" href="#c/${slug(name)}">${img}${ARROW}<span class="label"><span>${esc(name)}<span class="idx">( ${n} )</span></span></span></a>`;
   }
   document.getElementById('homeCards').innerHTML = COLLECTIONS.map(card).join('');
 
@@ -657,6 +662,7 @@
     });
   }, { passive: true });
 
+  document.getElementById('year').textContent = new Date().getFullYear();
   route();
   playIntro();
 
