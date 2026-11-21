@@ -247,7 +247,8 @@
     .home-head .caps { font-size: 12px; }
     .cards, .panels { grid-template-columns: 1fr; }
     .card { aspect-ratio: 3 / 4; }
-    .home-head { height: 100vh; height: 100svh; justify-content: center; padding: 0 var(--pad-l); }   /* phones: title centred in the first screen */
+    /* phones: title still sits around the middle of the screen, and the first card starts right under it */
+    .home-head { height: calc(50vh + 64px); height: calc(50svh + 64px); justify-content: flex-end; padding: 0 var(--pad-l) 24px; }
     .card .label { font-size: 28px; }
     .cards.dense, .panels.dense { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cards.dense .card .label { font-size: 17px; }
