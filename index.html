@@ -213,7 +213,7 @@
   /* ---------- opening: the collection covers in a fast full-screen run ---------- */
   /* "AB Studio" fills the screen; the whole screen is the loading bar: black rises from the bottom
      and the letters turn from black to white as it passes them */
-  .intro { --p: 0; position: fixed; inset: 0; z-index: 100; background: #fff; transition: opacity .6s ease; cursor: pointer; overflow: hidden; }
+  .intro { --p: 0; position: fixed; inset: 0; z-index: 100; background: #fff; transition: opacity .45s ease; cursor: pointer; overflow: hidden; }
   .intro-layer { position: absolute; inset: 0; display: grid; place-items: center; background: #fff; color: #111; }
   .intro-layer.fill { background: #000; color: #fff; clip-path: inset(calc((1 - var(--p)) * 100%) 0 0 0); }
   .intro-word { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: var(--font); font-weight: 400; font-size: 22.6vw; line-height: 1; letter-spacing: -0.035em; white-space: nowrap; visibility: hidden; }
@@ -685,14 +685,14 @@
     let done = 0;
     tasks.forEach(t => Promise.resolve(t).then(() => done++));
 
-    const MIN = 1600, MAX = 5000, t0 = performance.now();
+    const MIN = 800, MAX = 3000, t0 = performance.now();
     let p = 0;
     const frame = now => {
       if (finished) return;
       const t = now - t0;
       const target = t > MAX ? 1 : Math.min(done / tasks.length, t / MIN);   // never faster than MIN, never stuck past MAX
-      p += (target - p) * 0.09;                                            // ease towards it
-      if (target === 1 && p > 0.996) { p = 1; box.style.setProperty('--p', 1); return setTimeout(finish, 350); }
+      p += (target - p) * 0.18;                                            // ease towards it
+      if (target === 1 && p > 0.99) { p = 1; box.style.setProperty('--p', 1); return setTimeout(finish, 120); }
       box.style.setProperty('--p', p.toFixed(4));
       requestAnimationFrame(frame);
     };
