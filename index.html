@@ -10,7 +10,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
 <script>
   // light / dark: a saved choice wins, otherwise follow the system setting
-  try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (_) {}
+  // phones open in dark mode unless the visitor picked otherwise
+  let saved = null;
+  try { saved = localStorage.getItem('theme'); } catch (_) {}
+  if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+  else if (window.matchMedia('(max-width: 760px)').matches) document.documentElement.dataset.theme = 'dark';
 </script>
 <script src="assets/data/photos.js?v=1795283735"></script>
 <style>
@@ -73,8 +77,9 @@
   .brand:hover .dot, .brand:focus-visible .dot { background: var(--accent); transform: scale(1.15); }
 
   .theme { display: flex; gap: 14px; justify-self: center; }
-  .theme button { display: grid; place-items: center; width: 28px; height: 28px; color: var(--muted); transition: color .2s ease; }
-  .theme button:hover, .theme button[aria-pressed="true"] { color: var(--ink); }
+  .theme button { display: grid; place-items: center; width: 28px; height: 28px; color: var(--ink); opacity: .3; transition: opacity .2s ease; }   /* the mode not in use is greyed out */
+  .theme button:hover { opacity: .6; }
+  .theme button[aria-pressed="true"] { opacity: 1; }
 
   .right { justify-self: end; display: flex; align-items: center; gap: 20px; }
   .nav { display: flex; gap: 30px; }
@@ -184,9 +189,8 @@
 
   /* ---------- phones ---------- */
   @media (max-width: 760px) {
-    .top { grid-template-columns: 1fr auto auto; gap: 10px; }   /* no room to centre: icons sit beside the menu */
+    .top { gap: 10px; }
     .brand { font-size: 18px; }
-    .brand .x { max-width: 5em; opacity: 1; }        /* no hover on touch: show the full name */
     .theme { gap: 4px; }
     .theme button { width: 26px; height: 26px; }
     .right { gap: 10px; }
@@ -196,7 +200,7 @@
     .home-head .caps { font-size: 12px; }
     .cards, .panels { grid-template-columns: 1fr; }
     .card { aspect-ratio: 3 / 4; }
-    .home-head { --row1: calc((100vw - 2 * var(--gap)) * 4 / 3); padding-top: calc(var(--pad-t) + 30px); }
+    .home-head { height: 100vh; height: 100svh; justify-content: center; padding: 0 var(--pad-l); }   /* phones: title centred in the first screen */
     .card .label { font-size: 28px; }
     .cards.dense, .panels.dense { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cards.dense .card .label { font-size: 17px; }
