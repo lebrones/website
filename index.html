@@ -16,7 +16,7 @@
   if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
   else if (window.matchMedia('(max-width: 760px)').matches) document.documentElement.dataset.theme = 'dark';
 </script>
-<script src="assets/data/photos.js?v=1795285137"></script>
+<script src="assets/data/photos.js?v=1795286795"></script>
 <style>
   :root {
     --paper: #ffffff;
@@ -114,7 +114,7 @@
   .split-head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; align-content: end; column-gap: var(--gap); padding: 0 var(--gap) 28px; }
   .split-head > :first-child { grid-column: 1; grid-row: 1; padding-left: calc(var(--edge-l) - var(--gap)); }
   .split-head > :not(:first-child) { grid-column: 2; grid-row: 1; }
-  .split-head h1, .split-head h2 { font-size: clamp(30px, 3.2vw, 46px); justify-self: start; }
+  .split-head h1, .split-head h2 { font-size: clamp(30px, 3.2vw, 46px); justify-self: start; padding-right: 48px; }   /* keep clear of the corner button */
   .split-head .corner { justify-self: end; color: var(--muted); display: block; padding: 4px; margin: 0 calc(var(--edge-r) - var(--gap) - 4px) 4px 0; }
   .corner .out { display: none; }
   .corner[aria-pressed="true"] .in { display: none; }
@@ -159,6 +159,11 @@
   /* prints: framed photo sitting on the panel */
   .panels > .panel { align-self: stretch; }                 /* a tall text card keeps its neighbour the same height */
   .print-item { margin: 0; }
+  .work-card { display: block; color: #fff; }
+  .work-card .go { position: absolute; z-index: 2; top: clamp(12px, 1.4vw, 22px); right: clamp(12px, 1.4vw, 22px); width: clamp(16px, 1.35vw, 24px); height: auto; opacity: 0; transition: opacity .25s ease; filter: drop-shadow(0 0 1.5px rgba(0,0,0,.18)); }
+  .work-card:hover .go, .work-card:focus-visible .go { opacity: 1; }
+  .work-item h3 { font: inherit; margin: 0; }
+  .work-item figcaption p { font-size: clamp(13px, calc(1.1vw - 2px), 16px); line-height: 1.3; color: var(--muted); margin: 8px 0 0; max-width: 36em; }
   .print-item figcaption { padding: 14px calc(var(--edge-l) - var(--gap)) 30px; font-size: clamp(20px, 2.133vw, 30.7px); line-height: 1; }   /* 2/3 of the page title */
   .panels.dense .print-item figcaption { font-size: clamp(15px, 1.2vw, 20px); padding-bottom: 20px; }
   .panel.print { display: grid; place-items: center; container-type: size; }
@@ -329,9 +334,19 @@
   <header class="split-head first">
     <p class="caps">Work work work<br>Photography and design</p>
     <h1>Work<span class="idx">( 3 )</span></h1>
-    <button class="corner" type="button" data-dense="workGrid" aria-pressed="false" aria-label="More per row"><svg class="in" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13 1v8h8M1 13h8v8"/></svg><svg class="out" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M15 1h6v6M7 21H1v-6"/></svg></button>
+    <span aria-hidden="true"></span>
   </header>
   <div class="panels" id="workGrid"></div>
+</main>
+
+<!-- ============ WORK PROJECT PAGE (#w/<slug>) ============ -->
+<main id="project" hidden>
+  <header class="split-head first">
+    <p class="caps" id="projCaption"></p>
+    <h1 id="projTitle"></h1>
+    <button class="corner" type="button" data-dense="projPhotos" aria-pressed="false" aria-label="More per row"><svg class="in" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13 1v8h8M1 13h8v8"/></svg><svg class="out" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M15 1h6v6M7 21H1v-6"/></svg></button>
+  </header>
+  <div class="photos" id="projPhotos"></div>
 </main>
 
 <!-- ============ ABOUT ============ -->
@@ -431,7 +446,7 @@
   const bySlug = Object.fromEntries(COLLECTIONS.map(n => [slug(n), n]));
   const photosOf = n => ALL.filter(p => p.collection === n);
   const isH = p => p.w >= p.h;
-  const altText = p => (p.tone === 'bw' ? 'Black and white' : 'Colour') + ' film photograph' + (p.collection ? ', ' + p.collection : '');
+  const altText = p => p.alt || (p.tone === 'bw' ? 'Black and white' : 'Colour') + ' film photograph' + (p.collection ? ', ' + p.collection : '');
   // 1400px preview first (fast), the full scan only where the screen needs it
   const srcAttrs = (p, sizes) => {
     if (!p.preview) return `src="${encodeURI(p.src)}"`;
@@ -468,8 +483,14 @@
       for (let i = 0; i < list.length; i += n) out += row(list.slice(i, i + n), 'dense-row');
       return out;
     }
+    let out = '';
+    // rows fixed in collections.json ("row" number set by the build script) come first, as laid out
+    const fixed = new Map();
+    list.forEach(p => { if (p.row !== undefined) { if (!fixed.has(p.row)) fixed.set(p.row, []); fixed.get(p.row).push(p); } });
+    for (const items of fixed.values()) out += row(items, items.length === 1 ? (isH(items[0]) ? 'single' : 'single v') : 'pair');
+    list = list.filter(p => p.row === undefined);
     const H = list.filter(isH), V = list.filter(p => !isH(p));
-    let hi = 0, vi = 0, out = '';
+    let hi = 0, vi = 0;
     while (hi < H.length || vi < V.length) {
       if (hi < H.length) { const two = H.slice(hi, hi + 2); hi += two.length; out += row(two, two.length === 1 ? 'single' : 'pair'); }
       if (hi < H.length) { out += row([H[hi++]], 'single'); }
@@ -489,12 +510,13 @@
       b.setAttribute('aria-label', DENSE[id] ? 'Fewer per row' : 'More per row');
     });
     if (id === 'collPhotos' && current) el.innerHTML = rows(photosOf(current), DENSE[id]);
+    if (id === 'projPhotos' && currentProject) el.innerHTML = rows(workPhotos(currentProject), DENSE[id]);
     fitHeads();
   }
   document.querySelectorAll('[data-dense]').forEach(b => b.addEventListener('click', () => {
     DENSE[b.dataset.dense] = !DENSE[b.dataset.dense]; applyDense(b.dataset.dense);
   }));
-  phoneMQ.addEventListener('change', () => { if (DENSE.collPhotos) applyDense('collPhotos'); });
+  phoneMQ.addEventListener('change', () => { ['collPhotos', 'projPhotos'].forEach(id => DENSE[id] && applyDense(id)); });
 
   function showCollection(name) {
     const list = photosOf(name);
@@ -511,16 +533,33 @@
     document.title = `${name} — Alberto Bonino Studio`;
   }
 
-  /* ---------- work ---------- */
-  // put a cover image in assets/images/work/<folder>/cover.webp and set "cover" below
+  /* ---------- work: one project per folder in assets/images/work/ (photos listed by the build script) ---------- */
   const WORK = [
-    { title: 'Deep Tech — photography and design', cover: '',
-      text: 'Work photography for deep tech companies, combined with design: web design and branding built around the pictures.' },
-    { title: 'Maria Cacciacuori — paintings', cover: '',
-      text: 'An art collection: the paintings of Maria Cacciacuori, photographed one by one.' },
+    { slug: 'quantica', folder: 'deep-tech', title: 'Quantica – Deep Tech Startup',
+      text: 'Coordinating photography, branding and web design. Creating AI-based content and data management platforms.' },
+    { slug: 'maria-cacciacuori', folder: 'maria-cacciacuori', title: 'Maria Cacciacuori – Paint Art',
+      text: "An art collection of Maria's paintings." },
   ];
-  document.getElementById('workGrid').innerHTML = WORK.map(w =>
-    `<figure class="panel">${w.cover ? `<img src="${w.cover}" alt="" loading="lazy">` : '<span class="soon">Images coming soon</span>'}<figcaption class="panel-cap"${w.cover ? '' : ' style="color:var(--ink);background:none"'}><h3>${w.title}</h3><p>${w.text}</p></figcaption></figure>`).join('');
+  const WORK_PHOTOS = window.WORK_PHOTOS || {};
+  const WORK_COVERS = window.WORK_COVERS || {};
+  const workPhotos = w => (WORK_PHOTOS[w.folder] || []).map(p => ({ ...p, alt: w.title.split(' –')[0] + ' photograph' }));
+  document.getElementById('workGrid').innerHTML = WORK.map((w, i) => {
+    const cover = WORK_COVERS[w.folder];
+    const box = cover
+      ? `<a class="panel work-card" href="#w/${w.slug}"><img src="${encodeURI(cover)}" alt="" loading="lazy" decoding="async">${ARROW}</a>`
+      : '<div class="panel"><span class="soon">Images coming soon</span></div>';
+    return `<figure class="print-item work-item">${box}<figcaption><h3>${esc(w.title)}<span class="idx">( ${i + 1} )</span></h3><p>${esc(w.text)}</p></figcaption></figure>`;
+  }).join('');
+
+  let currentProject = null;
+  function showProject(w) {
+    currentProject = w;
+    const n = WORK.indexOf(w) + 1;
+    document.getElementById('projTitle').innerHTML = `${esc(w.title)}<span class="idx">( ${n} )</span>`;
+    document.getElementById('projCaption').innerHTML = 'Work work work<br>' + workPhotos(w).length + ' images';
+    document.getElementById('projPhotos').innerHTML = rows(workPhotos(w), DENSE.projPhotos);
+    document.title = `${w.title} — Alberto Bonino Studio`;
+  }
 
   /* ---------- prints: file names of the photos to show, in order ---------- */
   /* ---------- prints: every collection's cover as a framed print, name underneath ---------- */
@@ -554,11 +593,15 @@
     let view = 'home';
     if (PAGES.includes(h)) view = h;
     else if (h.startsWith('c/') && bySlug[h.slice(2)]) view = 'collection';
+    const proj = h.startsWith('w/') && WORK.find(w => w.slug === h.slice(2) && workPhotos(w).length);
+    if (proj) view = 'project';
     body.dataset.view = view;
-    ['home', 'collection', ...PAGES].forEach(id => document.getElementById(id).hidden = id !== view);
+    ['home', 'collection', 'project', ...PAGES].forEach(id => document.getElementById(id).hidden = id !== view);
     if (view === 'collection') showCollection(bySlug[h.slice(2)]);    // after un-hiding, so the photos load straight away
+    else if (view === 'project') showProject(proj);
     else document.title = (TITLES[view] ? TITLES[view] + ' — ' : '') + 'Alberto Bonino Studio';
-    document.querySelectorAll('.nav a').forEach(a => a.hash === '#' + view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    const navKey = view === 'project' ? 'work' : view;                // a project page counts as Work
+    document.querySelectorAll('.nav a').forEach(a => a.hash === '#' + navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     document.querySelectorAll('.foot-links li').forEach(li => li.hidden = li.querySelector('a').hash === '#' + view);
     closeNav();
     fitHeads();

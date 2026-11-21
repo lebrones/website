@@ -1,5 +1,5 @@
 {
-  "_note": "Order of collections on the site. Each name must match a subfolder under assets/images/projects/black-and-white/ or colors/. New folders not listed here go to the end. 'covers' (optional) picks the card photo per collection: collection name -> file name; otherwise the first horizontal photo is used. After editing or adding folders, run: python3 tools/build-manifest.py 'hidden' lists folders kept in the repo but left off the site.",
+  "_note": "Order of collections on the site. Each name must match a subfolder under assets/images/projects/black-and-white/ or colors/. New folders not listed here go to the end. 'covers' (optional) picks the card photo per collection: collection name -> file name; otherwise the first horizontal photo is used. After editing or adding folders, run: python3 tools/build-manifest.py 'hidden' lists folders kept in the repo but left off the site. 'work' sets cover, edits and fixed rows for each folder in assets/images/work/.",
   "order": [
     "Humans",
     "Wildlife",
@@ -32,5 +32,43 @@
   "hidden": [
     "Portugal",
     "Ranch Nadine"
-  ]
+  ],
+  "work": {
+    "_note": "Per work folder: 'cover' = card photo; 'edits' = crop [l,t,r,b] in pixels, or 'center' a transparent render on a 'bg' colour at a 'ratio'; 'rows' = photos shown first, one list per row (the rest follow automatically).",
+    "deep-tech": {
+      "cover": "best jetting.webp",
+      "edits": {
+        "Artboard 1@2x.webp": {
+          "crop": [
+            0,
+            117,
+            3000,
+            1804
+          ]
+        },
+        "pcb coating sample no background.webp": {
+          "center": true,
+          "bg": "#ececec",
+          "ratio": 1.7778,
+          "fill": 0.8
+        },
+        "e-motor rendering stuck adhesive.webp": {
+          "center": true,
+          "bg": "#ececec",
+          "ratio": 1.7778,
+          "fill": 0.8
+        }
+      },
+      "rows": [
+        [
+          "Artboard 1@2x.webp"
+        ],
+        [
+          "pcb coating sample no background.webp",
+          "e-motor rendering stuck adhesive.webp",
+          "jetting e-motor.webp"
+        ]
+      ]
+    }
+  }
 }
