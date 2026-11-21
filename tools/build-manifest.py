@@ -28,6 +28,7 @@ HIDDEN = set()
 coll_path = os.path.join(ROOT, "assets/data/collections.json")
 coll_cfg = json.load(open(coll_path)) if os.path.exists(coll_path) else {}
 ordered = coll_cfg.get("order", []) if isinstance(coll_cfg, dict) else []
+HIDDEN_COLLECTIONS = set(coll_cfg.get("hidden", [])) if isinstance(coll_cfg, dict) else set()
 titles_path = os.path.join(ROOT, "assets/data/titles.json")
 titles = json.load(open(titles_path)) if os.path.exists(titles_path) else {}
 
@@ -40,7 +41,7 @@ for tone, (_, folder) in TONES.items():
     if not os.path.isdir(d):
         continue
     for sub in sorted(os.listdir(d)):
-        if sub.startswith(".") or sub.startswith("_"):
+        if sub.startswith(".") or sub.startswith("_") or sub in HIDDEN_COLLECTIONS:
             continue
         sub_path = os.path.join(d, sub)
         if not os.path.isdir(sub_path):

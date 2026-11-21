@@ -1,7 +1,6 @@
 {
-  "_note": "Order of collections on the site. Each name must match a subfolder under assets/images/projects/black-and-white/ or colors/. New folders not listed here go to the end. 'covers' (optional) picks the card photo per collection: collection name -> file name; otherwise the first horizontal photo is used. After editing or adding folders, run: python3 tools/build-manifest.py",
+  "_note": "Order of collections on the site. Each name must match a subfolder under assets/images/projects/black-and-white/ or colors/. New folders not listed here go to the end. 'covers' (optional) picks the card photo per collection: collection name -> file name; otherwise the first horizontal photo is used. After editing or adding folders, run: python3 tools/build-manifest.py 'hidden' lists folders kept in the repo but left off the site.",
   "order": [
-    "Peaks",
     "Humans",
     "Wildlife",
     "Shadows",
@@ -9,6 +8,7 @@
     "Earth",
     "Etna",
     "Philharmonie de Paris",
+    "Peaks",
     "Contrasts",
     "Street View",
     "Stills",
@@ -26,6 +26,11 @@
     "Earth": "30043-000300430011.webp",
     "Etna": "25020-000250800031.webp",
     "Philharmonie de Paris": "R1-06987-0026-2.webp",
-    "Shadows": "IMG_6492.webp"
-  }
+    "Shadows": "IMG_6492.webp",
+    "Blurry": "4--4630alberto931.webp"
+  },
+  "hidden": [
+    "Portugal",
+    "Ranch Nadine"
+  ]
 }

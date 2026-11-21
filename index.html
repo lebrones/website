@@ -12,7 +12,7 @@
   // light / dark: a saved choice wins, otherwise follow the system setting
   try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (_) {}
 </script>
-<script src="assets/data/photos.js?v=1795264403"></script>
+<script src="assets/data/photos.js?v=1795283735"></script>
 <style>
   :root {
     --paper: #ffffff;
@@ -97,8 +97,8 @@
   /* ---------- home head: centred in the first screen ---------- */
   /* home head takes the screen minus the first row of cards, so those two cards sit fully visible at the bottom */
   .home-head { --row1: calc((min(100vw, var(--maxw)) - 3 * var(--gap)) * 9 / 32);
-    height: max(240px, calc(100vh - var(--row1))); height: max(240px, calc(100svh - var(--row1)));
-    display: flex; flex-direction: column; justify-content: center; padding: calc(var(--pad-t) + 40px) var(--pad-l) 0; }
+    height: max(240px, calc(100vh - var(--row1) - var(--gap))); height: max(240px, calc(100svh - var(--row1) - var(--gap)));
+    display: flex; flex-direction: column; justify-content: flex-end; padding: calc(var(--pad-t) + 40px) var(--pad-l) 28px; }
   /* grids stop growing on very large screens */
   .split-head, .cards, .photos, .panels { width: 100%; max-width: var(--maxw); margin-inline: auto; }
   .home-head h1, .split-head h1, .split-head h2 { font-weight: 400; letter-spacing: -0.01em; line-height: 1; margin: 0; }
@@ -492,7 +492,8 @@
       head.style.minHeight = '';
       if (!first) return;
       const h = first.getBoundingClientRect().height;
-      if (h && h < innerHeight * 0.75) head.style.minHeight = Math.round(innerHeight - h) + 'px';
+      const gap = parseFloat(getComputedStyle(grid).rowGap) || 0;   // same space under the row as between pictures
+      if (h && h < innerHeight * 0.75) head.style.minHeight = Math.round(innerHeight - h - gap) + 'px';
     });
   }
   window.addEventListener('resize', fitHeads);
