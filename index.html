@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Alberto Bonino — Photography</title>
 <meta name="description" content="Film photography by Alberto Bonino, in black and white and colour.">
+<link rel="icon" href="assets/logo/favicon-dot.svg" type="image/svg+xml">
+<link rel="icon" href="assets/logo/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
@@ -208,8 +211,16 @@
   .to-top:hover svg { transform: translateY(-2px); transition: transform .2s ease; }
 
   /* ---------- opening: the collection covers in a fast full-screen run ---------- */
-  .intro { position: fixed; inset: 0; z-index: 100; background: #000; transition: opacity .5s ease; cursor: pointer; }
-  .intro img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* "AB Studio" fills the screen; the whole screen is the loading bar: black rises from the bottom
+     and the letters turn from black to white as it passes them */
+  .intro { --p: 0; position: fixed; inset: 0; z-index: 100; background: #fff; transition: opacity .6s ease; cursor: pointer; overflow: hidden; }
+  .intro-layer { position: absolute; inset: 0; display: grid; place-items: center; background: #fff; color: #111; }
+  .intro-layer.fill { background: #000; color: #fff; clip-path: inset(calc((1 - var(--p)) * 100%) 0 0 0); }
+  .intro-word { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: var(--font); font-weight: 400; font-size: 22.6vw; line-height: 1; letter-spacing: -0.035em; white-space: nowrap; visibility: hidden; }
+  .intro.ready .intro-word { visibility: visible; }
+  @media (max-width: 760px) and (orientation: portrait) {
+    .intro-word { font-size: 22.6svh; transform: translate(-50%, -50%) rotate(-90deg); }      /* phones: the word runs along the long side */
+  }
   .intro.done { opacity: 0; pointer-events: none; }
   html.intro-on { overflow: hidden; }
   /* while the covers run, the page waits below; then everything slides up into place */
@@ -254,7 +265,10 @@
 </head>
 <body data-view="home">
 <!-- opening sequence (once per visit, only when landing on the home page) -->
-<div class="intro" id="intro" aria-hidden="true"><img id="introImg" alt=""></div>
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-layer"><span class="intro-word">AB Studio</span></div>
+  <div class="intro-layer fill"><span class="intro-word">AB Studio</span></div>
+</div>
 <script>
   (function () {
     let seen = false;
@@ -646,41 +660,43 @@
   route();
   playIntro();
 
-  /* ---------- opening sequence: covers flash by, then the site fades in ---------- */
+  /* ---------- opening: AB Studio full screen, the screen itself fills up as the site loads ---------- */
   function playIntro() {
     const box = document.getElementById('intro');
     if (!box) return;
     try { sessionStorage.setItem('introSeen', '1'); } catch (_) {}
-    const img = document.getElementById('introImg');
-    const list = COLLECTIONS.map(n => COVERS[n]).filter(Boolean).map(s => s.replace(/\.webp$/, '-s.webp'));
+    const root = document.documentElement;
     let finished = false;
     const finish = () => {
       if (finished) return; finished = true;
-      const root = document.documentElement;
+      box.style.setProperty('--p', 1);
       root.classList.add('reveal');                       // switch transitions on, then let the page slide up
       box.classList.add('done');
       requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('intro-on')));
       setTimeout(() => { box.remove(); root.classList.remove('reveal'); }, 2600);
     };
-    box.addEventListener('click', finish);                       // tap / click skips it
-    if (!list.length) return finish();
-    // load all covers (max 2.5 s), then show the ones that arrived
-    const loaded = [];
-    const loads = list.map(src => new Promise(res => {
-      const i = new Image(); i.onload = () => { loaded.push(src); res(); }; i.onerror = res; i.src = src;
-    }));
-    Promise.race([Promise.all(loads), new Promise(r => setTimeout(r, 2500))]).then(() => {
-      const run = list.filter(s => loaded.includes(s));
-      if (!run.length) return finish();
-      let k = 0;
-      const tick = () => {
-        if (finished) return;
-        img.src = run[k];
-        if (k === run.length - 1) return setTimeout(finish, 300);   // hold the last one a moment
-        k++; setTimeout(tick, 65);
-      };
-      tick();
-    });
+    box.addEventListener('click', finish);                // tap / click skips it
+
+    // what "loaded" means: the font, and the cover photos of the first four cards
+    const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+    Promise.race([fontsReady, new Promise(r => setTimeout(r, 800))]).then(() => box.classList.add('ready'));
+    const tasks = [fontsReady, ...COLLECTIONS.slice(0, 4).map(n => COVERS[n]).filter(Boolean).map(src =>
+      new Promise(res => { const i = new Image(); i.onload = i.onerror = res; i.src = src; }))];
+    let done = 0;
+    tasks.forEach(t => Promise.resolve(t).then(() => done++));
+
+    const MIN = 1600, MAX = 5000, t0 = performance.now();
+    let p = 0;
+    const frame = now => {
+      if (finished) return;
+      const t = now - t0;
+      const target = t > MAX ? 1 : Math.min(done / tasks.length, t / MIN);   // never faster than MIN, never stuck past MAX
+      p += (target - p) * 0.09;                                            // ease towards it
+      if (target === 1 && p > 0.996) { p = 1; box.style.setProperty('--p', 1); return setTimeout(finish, 350); }
+      box.style.setProperty('--p', p.toFixed(4));
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
   }
 })();
 </script>
