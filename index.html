@@ -207,6 +207,10 @@
   .rights { margin: 0; padding: 14px var(--pad-r) calc(var(--pad-b, 14px) + 10px) calc(var(--side) + var(--gap)); font-size: 11px; letter-spacing: .02em; color: var(--muted); }
   .wordmark { font-size: min(22.6vw, calc(var(--maxw) * .226)); padding-left: var(--side); line-height: .78; letter-spacing: -0.035em; color: var(--wordmark); font-weight: 400; white-space: nowrap; margin: clamp(80px, 9vw, 140px) 0 0 calc(var(--gap) - .0142em);   /* .0142em = the A's side bearing in Roboto */ padding-bottom: .02em; user-select: none; transition: color .35s ease; }
 
+  /* when it comes into view, the wordmark turns into a window onto the photos: a fast run in random order that stops on the last one */
+  .wordmark.flash { color: transparent; }
+  .wordmark { background-position: center; background-size: cover; background-repeat: no-repeat; -webkit-background-clip: text; background-clip: text; }
+
   /* ---------- back to top: small white arrow, top right (blends so it shows on light and dark) ---------- */
   .to-top { position: fixed; z-index: 25; top: calc(var(--top-h, 64px) + 14px); right: var(--pad-r); width: 34px; height: 34px; display: grid; place-items: center; mix-blend-mode: difference; opacity: 0; transform: translateY(8px); transition: opacity .3s ease, transform .3s ease; }
   .to-top.show { opacity: 1; transform: none; }
@@ -664,6 +668,45 @@
       lastY = y; ticking = false;
     });
   }, { passive: true });
+
+  /* ---------- footer wordmark: when it comes into view, a fast run of photos, in random order, plays inside the letters
+     and stops on the last one (plays again each time it comes back into view) ---------- */
+  (function wordmarkFlash() {
+    const mark = document.querySelector('.foot .wordmark');
+    if (!mark || reduceMotionMQ.matches) return;
+    const srcs = COLLECTIONS.map(n => COVERS[n]).filter(Boolean);
+    if (!srcs.length) return;
+    const FRAME = 90;                       // ms per photo
+    let loaded = null, timer = 0, run = 0;
+    const load = () => loaded || (loaded = Promise.all(srcs.map(src => new Promise(res => {
+      const i = new Image(); i.onload = () => res(src); i.onerror = () => res(null); i.src = src;
+    }))).then(list => list.filter(Boolean)));
+    const show = src => { mark.style.backgroundImage = 'url("' + src + '")'; };
+    const play = () => {
+      const id = ++run;
+      load().then(loadedList => {
+        if (id !== run || !loadedList.length) return;
+        const list = loadedList.slice();    // a new random order each time, so it also ends on a different photo
+        for (let j = list.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [list[j], list[k]] = [list[k], list[j]]; }
+        let i = 0;
+        show(list[0]); mark.classList.add('flash');
+        const step = () => {
+          if (id !== run) return;
+          if (++i >= list.length) return;   // stop on the last photo
+          show(list[i]); timer = setTimeout(step, FRAME);
+        };
+        timer = setTimeout(step, FRAME);
+      });
+    };
+    const reset = () => { run++; clearTimeout(timer); mark.classList.remove('flash'); };
+    // start loading a screen and a half before it shows
+    new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) load(); }), { rootMargin: '150% 0px' }).observe(mark);
+    // play once most of the word is on screen; reset when it has fully left
+    new IntersectionObserver(es => es.forEach(e => {
+      if (e.intersectionRatio >= 0.6) { if (!mark.classList.contains('flash')) play(); }
+      else if (!e.isIntersecting) reset();
+    }), { threshold: [0, 0.6] }).observe(mark);
+  })();
 
   document.getElementById('year').textContent = new Date().getFullYear();
   route();
