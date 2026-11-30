@@ -669,43 +669,56 @@
     });
   }, { passive: true });
 
-  /* ---------- footer wordmark: when it comes into view, a fast run of photos, in random order, plays inside the letters
-     and stops on the last one (plays again each time it comes back into view) ---------- */
+  /* ---------- footer wordmark: the first time it comes into view in a visit, a fast run of photos, in random order,
+     plays inside the letters and stops on the Stills cover, which then stays for the rest of the visit ---------- */
   (function wordmarkFlash() {
     const mark = document.querySelector('.foot .wordmark');
     if (!mark || reduceMotionMQ.matches) return;
     const srcs = COLLECTIONS.map(n => COVERS[n]).filter(Boolean);
     if (!srcs.length) return;
+    const FINAL = COVERS['Stills'] || srcs[srcs.length - 1];   // the photo the run always ends on
     const FRAME = 90;                       // ms per photo
-    let loaded = null, timer = 0, run = 0;
+    const KEY = 'ab-wordmark-played';       // sessionStorage: once per visit (survives reloads in the same tab)
+    const played = () => { try { return sessionStorage.getItem(KEY) === '1'; } catch (_) { return false; } };
+    const show = src => { mark.style.backgroundImage = 'url("' + src + '")'; };
+    if (played()) { show(FINAL); mark.classList.add('flash'); return; }
+    let loaded = null, timer = 0, run = 0, done = false;
     const load = () => loaded || (loaded = Promise.all(srcs.map(src => new Promise(res => {
       const i = new Image(); i.onload = () => res(src); i.onerror = () => res(null); i.src = src;
     }))).then(list => list.filter(Boolean)));
-    const show = src => { mark.style.backgroundImage = 'url("' + src + '")'; };
+    const finish = () => {
+      done = true; show(FINAL); mark.classList.add('flash');
+      try { sessionStorage.setItem(KEY, '1'); } catch (_) {}
+      preload.disconnect(); watch.disconnect();
+    };
     const play = () => {
       const id = ++run;
       load().then(loadedList => {
-        if (id !== run || !loadedList.length) return;
-        const list = loadedList.slice();    // a new random order each time, so it also ends on a different photo
+        if (id !== run || done) return;
+        const list = loadedList.filter(src => src !== FINAL);   // shuffle the others, Stills always comes last
         for (let j = list.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [list[j], list[k]] = [list[k], list[j]]; }
+        list.push(FINAL);
         let i = 0;
         show(list[0]); mark.classList.add('flash');
         const step = () => {
           if (id !== run) return;
-          if (++i >= list.length) return;   // stop on the last photo
+          if (++i >= list.length - 1) { finish(); return; }     // stop on Stills and keep it
           show(list[i]); timer = setTimeout(step, FRAME);
         };
-        timer = setTimeout(step, FRAME);
+        if (list.length < 2) finish(); else timer = setTimeout(step, FRAME);
       });
     };
-    const reset = () => { run++; clearTimeout(timer); mark.classList.remove('flash'); };
+    // scrolled away before the run finished: back to grey, so it plays in full next time
+    const reset = () => { if (done) return; run++; clearTimeout(timer); mark.classList.remove('flash'); };
     // start loading a screen and a half before it shows
-    new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) load(); }), { rootMargin: '150% 0px' }).observe(mark);
-    // play once most of the word is on screen; reset when it has fully left
-    new IntersectionObserver(es => es.forEach(e => {
+    const preload = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) load(); }), { rootMargin: '150% 0px' });
+    preload.observe(mark);
+    // play once most of the word is on screen; reset if it fully leaves mid-run
+    const watch = new IntersectionObserver(es => es.forEach(e => {
       if (e.intersectionRatio >= 0.6) { if (!mark.classList.contains('flash')) play(); }
       else if (!e.isIntersecting) reset();
-    }), { threshold: [0, 0.6] }).observe(mark);
+    }), { threshold: [0, 0.6] });
+    watch.observe(mark);
   })();
 
   document.getElementById('year').textContent = new Date().getFullYear();
