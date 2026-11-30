@@ -10,14 +10,16 @@
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
 <script>
-  // light / dark: a saved choice wins, otherwise follow the system setting
-  // phones open in dark mode unless the visitor picked otherwise
-  let saved = null;
-  try { saved = localStorage.getItem('theme'); } catch (_) {}
-  if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
-  else if (window.matchMedia('(max-width: 760px)').matches) document.documentElement.dataset.theme = 'dark';
+  // light / dark: switched off for now, the site is always light (the toggle in the top bar is hidden).
+  // To bring it back: restore the lines below and remove the `hidden` on .theme.
+  //   a saved choice wins, otherwise follow the system setting; phones open in dark mode unless the visitor picked otherwise
+  //   let saved = null;
+  //   try { saved = localStorage.getItem('theme'); } catch (_) {}
+  //   if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+  //   else if (window.matchMedia('(max-width: 760px)').matches) document.documentElement.dataset.theme = 'dark';
+  document.documentElement.dataset.theme = 'light';
 </script>
 <script src="assets/data/photos.js?v=1795288051"></script>
 <style>
@@ -75,7 +77,8 @@
   .brand { justify-self: start; font-size: 24px; font-weight: 400; text-decoration: none; line-height: 1.1; white-space: nowrap; display: inline-flex; align-items: baseline; }
   /* "AB" opens into "Alberto Bonino" on hover */
   .brand .x { display: inline-block; overflow: hidden; max-width: 0; white-space: pre; vertical-align: bottom; opacity: 0; transition: max-width .6s cubic-bezier(.65,0,.25,1), opacity .45s ease; }
-  .brand .dot { display: inline-block; width: .6em; height: .6em; border-radius: 50%; background: currentColor; margin: 0 .36em; align-self: center; transition: background-color .35s ease, transform .35s ease; }
+  .brand .dot { display: inline-block; width: .6em; height: .6em; border-radius: 50%; background: currentColor; margin: 0 .4em 0 0; align-self: center; transition: background-color .35s ease, transform .35s ease; }
+  .brand .ab { font-weight: 700; display: inline-flex; align-items: baseline; }
   .brand:hover .x, .brand:focus-visible .x { max-width: 5em; opacity: 1; }
   .brand:hover .dot, .brand:focus-visible .dot { background: var(--accent); transform: scale(1.15); }
 
@@ -84,7 +87,7 @@
   .theme button:hover { opacity: .6; }
   .theme button[aria-pressed="true"] { opacity: 1; }
 
-  .right { justify-self: end; display: flex; align-items: center; gap: 20px; }
+  .right { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 20px; }
   .nav { display: flex; gap: 30px; }
   .nav a { text-decoration: none; text-transform: uppercase; font-size: 17px; letter-spacing: .01em; }
   .nav:has(a[aria-current]) a:not([aria-current]) { color: var(--muted); }
@@ -167,6 +170,11 @@
   .work-card { display: block; color: #fff; }
   .work-card .go { position: absolute; z-index: 2; top: clamp(12px, 1.4vw, 22px); right: clamp(12px, 1.4vw, 22px); width: clamp(16px, 1.35vw, 24px); height: auto; opacity: 0; transition: opacity .25s ease; filter: drop-shadow(0 0 1.5px rgba(0,0,0,.18)); }
   .work-card:hover .go, .work-card:focus-visible .go { opacity: 1; }
+  /* work cards: the client's logo, centred on its brand colour */
+  .logo-card { display: grid; place-items: center; }
+  .logo-card.quantica { background: #000; }
+  .logo-card .logo-img { position: static; width: 58%; height: auto; object-fit: contain; }
+  .logo-card.maria-cacciacuori { background: #e31b23; }
   .work-item h3 { font: inherit; margin: 0; }
   .work-item figcaption p { font-size: clamp(13px, calc(1.1vw - 2px), 16px); line-height: 1.3; color: var(--muted); margin: 8px 0 0; max-width: 36em; }
   .print-item figcaption { padding: 14px calc(var(--edge-l) - var(--gap)) 30px; font-size: clamp(20px, 2.133vw, 30.7px); line-height: 1; }   /* 2/3 of the page title */
@@ -204,7 +212,7 @@
   .foot-links svg { justify-self: end; transition: transform .25s ease; }
   .foot-links a:hover svg { transform: translate(3px, -3px); }
   .foot-links a:hover .t { color: var(--muted); }
-  .rights { margin: 0; padding: 14px var(--pad-r) calc(var(--pad-b, 14px) + 10px) calc(var(--side) + var(--gap)); font-size: 11px; letter-spacing: .02em; color: var(--muted); }
+  .rights { margin: 0; padding: 14px var(--pad-r) calc(var(--pad-b, 14px) + 10px) calc(var(--side) + var(--gap)); font-size: 11px; letter-spacing: .02em; color: #a6a6a6; display: flex; justify-content: space-between; gap: 16px; }
   .wordmark { font-size: min(22.6vw, calc(var(--maxw) * .226)); padding-left: var(--side); line-height: .78; letter-spacing: -0.035em; color: var(--wordmark); font-weight: 400; white-space: nowrap; margin: clamp(80px, 9vw, 140px) 0 0 calc(var(--gap) - .0142em);   /* .0142em = the A's side bearing in Roboto */ padding-bottom: .02em; user-select: none; transition: color .35s ease; }
 
   /* when it comes into view, the wordmark turns into a window onto the photos: a fast run in random order that stops on the last one */
@@ -288,8 +296,8 @@
 </script>
 
 <header class="top">
-  <a class="brand" href="#" aria-label="Alberto Bonino Studio, home"><span>A</span><span class="x" aria-hidden="true">lberto&nbsp;</span><span>B</span><span class="x" aria-hidden="true">onino</span><span class="dot" aria-hidden="true"></span><span>Studio</span></a>
-  <div class="theme" role="group" aria-label="Colour theme">
+  <a class="brand" href="#" aria-label="Alberto Bonino Studio, home"><span class="dot" aria-hidden="true"></span><b class="ab"><span>A</span><span class="x" aria-hidden="true">lberto&nbsp;</span><span>B</span><span class="x" aria-hidden="true">onino</span></b><span>&nbsp;Studio</span></a>
+  <div class="theme" role="group" aria-label="Colour theme" hidden>
     <button type="button" data-set-theme="light" aria-label="Light mode" aria-pressed="false">
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="3.4"/><path d="M9 1.5v1.8M9 14.7v1.8M1.5 9h1.8M14.7 9h1.8M3.7 3.7l1.3 1.3M13 13l1.3 1.3M3.7 14.3 5 13M13 5l1.3-1.3"/></svg>
     </button>
@@ -438,7 +446,7 @@
     <li><a href="#contact"><span class="caps">Reach out</span><span class="t">Contact<span class="idx">( 3 )</span></span><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
   </ul>
   <div class="wordmark" aria-hidden="true">AB Studio</div>
-  <p class="rights">© <span id="year">2026</span> Alberto Bonino. All rights reserved. No images may be used without permission.</p>
+  <p class="rights"><span>© <span id="year">2026</span> Alberto Bonino. All rights reserved.</span><span>Berlin Based</span></p>
 </footer>
 
 <script>
@@ -471,7 +479,8 @@
   const bySlug = Object.fromEntries(COLLECTIONS.map(n => [slug(n), n]));
   const photosOf = n => ALL.filter(p => p.collection === n);
   const isH = p => p.w >= p.h;
-  const altText = p => p.alt || (p.tone === 'bw' ? 'Black and white' : 'Colour') + ' film photograph' + (p.collection ? ', ' + p.collection : '');
+  const DIGITAL = new Set(['Shadows']);   // collections shot on a digital camera, not film
+  const altText = p => p.alt || (p.tone === 'bw' ? 'Black and white' : 'Colour') + (DIGITAL.has(p.collection) ? ' digital' : ' film') + ' photograph' + (p.collection ? ', ' + p.collection : '');
   // 1400px preview first (fast), the full scan only where the screen needs it
   const srcAttrs = (p, sizes) => {
     if (!p.preview) return `src="${encodeURI(p.src)}"`;
@@ -547,7 +556,7 @@
   function showCollection(name) {
     const list = photosOf(name);
     const n = COLLECTIONS.indexOf(name) + 1;
-    const toneLabel = list[0] && list[0].tone === 'color' ? 'Colour film' : 'B&W film';
+    const toneLabel = (list[0] && list[0].tone === 'color' ? 'Colour ' : 'B&W ') + (DIGITAL.has(name) ? 'digital' : 'film');
     document.getElementById('collTitle').innerHTML = `${esc(name)}<span class="idx">( ${n} )</span>`;
     document.getElementById('collCaption').innerHTML = (NOTES[name] ? esc(NOTES[name]) + '<br>' : '') + esc(toneLabel) + ' · ' + list.length + ' photographs';
     current = name;
@@ -563,18 +572,20 @@
   const WORK = [
     { slug: 'quantica', folder: 'deep-tech', title: 'Quantica – Deep Tech Startup',
       text: 'Coordinating photography, branding and web design. Creating AI-based content and data management platforms.' },
-    { slug: 'maria-cacciacuori', folder: 'maria-cacciacuori', title: 'Maria Cacciacuori – Paint Art',
+    { slug: 'maria-cacciacuori', folder: 'maria-cacciacuori', title: 'Maria Cacciapuoti – Paint Art',
       text: "An art collection of Maria's paintings." },
   ];
   const WORK_PHOTOS = window.WORK_PHOTOS || {};
   const WORK_COVERS = window.WORK_COVERS || {};
   const workPhotos = w => (WORK_PHOTOS[w.folder] || []).map(p => ({ ...p, alt: w.title.split(' –')[0] + ' photograph' }));
+  // each card shows the client's logo on its brand colour (w.text is kept for later, not shown on the card)
+  const WORK_LOGOS = {
+    quantica: '<img class="logo-img" src="assets/logo/quantica-white.svg" alt="Quantica">',
+    'maria-cacciacuori': '<img class="logo-img" src="assets/logo/cacciacuori-white.png" alt="Cacciacuori">',
+  };
   document.getElementById('workGrid').innerHTML = WORK.map((w, i) => {
-    const cover = WORK_COVERS[w.folder];
-    const box = cover
-      ? `<a class="panel work-card" href="#w/${w.slug}"><img src="${encodeURI(cover)}" alt="" loading="lazy" decoding="async">${ARROW}</a>`
-      : '<div class="panel"><span class="soon">Images coming soon</span></div>';
-    return `<figure class="print-item work-item">${box}<figcaption><h3>${esc(w.title)}<span class="idx">( ${i + 1} )</span></h3><p>${esc(w.text)}</p></figcaption></figure>`;
+    const box = `<a class="panel work-card logo-card ${w.slug}" href="#w/${w.slug}">${WORK_LOGOS[w.slug] || ''}${ARROW}</a>`;
+    return `<figure class="print-item work-item">${box}<figcaption><h3>${esc(w.title)}<span class="idx">( ${i + 1} )</span></h3></figcaption></figure>`;
   }).join('');
 
   let currentProject = null;
