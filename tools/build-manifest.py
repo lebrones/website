@@ -80,7 +80,7 @@ import re as _re, sys as _sys
 _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from film_border import film_box
 covers_cfg = coll_cfg.get("covers", {}) if isinstance(coll_cfg, dict) else {}
-cover_paths = {}
+cover_paths, cover_srcs = {}, {}
 for name in names:
     group = [p for p in photos if p["collection"] == name]
     want = covers_cfg.get(name)
@@ -88,6 +88,7 @@ for name in names:
         or next((p for p in group if p["w"] >= p["h"]), None) or (group[0] if group else None)
     if not pick:
         continue
+    cover_srcs[name] = pick["src"]   # the collection page shows this photo first
     src_path = os.path.join(ROOT, pick["src"])
     slug = _re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
     rel = f"{PREVIEW}/covers/{slug}.webp"
@@ -182,6 +183,7 @@ with open(os.path.join(ROOT, "assets/data/photos.js"), "w") as fh:
     fh.write("window.TONES = " + json.dumps({k: v[0] for k, v in TONES.items()}) + ";\n")
     fh.write("window.COLLECTIONS = " + json.dumps(names) + ";\n")
     fh.write("window.COVERS = " + json.dumps(cover_paths) + ";\n")
+    fh.write("window.COVER_SRC = " + json.dumps(cover_srcs) + ";\n")
     fh.write("window.LABEL_SHADOW = " + json.dumps(coll_cfg.get("label_shadow", []) if isinstance(coll_cfg, dict) else []) + ";\n")
     fh.write("window.WORK_PHOTOS = " + json.dumps(work_photos) + ";\n")
     fh.write("window.WORK_COVERS = " + json.dumps(work_covers) + ";\n")

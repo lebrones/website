@@ -21,7 +21,7 @@
   //   else if (window.matchMedia('(max-width: 760px)').matches) document.documentElement.dataset.theme = 'dark';
   document.documentElement.dataset.theme = 'light';
 </script>
-<script src="assets/data/photos.js?v=1795288051"></script>
+<script src="assets/data/photos.js?v=1796119335"></script>
 <style>
   :root {
     --paper: #ffffff;
@@ -99,9 +99,8 @@
   .nav a:hover { color: var(--ink) !important; opacity: .7; }
   .nav-toggle { display: none; padding: 4px; }
   .nav-toggle svg { display: block; }
-  /* collection pages use the hamburger at every width, like the design */
-  body[data-view="collection"] .nav { display: none; }
-  body[data-view="collection"] .nav-toggle { display: block; }
+  /* phones and tablets: the menu icon instead of the links */
+  @media (max-width: 1024px) { .nav { display: none; } .nav-toggle { display: block; } }
   .nav.open {
     display: flex !important; flex-direction: column; align-items: flex-end;
     position: fixed; top: var(--top-h, 64px); left: 0; width: 100vw;
@@ -230,12 +229,6 @@
   .wordmark:not(.flash) .wm-a { background-image: none !important; }
   .wordmark { background-position: center; background-size: cover; background-repeat: no-repeat; -webkit-background-clip: text; background-clip: text; }
 
-  /* ---------- back to top: small white arrow, top right (blends so it shows on light and dark) ---------- */
-  .to-top { position: fixed; z-index: 25; top: calc(var(--top-h, 64px) + 14px); right: var(--pad-r); width: 34px; height: 34px; display: grid; place-items: center; mix-blend-mode: difference; opacity: 0; transform: translateY(8px); transition: opacity .3s ease, transform .3s ease; }
-  .to-top.show { opacity: 1; transform: none; }
-  .to-top svg { width: 22px; height: 22px; }
-  .to-top:hover svg { transform: translateY(-2px); transition: transform .2s ease; }
-
   /* ---------- opening: the collection covers in a fast full-screen run ---------- */
   /* "AB Studio" (with the AB logo) fills the screen; the whole screen is the loading bar: black sweeps across it, left to right
      on desktop and bottom to top on phones (where the word runs up the long side), and the letters turn white as it passes */
@@ -356,8 +349,7 @@
   <section class="others" aria-label="Other collections">
     <header class="split-head">
       <p class="caps">Film — Random Access Memory</p>
-      <h2>Other collections<span class="idx">( ALL )</span></h2>
-      <button class="corner" type="button" data-dense="otherCards" aria-pressed="false" aria-label="More per row"><svg class="in" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13 1v8h8M1 13h8v8"/></svg><svg class="out" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M15 1h6v6M7 21H1v-6"/></svg></button>
+      <h2>Other collections<span class="idx" id="otherCount">( 4 )</span></h2>
     </header>
     <div class="cards" id="otherCards"></div>
   </section>
@@ -445,10 +437,6 @@
   </div>
 </main>
 
-<button class="to-top" id="toTop" type="button" aria-label="Back to the top of the page" hidden>
-  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 21V4M5 10.5l7-7 7 7"/></svg>
-</button>
-
 <!-- ============ FOOTER (every page) ============ -->
 <footer class="foot">
   <ul class="foot-links">
@@ -492,6 +480,8 @@
   const slug = n => n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const bySlug = Object.fromEntries(COLLECTIONS.map(n => [slug(n), n]));
   const photosOf = n => ALL.filter(p => p.collection === n);
+  // collection page order: the card's cover photo first, then the rest
+  const collList = n => { const l = photosOf(n), c = (window.COVER_SRC || {})[n], k = l.findIndex(p => p.src === c); if (k > 0) l.unshift(...l.splice(k, 1)); return l; };
   const isH = p => p.w >= p.h;
   const DIGITAL = new Set(['Shadows']);   // collections shot on a digital camera, not film
   const altText = p => p.alt || (p.tone === 'bw' ? 'Black and white' : 'Colour') + (DIGITAL.has(p.collection) ? ' digital' : ' film') + ' photograph' + (p.collection ? ', ' + p.collection : '');
@@ -540,6 +530,8 @@
     list = list.filter(p => p.row === undefined);
     const H = list.filter(isH), V = list.filter(p => !isH(p));
     let hi = 0, vi = 0;
+    // a vertical first photo (e.g. a vertical cover) opens the page with the vertical pair
+    if (!fixed.size && list.length && !isH(list[0])) { const two = V.slice(0, 2); vi = two.length; out += row(two, two.length === 1 ? 'single v' : 'pair'); }
     while (hi < H.length || vi < V.length) {
       if (hi < H.length) { const two = H.slice(hi, hi + 2); hi += two.length; out += row(two, two.length === 1 ? 'single' : 'pair'); }
       if (hi < H.length) { out += row([H[hi++]], 'single'); }
@@ -558,7 +550,8 @@
       b.setAttribute('aria-pressed', !!DENSE[id]);
       b.setAttribute('aria-label', DENSE[id] ? 'Fewer per row' : 'More per row');
     });
-    if (id === 'collPhotos' && current) el.innerHTML = rows(photosOf(current), DENSE[id]);
+    if (id === 'collPhotos') document.getElementById('otherCards').classList.toggle('dense', !!DENSE[id]);   // the other collections follow the top button
+    if (id === 'collPhotos' && current) el.innerHTML = rows(collList(current), DENSE[id]);
     if (id === 'projPhotos' && currentProject) el.innerHTML = rows(workPhotos(currentProject), DENSE[id]);
     fitHeads();
   }
@@ -568,7 +561,7 @@
   phoneMQ.addEventListener('change', () => { ['collPhotos', 'projPhotos'].forEach(id => DENSE[id] && applyDense(id)); });
 
   function showCollection(name) {
-    const list = photosOf(name);
+    const list = collList(name);
     const n = COLLECTIONS.indexOf(name) + 1;
     const toneLabel = (list[0] && list[0].tone === 'color' ? 'Colour ' : 'B&W ') + (DIGITAL.has(name) ? 'digital' : 'film');
     document.getElementById('collTitle').innerHTML = `${esc(name)}<span class="idx">( ${n} )</span>`;
@@ -577,8 +570,9 @@
     document.getElementById('collPhotos').innerHTML = rows(list, DENSE.collPhotos);
     // the next four collections after this one, wrapping around
     const i = COLLECTIONS.indexOf(name);
-    const others = [1, 2, 3, 4].map(k => COLLECTIONS[(i + k) % COLLECTIONS.length]).filter(o => o && o !== name);
-    document.getElementById('otherCards').innerHTML = [...new Set(others)].map(card).join('');
+    const others = [...new Set([1, 2, 3, 4].map(k => COLLECTIONS[(i + k) % COLLECTIONS.length]).filter(o => o && o !== name))];
+    document.getElementById('otherCards').innerHTML = others.map(card).join('');
+    document.getElementById('otherCount').textContent = `( ${others.length} )`;
     document.title = `${name} — Alberto Bonino Studio`;
   }
 
@@ -678,12 +672,7 @@
   const topBar = document.querySelector('.top');
   function setTopH() { root.style.setProperty('--top-h', topBar.offsetHeight + 'px'); }
   setTopH(); window.addEventListener('resize', setTopH);
-  const toTop = document.getElementById('toTop');
-  toTop.hidden = false;
-  toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotionMQ.matches ? 'auto' : 'smooth' }));
   const reduceMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
-  function updateToTop() { const on = window.scrollY > innerHeight * 0.9; toTop.classList.toggle('show', on); toTop.tabIndex = on ? 0 : -1; }
-  window.addEventListener('scroll', updateToTop, { passive: true }); updateToTop();
   let lastY = window.scrollY, ticking = false;
   window.addEventListener('scroll', () => {
     if (ticking) return; ticking = true;
