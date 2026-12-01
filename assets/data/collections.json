@@ -1,7 +1,7 @@
 {
   "_note": "Order of collections on the site. Each name must match a subfolder under assets/images/projects/black-and-white/ or colors/. New folders not listed here go to the end. 'covers' (optional) picks the card photo per collection: collection name -> file name; otherwise the first horizontal photo is used. After editing or adding folders, run: python3 tools/build-manifest.py 'hidden' lists folders kept in the repo but left off the site. 'work' sets cover, edits and fixed rows for each folder in assets/images/work/. 'label_shadow' lists cards whose title needs a soft shadow to stay readable.",
   "order": [
-    "Humans",
+    "Eyes",
     "Wildlife",
     "Shadows",
     "Light",
@@ -20,7 +20,7 @@
   ],
   "covers": {
     "Peaks": "000039000025.webp",
-    "Humans": "R1-06986-0030.webp",
+    "Eyes": "R1-06986-0030.webp",
     "Wildlife": "35--3318alberto8941.webp",
     "Light": "R1-02537-0002.webp",
     "Earth": "30043-000300430011.webp",
@@ -77,6 +77,6 @@
     "Peaks",
     "Philharmonie de Paris",
     "Etna",
-    "Humans"
+    "Eyes"
   ]
 }

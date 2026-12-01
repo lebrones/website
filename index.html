@@ -12,16 +12,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
 <script>
-  // light / dark: switched off for now, the site is always light (the toggle in the top bar is hidden).
-  // To bring it back: restore the lines below and remove the `hidden` on .theme.
-  //   a saved choice wins, otherwise follow the system setting; phones open in dark mode unless the visitor picked otherwise
-  //   let saved = null;
-  //   try { saved = localStorage.getItem('theme'); } catch (_) {}
-  //   if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
-  //   else if (window.matchMedia('(max-width: 760px)').matches) document.documentElement.dataset.theme = 'dark';
-  document.documentElement.dataset.theme = 'light';
+  // dark by default; on every page but the home page the visitor can switch to bright with DARK / BRIGHT in the page
+  // header, and the choice is remembered. The home page (full-screen covers) is always dark.
+  (function () {
+    let pref = 'dark';
+    try { if (localStorage.getItem('theme') === 'light') pref = 'light'; } catch (_) {}
+    const home = !location.hash || location.hash === '#';
+    document.documentElement.dataset.theme = home ? 'dark' : pref;
+  })();
 </script>
-<script src="assets/data/photos.js?v=1796119335"></script>
+<script src="assets/data/photos.js?v=1796148451"></script>
 <style>
   :root {
     --paper: #ffffff;
@@ -62,11 +62,11 @@
   img { display: block; }
   [hidden] { display: none !important; }
 
-  /* small monospace counter: ( 1 ), ( ALL ) */
+  /* small monospace counter: [1], [ALL] */
   .idx { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; vertical-align: top; position: relative; top: -.2em; margin-left: 1.4em; white-space: nowrap; font-weight: 400; }
-  .caps { font-size: 15px; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); line-height: 1.35; margin: 0; }
+  .caps { font-size: 12px; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); line-height: 1.35; margin: 0; }
 
-  /* ---------- top bar: brand · theme icons (centre) · links ---------- */
+  /* ---------- top bar: brand · links ---------- */
   .top {
     position: fixed; z-index: 30; inset: 0 0 auto; background: var(--paper); color: var(--ink);
     display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
@@ -74,22 +74,16 @@
     transition: transform .3s ease, background-color .35s ease, color .35s ease;
   }
   .top.hidden { transform: translateY(-100%); }
-  .brand { justify-self: start; font-size: 24px; font-weight: 400; text-decoration: none; line-height: 1.1; white-space: nowrap; display: inline-flex; align-items: baseline; }
-  /* the AB logo opens into "Alberto Bonino": the logo's A turns into a plain A and "lberto " opens after it, pushing the B
-     (the same letter throughout) to the right, then "onino" opens after the B. All regular weight, like "Studio". */
-  .brand .a-slot { display: inline-block; position: relative; width: .359375em; transition: width .6s cubic-bezier(.65,0,.25,1); }   /* closed: the B's stem sits under the logo A's top; open: a plain A's width */
-  .brand .a-slot .ab-a { transition: opacity .35s ease; }
-  .brand .a-txt { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .35s ease; }
-  .brand .x { display: inline-block; overflow: hidden; max-width: 0; white-space: pre; vertical-align: bottom; opacity: 0; transition: max-width .6s cubic-bezier(.65,0,.25,1), opacity .45s ease; }
-  .brand:hover .a-slot, .brand:focus-visible .a-slot { width: .65234375em; }   /* 1336/2048 em: Roboto's A advance */
-  .brand:hover .ab-a, .brand:focus-visible .ab-a { opacity: 0; }
-  .brand:hover .a-txt, .brand:focus-visible .a-txt { opacity: 1; }
-  .brand:hover .x, .brand:focus-visible .x { max-width: 5em; opacity: 1; }
+  /* logo (assets/logo/logo-full.svg), in the text colour. On hover the AB stays where it is and "Alberto Bonino" opens
+     between AB and Studio, pushing Studio to the right. --lh is the logo's height (cap height). */
+  .brand { --lh: 15px; justify-self: start; display: inline-flex; align-items: baseline; text-decoration: none; white-space: nowrap; line-height: 1; }
+  .brand svg { display: block; height: var(--lh); width: auto; }
+  .brand svg { fill: currentColor; }
+  /* the name: Roboto sized so its capitals are as tall as the logo; the gap before it matches the gap before "Studio" */
+  .brand .x { display: inline-block; overflow: hidden; max-width: 0; opacity: 0; font-size: calc(var(--lh) / .711); font-weight: 400; letter-spacing: -.01em;
+    padding-left: 0; transition: max-width .6s cubic-bezier(.65,0,.25,1), padding .6s cubic-bezier(.65,0,.25,1), opacity .45s ease; }
+  .brand:hover .x, .brand:focus-visible .x { max-width: 9em; padding-left: calc(var(--lh) * .327); opacity: 1; }
 
-  .theme { display: flex; gap: 14px; justify-self: center; }
-  .theme button { display: grid; place-items: center; width: 28px; height: 28px; color: var(--ink); opacity: .3; transition: opacity .2s ease; }   /* the mode not in use is greyed out */
-  .theme button:hover { opacity: .6; }
-  .theme button[aria-pressed="true"] { opacity: 1; }
 
   .right { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 20px; }
   .nav { display: flex; gap: 30px; }
@@ -109,26 +103,50 @@
   }
   .nav.open a { font-size: 24px; }
 
-  /* ---------- home head: centred in the first screen ---------- */
-  /* home head takes the screen minus the first row of cards, so those two cards sit fully visible at the bottom */
-  .home-head { --row1: calc((min(100vw, var(--maxw)) - 3 * var(--gap)) * 9 / 32);
-    height: max(240px, calc(100vh - var(--row1) - var(--gap))); height: max(240px, calc(100svh - var(--row1) - var(--gap)));
-    display: flex; flex-direction: column; justify-content: flex-end; padding: calc(var(--pad-t) + 40px) var(--pad-l) 28px; }
+  /* ---------- home: every collection cover full screen, one under the other, scrolling normally.
+     Each cover carries its own text band (caption · title · film), pinned to the middle of the screen but cut off at
+     the cover's edges (clip-path clips the fixed band), so as an edge crosses the text the top part still shows the
+     old collection and the bottom part already shows the new one. ---------- */
+  .reel { position: relative; background: #000; overflow-x: clip; }
+  .slide { position: relative; display: block; height: 100vh; height: 100svh; overflow: hidden; background: #111; clip-path: inset(0); }
+  .slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* a very light black veil over the covers and cards, so the white text holds without any shadow */
+  :is(.slide, .card)::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.1); pointer-events: none; }
+  .slide-text { position: fixed; inset: 0; z-index: 2; height: 100vh; height: 100svh;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-content: center; align-items: start; column-gap: 32px;
+    padding: 0 var(--pad-r) 0 var(--pad-l); color: #fff; pointer-events: none; }
+  .slide:not(.in) .slide-text { visibility: hidden; }   /* a cover away from the middle of the screen shows no text at all: some browsers (Safari) stop clipping the fixed band after a hover repaint */
+  .reel-col { min-width: 0; white-space: nowrap; }
+  /* the three texts line up along the top of their capital letters (the [n] counter is not counted) */
+  .reel-col, .reel-col .caps { text-box: trim-both cap alphabetic; }
+  .reel-col.l .caps, .reel-col.r .caps { color: #fff; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .reel-col.r .caps { text-align: right; }
+  .reel-col.c { font-size: clamp(30px, 3.2vw, 46px); font-weight: 400; letter-spacing: -0.01em; text-align: center; }   /* same as the collection page title */
+  .reel-col.c .t { position: relative; line-height: 1; }
+  .reel-col.c .idx { position: absolute; left: 100%; top: -.1em; margin-left: .7em; font-size: 11px; }   /* the counter hangs off the name, which stays centred */
+  /* home page: the top bar has no background, white text straight on the covers */
+  body[data-view="home"] .top:not(:has(.nav.open)) { background: transparent; color: #fff; }
+  /* [VIEW] label just above and to the right of the pointer while it is over a collection or work card (the pointer itself stays) */
+  .view-tag { position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; color: #fff; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; white-space: nowrap; opacity: 0; transition: opacity .2s ease; }
+  .view-tag.on { opacity: 1; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* over the covers the top bar has no background and white text */
+  .nav.open { color: var(--ink); }
   /* grids stop growing on very large screens */
   .split-head, .cards, .photos, .panels { width: 100%; max-width: var(--maxw); margin-inline: auto; }
-  .home-head h1, .split-head h1, .split-head h2 { font-weight: 400; letter-spacing: -0.01em; line-height: 1; margin: 0; }
-  .home-head h1 { font-size: clamp(40px, 4.4vw, 64px); margin-bottom: 18px; }
+  .split-head h1, .split-head h2 { font-weight: 400; letter-spacing: -0.01em; line-height: 1; margin: 0; }
 
   /* left caption · centred title · right icon (collection, prints, about, work, contact) */
   .split-head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; align-content: end; column-gap: var(--gap); padding: 0 var(--gap) 28px; }
   .split-head > :first-child { grid-column: 1; grid-row: 1; padding-left: calc(var(--edge-l) - var(--gap)); }
   .split-head > :not(:first-child) { grid-column: 2; grid-row: 1; }
   .split-head h1, .split-head h2 { font-size: clamp(30px, 3.2vw, 46px); justify-self: start; padding-right: 48px; }   /* keep clear of the corner button */
-  .split-head .corner { justify-self: end; color: var(--muted); display: block; padding: 4px; margin: 0 calc(var(--edge-r) - var(--gap) - 4px) 4px 0; }
-  .corner .out { display: none; }
-  .corner[aria-pressed="true"] .in { display: none; }
-  .corner[aria-pressed="true"] .out { display: block; }
-  .split-head .corner:hover { color: var(--ink); }
+  /* DARK / BRIGHT in the page header's right corner, in the caption's type: the mode in use in full colour, the other grey
+     (every page but home, which is always dark) */
+  .split-head .theme { justify-self: end; display: flex; gap: 14px; margin: 0 calc(var(--edge-r) - var(--gap)) 0 0; }
+  .theme button { font-size: 12px; text-transform: uppercase; letter-spacing: .02em; line-height: 1.35; color: var(--muted); transition: color .2s ease; }
+  .theme button:hover { color: var(--ink); }
+  .theme button[aria-pressed="true"] { color: var(--ink); }
   .split-head.first { padding-top: calc(var(--pad-t) + 120px); }
   :is(#work, #project) .split-head { align-items: center; }   /* work and project pages: caption, title and button share one centre line */   /* min-height set by fitHeads() so the first row ends at the bottom of the screen */
 
@@ -136,26 +154,22 @@
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); padding: 0 var(--gap); }
   .card { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--empty); color: #fff; text-decoration: none; }
   .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  /* hover: four white corner brackets framing the card (both collection and work cards) */
-  .crn { position: absolute; z-index: 2; inset: clamp(12px, 2vw, 38px); pointer-events: none; opacity: 0; transition: opacity .25s ease, inset .35s cubic-bezier(.22,1,.36,1); filter: drop-shadow(0 0 1.5px rgba(0,0,0,.2)); }
-  .crn i { position: absolute; width: clamp(10px, 1vw, 17px); height: clamp(10px, 1vw, 17px); border: 0 solid #fff; }
-  .crn i:nth-child(1) { top: 0; left: 0; border-width: 2px 0 0 2px; }
-  .crn i:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; }
-  .crn i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
-  .crn i:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
-  :is(.card, .work-card):is(:hover, :focus-visible) .crn { opacity: 1; }
-  /* ( VIEW ) label that follows the pointer over a card, in place of the cursor */
-  .view-tag { position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; color: #fff; font-family: var(--mono); font-size: 12px; letter-spacing: .12em; white-space: nowrap; text-shadow: 0 0 2px rgba(0,0,0,.3), 0 1px 10px rgba(0,0,0,.25); opacity: 0; transition: opacity .2s ease; }
-  .view-tag.on { opacity: 1; }
-  @media (hover: hover) and (pointer: fine) { .card, .work-card { cursor: none; } }
+  /* hover: a white arrow in the top right corner of the card (collection and work cards; not the home page covers) */
+  :is(.card, .work-card) .go { position: absolute; z-index: 2; top: clamp(12px, 1.4vw, 22px); right: clamp(12px, 1.4vw, 22px); width: clamp(16px, 1.35vw, 24px); height: auto; opacity: 0; transition: opacity .25s ease; }
+  :is(.card, .work-card):is(:hover, :focus-visible) .go { opacity: 1; }
+  /* clicking a collection (home cover or card): the number in [n] slides out to the top right and an arrow slides in
+     from the bottom left, so it reads [↗]; the collection opens once the arrow is in (see "opening" in the script) */
+  .sw { display: inline-block; position: relative; overflow: hidden; vertical-align: top; }
+  .sw .num, .sw .ar { display: block; transition: transform .35s cubic-bezier(.65,0,.25,1); }
+  .sw .ar { position: absolute; left: 50%; top: 50%; width: .9em; height: .9em; margin: -.45em 0 0 -.45em; transform: translate(-130%, 130%); }
+  .opening .sw .num { transform: translate(130%, -130%); }
+  .opening .sw .ar { transform: translate(0, 0); }
   /* denser view (the corner button): more, smaller cards per row */
   .cards.dense, .panels.dense { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .cards.dense .card .label { font-size: clamp(16px, 1.3vw, 22px); }
   .photos.dense .row > figure { flex: var(--r) 1 0 !important; width: auto !important; }
-  .card .label { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; font-size: clamp(22px, 2.2vw, 32px); font-weight: 400; text-shadow: 0 1px 14px rgba(0,0,0,.25); }
+  .card .label { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; font-size: clamp(20px, 2vw, 30px); font-weight: 400; letter-spacing: -0.01em; line-height: 1; }
   .card .label > span { display: inline-block; position: relative; }
-  /* bright covers (listed in collections.json "label_shadow"): a soft dark halo keeps the title readable */
-  .card.shade .label { text-shadow: 0 0 1px rgba(0,0,0,.35), 0 1px 3px rgba(0,0,0,.3), 0 2px 18px rgba(0,0,0,.35); }
   /* centre the name itself; the ( n ) counter hangs off its right edge */
   .card .label .idx { position: absolute; left: 100%; top: -.15em; margin-left: .7em; }
 
@@ -224,22 +238,15 @@
   .foot-links svg { justify-self: end; transition: transform .25s ease; }
   .foot-links a:hover svg { transform: translate(3px, -3px); }
   .foot-links a:hover .t { color: var(--muted); }
-  .rights { margin: 0; padding: 14px var(--pad-r) calc(var(--pad-b, 14px) + 10px) calc(var(--side) + var(--gap)); font-size: 11px; letter-spacing: .02em; color: #a6a6a6; display: flex; justify-content: space-between; gap: 16px; }
-  .wordmark { font-size: min(24.1vw, calc(var(--maxw) * .241));   /* sized so "AB Studio" with the logo AB fills the same width as before */ padding-left: var(--side); line-height: .78; letter-spacing: -0.035em; color: var(--wordmark); font-weight: 400; white-space: nowrap; margin: clamp(80px, 9vw, 140px) 0 0 var(--gap);   /* the logo's A starts with no side bearing */ padding-bottom: .02em; user-select: none; transition: color .35s ease; }
-
+  /* the full logo (assets/logo/logo-full.svg) as a stencil across the page width: grey, or the photos showing through */
+  .wordmark { width: calc(100% - 2 * var(--gap)); max-width: calc(var(--maxw) - 2 * var(--gap)); aspect-ratio: 907.75 / 159.43; margin: clamp(80px, 9vw, 140px) auto var(--gap);
+    background: var(--wordmark) center / cover no-repeat; transition: background-color .35s ease; user-select: none;
+    -webkit-mask: url("assets/logo/logo-full.svg") no-repeat center / 100% 100%; mask: url("assets/logo/logo-full.svg") no-repeat center / 100% 100%; }
   /* when it comes into view, the wordmark turns into a window onto the photos: a fast run in random order that stops on the last one */
-  .wordmark.flash { color: transparent; }
-  /* the logo's A (same drawing as in the top bar), cut out of a block of colour with a mask; during the photo run it gets
-     its own copy of the photo, sized and shifted by the script so it lines up with the photo inside the letters */
-  .wordmark .wm-a { display: inline-block; vertical-align: baseline; width: .53613em; height: .7109375em; margin-right: -.176758em; letter-spacing: 0;
-    background-color: var(--wordmark); background-repeat: no-repeat; transition: background-color .35s ease;
-    -webkit-mask: url("assets/logo/ab-a.svg") no-repeat 0 0 / 100% 100%; mask: url("assets/logo/ab-a.svg") no-repeat 0 0 / 100% 100%; }
-  .wordmark.flash .wm-a { background-color: transparent; }
-  .wordmark:not(.flash) .wm-a { background-image: none !important; }
-  .wordmark { background-position: center; background-size: cover; background-repeat: no-repeat; -webkit-background-clip: text; background-clip: text; }
+  .wordmark.flash { background-color: transparent; }
+  .wordmark:not(.flash) { background-image: none !important; }
 
   /* ---------- lightbox: one photo large, the whole set as a strip of thumbnails underneath, X top right ---------- */
-  .photos img { cursor: zoom-in; }
   .lb { position: fixed; inset: 0; z-index: 60; background: var(--paper); display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: clamp(16px, 2.4vh, 28px); padding: clamp(56px, 7vh, 80px) var(--pad-r) clamp(16px, 3vh, 32px) var(--pad-l); }
   .lb-stage { min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: pan-y; }
   .lb-stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; cursor: pointer; user-select: none; -webkit-user-drag: none; }
@@ -270,29 +277,27 @@
   .intro.done { opacity: 0; pointer-events: none; }
   html.intro-on { overflow: hidden; }
   /* while the covers run, the page waits below; then everything slides up into place */
-  html.intro-on .top, html.intro-on .home-head > *, html.intro-on #homeCards > .card:nth-child(-n+2) { opacity: 0; transform: translateY(48px); }
-  html.reveal .top, html.reveal .home-head > *, html.reveal #homeCards > .card:nth-child(-n+2) { transition: opacity 1.4s cubic-bezier(.25,.1,.25,1), transform 1.8s cubic-bezier(.22,1,.36,1); }
-  html.reveal .home-head > :nth-child(1) { transition-delay: .14s; }
-  html.reveal .home-head > :nth-child(2) { transition-delay: .26s; }
-  html.reveal #homeCards > .card:nth-child(1) { transition-delay: .4s; }
-  html.reveal #homeCards > .card:nth-child(2) { transition-delay: .52s; }
+  html.intro-on .top, html.intro-on .reel-col { opacity: 0; transform: translateY(48px); }
+  html.reveal .top, html.reveal .reel-col { transition: opacity 1.4s cubic-bezier(.25,.1,.25,1), transform 1.8s cubic-bezier(.22,1,.36,1); }
+  html.reveal .reel-col.l { transition-delay: .26s; }
+  html.reveal .reel-col.c { transition-delay: .14s; }
+  html.reveal .reel-col.r { transition-delay: .38s; }
 
   /* ---------- phones ---------- */
   @media (max-width: 760px) {
     .top { gap: 10px; }
-    .brand { font-size: 18px; }
-    .theme { gap: 4px; }
-    .theme button { width: 26px; height: 26px; }
+    .brand { --lh: 12px; }
     .right { gap: 10px; }
     .nav { display: none; }
     .nav-toggle { display: block; }
-    .home-head h1 { font-size: 34px; margin-bottom: 10px; }
-    .home-head .caps { font-size: 12px; }
+    /* title in the middle, caption and film type on one line underneath */
+    .slide-text { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "c c" "l r"; align-content: center; row-gap: 14px; column-gap: 16px; }
+    .reel-col.c { grid-area: c; justify-self: center; max-width: 100%; font-size: min(30px, 7.4vw); }   /* collection page title size; long names shrink to fit */
+    .reel-col.l { grid-area: l; } .reel-col.r { grid-area: r; }
+    .reel-col.l .caps, .reel-col.r .caps { font-size: 11px; }
     .cards, .panels { grid-template-columns: 1fr; }
     .card { aspect-ratio: 3 / 4; }
-    /* phones: title still sits around the middle of the screen, and the first card starts right under it */
-    .home-head { height: calc(50vh + 64px); height: calc(50svh + 64px); justify-content: flex-end; padding: 0 var(--pad-l) 24px; }
-    .card .label { font-size: 28px; }
+    .card .label { font-size: 22px; }
     .cards.dense, .panels.dense { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cards.dense .card .label { font-size: 17px; }
     .photos.dense .row { flex-direction: row; }
@@ -320,24 +325,18 @@
   (function () {
     let seen = false;
     try { seen = sessionStorage.getItem('introSeen') === '1'; } catch (_) {}
-    const skip = seen || (location.hash && location.hash !== '#') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const INTRO = false;   // the opening "AB Studio" loading screen is switched off for now; set to true to bring it back
+    const skip = !INTRO || seen || (location.hash && location.hash !== '#') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (skip) document.getElementById('intro').remove();
     else document.documentElement.classList.add('intro-on');
   })();
 </script>
 
 <header class="top">
-  <a class="brand" href="#" aria-label="Alberto Bonino Studio, home"><span class="a-slot" aria-hidden="true"><svg class="ab-a" viewBox="-736 0 1098 1456"><path d="M169 0H362L-543 1456H-736ZM-216.4 620H230V775H-312.7Z"/></svg><span class="a-txt">A</span></span><span class="x" aria-hidden="true">lberto&nbsp;</span><span aria-hidden="true">B</span><span class="x" aria-hidden="true">onino</span><span aria-hidden="true">&nbsp;Studio</span></a>
-  <div class="theme" role="group" aria-label="Colour theme" hidden>
-    <button type="button" data-set-theme="light" aria-label="Light mode" aria-pressed="false">
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="3.4"/><path d="M9 1.5v1.8M9 14.7v1.8M1.5 9h1.8M14.7 9h1.8M3.7 3.7l1.3 1.3M13 13l1.3 1.3M3.7 14.3 5 13M13 5l1.3-1.3"/></svg>
-    </button>
-    <button type="button" data-set-theme="dark" aria-label="Dark mode" aria-pressed="false">
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 11.2A6.6 6.6 0 0 1 6.8 2.8a6.6 6.6 0 1 0 8.4 8.4Z"/></svg>
-    </button>
-  </div>
+  <a class="brand" href="#" aria-label="Alberto Bonino Studio, home"><svg class="lg-ab" viewBox="0 0 280.7 159.43" aria-hidden="true"><path d="M117.09,105.73h-53.49q-19.76,26.85-39.52,53.7H0Q58.55,79.72,117.09,0h20.13v159.43h-20.88Q116.71,132.58,117.09,105.73ZM78.24,85.85h38.85v-52.79Q97.66,59.46,78.24,85.85Z"/><path d="M156.46,159.43V0h60.44c27.29,0,45.74,15.91,45.74,39.78,0,16.57-12.16,32.04-27.51,34.8v.88c21.65,2.76,35.57,18.01,35.57,39.22,0,28.06-20.11,44.75-54.02,44.75H156.46ZM176.35,68.72h29.83c23.53,0,36.35-9.39,36.35-26.62,0-15.8-10.83-24.53-30.16-24.53h-36.02V68.72ZM213.69,141.86c23.98,0,36.57-9.72,36.57-28.17s-13.03-27.84-38.45-27.84h-35.46v56.01H213.69Z"/></svg><span class="x" aria-hidden="true">Alberto Bonino</span><svg class="lg-st" viewBox="280.7 0 627.05 159.43" aria-hidden="true"><path d="M347.79,114.41c1.82,16.68,17.64,27.69,39.67,27.69,20.85,0,36.03-11.01,36.03-26.19,0-13.05-9.09-21.07-29.83-26.41l-19.78-5.13c-28.44-7.27-41.06-19.78-41.06-40.74C332.82,17.97,355.28,0,387.35,0s52.93,18.18,53.79,44.06h-19.25c-1.71-16.58-15.08-26.73-35.18-26.73s-33.89,10.37-33.89,25.44c0,11.66,8.55,18.61,29.51,24.06l16.14,4.28c31.97,8.02,44.91,20.31,44.91,42.45,0,28.22-22.24,45.87-57.74,45.87-32.72,0-55.38-17.75-57.2-45.02H347.79Z"/><path d="M487.54,18.82v26.84h21.6v15.29h-21.6v66.08c0,10.16,4.28,14.75,13.79,14.75,2.14,0,6.42-.32,7.7-.53v15.61c-2.24.53-7.38.86-11.76.86-20.42,0-28.33-8.34-28.33-29.73V60.95h-16.58v-15.29h16.58v-26.84H487.54Z"/><path d="M620.23,156.86h-17.64v-18.07h-.43c-6.63,12.83-18.18,19.99-35.28,19.99-24.27,0-38.5-15.71-38.5-40.95V45.66h18.61v68.86c0,18.07,8.45,27.8,25.66,27.8,18.07,0,28.98-12.4,28.98-31.33V45.66h18.6V156.86Z"/><path d="M638.84,101.26c0-34.86,19.14-57.52,47.15-57.52,15.93,0,28.76,7.8,35.39,19.99h.43V2.57h18.6v154.29h-17.75v-18.82h-.32c-7.16,12.83-19.88,20.74-35.92,20.74C658.08,158.78,638.84,136.12,638.84,101.26ZM657.87,101.26c0,25.23,12.4,41.17,32.08,41.17s31.97-16.26,31.97-41.17-12.84-41.17-31.97-41.17S657.87,76.13,657.87,101.26Z"/><path d="M764.26,15.4c0-6.41,5.24-11.55,11.54-11.55s11.66,5.14,11.66,11.55-5.24,11.55-11.66,11.55S764.26,21.71,764.26,15.4ZM766.5,45.66h18.61v111.2h-18.61V45.66Z"/><path d="M804.78,101.26c0-35.5,20.74-57.52,51.54-57.52s51.43,22.02,51.43,57.52-20.75,57.52-51.43,57.52S804.78,136.65,804.78,101.26ZM888.82,101.26c0-26.2-12.83-41.17-32.5-41.17s-32.61,14.97-32.61,41.17,12.93,41.17,32.61,41.17S888.82,127.46,888.82,101.26Z"/></svg></a>
   <div class="right">
     <nav class="nav" id="mainNav" aria-label="Main">
+      <a href="#collections">Collections</a>
       <a href="#prints">Prints</a>
       <a href="#work">Work</a>
       <!-- <a href="#about">About</a>  hidden from the navbar for now -->
@@ -354,11 +353,9 @@
 
 <!-- ============ HOME: all collections ============ -->
 <main id="home">
-  <header class="home-head">
-    <h1>All Collections<span class="idx">( ALL )</span></h1>
-    <p class="caps">Film — Random Access Memory</p>
-  </header>
-  <div class="cards" id="homeCards"></div>
+  <h1 class="sr-only">All collections</h1>
+  <div class="reel" id="reel">
+  </div>
 </main>
 
 <!-- ============ COLLECTION PAGE ============ -->
@@ -366,25 +363,35 @@
   <header class="split-head first">
     <p class="caps" id="collCaption"></p>
     <h1 id="collTitle"></h1>
-    <button class="corner" type="button" data-dense="collPhotos" aria-pressed="false" aria-label="More per row"><svg class="in" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13 1v8h8M1 13h8v8"/></svg><svg class="out" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M15 1h6v6M7 21H1v-6"/></svg></button>
+    <div class="theme" role="group" aria-label="Colour theme"><button type="button" data-set-theme="dark" aria-pressed="true">Dark</button><button type="button" data-set-theme="light" aria-pressed="false">Bright</button></div>
   </header>
   <div class="photos" id="collPhotos"></div>
 
   <section class="others" aria-label="Other collections">
     <header class="split-head">
       <p class="caps">Film — Random Access Memory</p>
-      <h2>Other collections<span class="idx" id="otherCount">( 4 )</span></h2>
+      <h2>Other collections<span class="idx" id="otherCount">[4]</span></h2>
     </header>
     <div class="cards" id="otherCards"></div>
   </section>
+</main>
+
+<!-- ============ ALL COLLECTIONS (#collections) ============ -->
+<main id="collections" hidden>
+  <header class="split-head first">
+    <p class="caps">Film — Random Access Memory</p>
+    <h1>All Collections<span class="idx">[ALL]</span></h1>
+    <div class="theme" role="group" aria-label="Colour theme"><button type="button" data-set-theme="dark" aria-pressed="true">Dark</button><button type="button" data-set-theme="light" aria-pressed="false">Bright</button></div>
+  </header>
+  <div class="cards" id="allCards"></div>
 </main>
 
 <!-- ============ PRINTS ============ -->
 <main id="prints" hidden>
   <header class="split-head first">
     <p class="caps">Print print print<br>Framed, on request</p>
-    <h1>Prints<span class="idx">( 1 )</span></h1>
-    <button class="corner" type="button" data-dense="printsList" aria-pressed="false" aria-label="More per row"><svg class="in" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13 1v8h8M1 13h8v8"/></svg><svg class="out" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M15 1h6v6M7 21H1v-6"/></svg></button>
+    <h1>Prints<span class="idx">[1]</span></h1>
+    <div class="theme" role="group" aria-label="Colour theme"><button type="button" data-set-theme="dark" aria-pressed="true">Dark</button><button type="button" data-set-theme="light" aria-pressed="false">Bright</button></div>
   </header>
   <div class="panels" id="printsList"></div>
 </main>
@@ -393,8 +400,8 @@
 <main id="work" hidden>
   <header class="split-head first">
     <p class="caps">Photography and design</p>
-    <h1>Work<span class="idx">( 2 )</span></h1>
-    <span aria-hidden="true"></span>
+    <h1>Work<span class="idx">[2]</span></h1>
+    <div class="theme" role="group" aria-label="Colour theme"><button type="button" data-set-theme="dark" aria-pressed="true">Dark</button><button type="button" data-set-theme="light" aria-pressed="false">Bright</button></div>
   </header>
   <div class="panels" id="workGrid"></div>
 </main>
@@ -404,7 +411,7 @@
   <header class="split-head first">
     <p class="caps" id="projCaption"></p>
     <h1 id="projTitle"></h1>
-    <button class="corner" type="button" data-dense="projPhotos" aria-pressed="false" aria-label="More per row"><svg class="in" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13 1v8h8M1 13h8v8"/></svg><svg class="out" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M15 1h6v6M7 21H1v-6"/></svg></button>
+    <div class="theme" role="group" aria-label="Colour theme"><button type="button" data-set-theme="dark" aria-pressed="true">Dark</button><button type="button" data-set-theme="light" aria-pressed="false">Bright</button></div>
   </header>
   <div class="photos" id="projPhotos"></div>
 </main>
@@ -413,8 +420,8 @@
 <main id="about" hidden>
   <header class="split-head first">
     <p class="caps">Welcome</p>
-    <h1>About<span class="idx">( 2 )</span></h1>
-    <span aria-hidden="true"></span>
+    <h1>About<span class="idx">[2]</span></h1>
+    <div class="theme" role="group" aria-label="Colour theme"><button type="button" data-set-theme="dark" aria-pressed="true">Dark</button><button type="button" data-set-theme="light" aria-pressed="false">Bright</button></div>
   </header>
   <div class="panels">
     <figure class="panel" role="img" aria-label="Portrait placeholder"></figure>
@@ -434,8 +441,8 @@
 <main id="contact" hidden>
   <header class="split-head first">
     <p class="caps">Reach out<br>Prints, commissions, hello</p>
-    <h1>Contact<span class="idx">( 3 )</span></h1>
-    <span aria-hidden="true"></span>
+    <h1>Contact<span class="idx">[3]</span></h1>
+    <div class="theme" role="group" aria-label="Colour theme"><button type="button" data-set-theme="dark" aria-pressed="true">Dark</button><button type="button" data-set-theme="light" aria-pressed="false">Bright</button></div>
   </header>
   <div class="panels">
     <div class="plain">
@@ -468,20 +475,20 @@
   <div class="lb-strip" id="lbStrip" role="group" aria-label="All photos"></div>
 </div>
 
-<div class="view-tag" id="viewTag" aria-hidden="true">( VIEW )</div>
+
+<div class="view-tag" id="viewTag" aria-hidden="true">[VIEW]</div>
 
 <!-- ============ FOOTER (every page) ============ -->
 <footer class="foot">
   <ul class="foot-links">
-    <li><a href="#prints"><span class="caps">Print print print</span><span class="t">Prints<span class="idx">( 1 )</span></span><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+    <li><a href="#prints"><span class="caps">Print print print</span><span class="t">Prints<span class="idx">[1]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
     <!-- About hidden for now:
-    <li><a href="#about"><span class="caps">This is me</span><span class="t">About<span class="idx">( 2 )</span></span><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+    <li><a href="#about"><span class="caps">This is me</span><span class="t">About<span class="idx">[2]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
     -->
-    <li><a href="#work"><span class="caps">Work work work</span><span class="t">Work<span class="idx">( 2 )</span></span><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
-    <li><a href="#contact"><span class="caps">Reach out</span><span class="t">Contact<span class="idx">( 3 )</span></span><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+    <li><a href="#work"><span class="caps">Work work work</span><span class="t">Work<span class="idx">[2]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+    <li><a href="#contact"><span class="caps">Reach out</span><span class="t">Contact<span class="idx">[3]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
   </ul>
-  <div class="wordmark" aria-hidden="true"><span class="wm-a"></span>B Studio</div>
-  <p class="rights"><span>© <span id="year">2026</span> Alberto Bonino. All rights reserved.</span><span>Berlin Based</span></p>
+  <div class="wordmark" aria-hidden="true"></div>
 </footer>
 
 <script>
@@ -490,18 +497,17 @@
   const root = document.documentElement;
 
   /* ---------- light / dark ---------- */
-  const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
-  const currentTheme = () => root.dataset.theme || (darkMQ.matches ? 'dark' : 'light');
+  let themePref = 'dark';                                   // the visitor's choice for every page but home
+  try { if (localStorage.getItem('theme') === 'light') themePref = 'light'; } catch (_) {}
   function renderTheme() {
-    const t = currentTheme();
-    document.querySelectorAll('[data-set-theme]').forEach(b => b.setAttribute('aria-pressed', b.dataset.setTheme === t));
+    root.dataset.theme = body.dataset.view === 'home' ? 'dark' : themePref;
+    document.querySelectorAll('[data-set-theme]').forEach(b => b.setAttribute('aria-pressed', b.dataset.setTheme === themePref));
   }
   document.querySelectorAll('[data-set-theme]').forEach(b => b.addEventListener('click', () => {
-    root.dataset.theme = b.dataset.setTheme;
-    try { localStorage.setItem('theme', b.dataset.setTheme); } catch (_) {}
+    themePref = b.dataset.setTheme;
+    try { localStorage.setItem('theme', themePref); } catch (_) {}
     renderTheme();
   }));
-  darkMQ.addEventListener('change', renderTheme);
   renderTheme();
 
   /* ---------- data (assets/data/photos.js, built by tools/build-manifest.py) ---------- */
@@ -531,7 +537,9 @@
     const list = photosOf(name); const p = list.find(isH) || list[0];
     return p ? (p.preview || p.src) : '';
   }
-  const ARROW = '<span class="crn" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';   // hover corners
+  const SWAP_ARROW = '<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 20 19 5M8 4h12v12"/></svg>';
+  const swapIdx = n => `<span class="idx">[<span class="sw"><span class="num">${n}</span>${SWAP_ARROW}</span>]</span>`;   // [n] that turns into [↗] on hover
+  const ARROW = '<svg class="go" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 21 20.5 3.5M7 3h14v14"/></svg>';   // hover arrow
 
   /* ---------- collection cards ---------- */
   function card(name) {
@@ -539,9 +547,25 @@
     const n = COLLECTIONS.indexOf(name) + 1;
     const img = src ? `<img src="${encodeURI(src)}" alt="" loading="lazy" decoding="async">` : '';
     const shade = (window.LABEL_SHADOW || []).includes(name) ? ' shade' : '';
-    return `<a class="card${shade}" href="#c/${slug(name)}">${img}${ARROW}<span class="label"><span>${esc(name)}<span class="idx">( ${n} )</span></span></span></a>`;
+    return `<a class="card${shade}" href="#c/${slug(name)}">${img}${ARROW}<span class="label"><span>${esc(name)}${swapIdx(n)}</span></span></a>`;
   }
-  document.getElementById('homeCards').innerHTML = COLLECTIONS.map(card).join('');
+
+  document.getElementById('allCards').innerHTML = COLLECTIONS.map(card).join('');
+
+  /* ---------- home reel: full-screen covers + the fixed text band ---------- */
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // a reload starts from the first cover
+  const reel = document.getElementById('reel');
+  const toneOf = name => { const p = photosOf(name)[0]; return (p && p.tone === 'color' ? 'Colour ' : 'B&W ') + (DIGITAL.has(name) ? 'digital' : 'film'); };
+  COLLECTIONS.forEach((name, i) => {
+    const src = coverSrc(name);
+    const text = `<span class="slide-text" aria-hidden="true"><span class="reel-col l"><span class="caps">${esc(NOTES[name] || 'Collection')}</span></span>`
+      + `<span class="reel-col c"><span class="t">${esc(name)}${swapIdx(i + 1)}</span></span><span class="reel-col r"><span class="caps">${esc(toneOf(name))}</span></span></span>`;
+    reel.insertAdjacentHTML('beforeend', `<a class="slide" href="#c/${slug(name)}" aria-label="${esc(name)}, collection ${i + 1}">${src ? `<img src="${encodeURI(src)}" alt="" ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">` : ''}${text}</a>`);
+  });
+  // each cover's fixed text band is shown only while that cover reaches the middle fifth of the screen, where the band
+  // sits (see .slide.in); at the very bottom of the page the last cover is still a strip under the top bar
+  const slideIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { rootMargin: '-40% 0px -40% 0px' });
+  reel.querySelectorAll('.slide').forEach(s => slideIO.observe(s));
 
   /* ---------- collection page: every photo of the collection ---------- */
   /* horizontal pair → horizontal full width → vertical pair, repeating */
@@ -597,7 +621,7 @@
     const list = collList(name);
     const n = COLLECTIONS.indexOf(name) + 1;
     const toneLabel = (list[0] && list[0].tone === 'color' ? 'Colour ' : 'B&W ') + (DIGITAL.has(name) ? 'digital' : 'film');
-    document.getElementById('collTitle').innerHTML = `${esc(name)}<span class="idx">( ${n} )</span>`;
+    document.getElementById('collTitle').innerHTML = `${esc(name)}<span class="idx">[${n}]</span>`;
     document.getElementById('collCaption').innerHTML = (NOTES[name] ? esc(NOTES[name]) + '<br>' : '') + esc(toneLabel) + ' · ' + list.length + ' photographs';
     current = name;
     document.getElementById('collPhotos').innerHTML = rows(list, DENSE.collPhotos);
@@ -605,7 +629,7 @@
     const i = COLLECTIONS.indexOf(name);
     const others = [...new Set([1, 2, 3, 4].map(k => COLLECTIONS[(i + k) % COLLECTIONS.length]).filter(o => o && o !== name))];
     document.getElementById('otherCards').innerHTML = others.map(card).join('');
-    document.getElementById('otherCount').textContent = `( ${others.length} )`;
+    document.getElementById('otherCount').textContent = `[${others.length}]`;
     document.title = `${name} — Alberto Bonino Studio`;
   }
 
@@ -626,14 +650,14 @@
   };
   document.getElementById('workGrid').innerHTML = WORK.map((w, i) => {
     const box = `<a class="panel work-card logo-card ${w.slug}" href="#w/${w.slug}">${WORK_LOGOS[w.slug] || ''}${ARROW}</a>`;
-    return `<figure class="print-item work-item">${box}<figcaption><h3>${esc(w.title)}<span class="idx">( ${i + 1} )</span></h3></figcaption></figure>`;
+    return `<figure class="print-item work-item">${box}<figcaption><h3>${esc(w.title)}<span class="idx">[${i + 1}]</span></h3></figcaption></figure>`;
   }).join('');
 
   let currentProject = null;
   function showProject(w) {
     currentProject = w;
     const n = WORK.indexOf(w) + 1;
-    document.getElementById('projTitle').innerHTML = `${esc(w.title)}<span class="idx">( ${n} )</span>`;
+    document.getElementById('projTitle').innerHTML = `${esc(w.title)}<span class="idx">[${n}]</span>`;
     document.getElementById('projCaption').innerHTML = esc(w.role || 'Work work work') + '<br>' + workPhotos(w).length + ' images';
     document.getElementById('projPhotos').innerHTML = rows(workPhotos(w), DENSE.projPhotos);
     document.title = `${w.title} — Alberto Bonino Studio`;
@@ -642,7 +666,7 @@
   /* ---------- prints: file names of the photos to show, in order ---------- */
   /* ---------- prints: every collection's cover as a framed print, name underneath ---------- */
   document.getElementById('printsList').innerHTML = COLLECTIONS.filter(n => COVERS[n]).map(n =>
-    `<figure class="print-item"><div class="panel print"><span class="frame"><span class="inner"><img src="${encodeURI(COVERS[n])}" alt="Framed print, ${esc(n)}" loading="lazy" decoding="async"></span></span></div><figcaption>${esc(n)}<span class="idx">( ${COLLECTIONS.indexOf(n) + 1} )</span></figcaption></figure>`).join('');
+    `<figure class="print-item"><div class="panel print"><span class="frame"><span class="inner"><img src="${encodeURI(COVERS[n])}" alt="Framed print, ${esc(n)}" loading="lazy" decoding="async"></span></span></div><figcaption>${esc(n)}<span class="idx">[${COLLECTIONS.indexOf(n) + 1}]</span></figcaption></figure>`).join('');
 
   /* ---------- first screen: heading on top, first row of pictures resting on the bottom edge ---------- */
   function fitHeads() {
@@ -657,6 +681,18 @@
   }
   window.addEventListener('resize', fitHeads);
 
+  /* ---------- clicking a collection: [n] turns into [↗], then the collection opens ---------- */
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a.card, a.slide');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // new-tab clicks stay normal
+    if (!a.querySelector('.sw') || reduceMotionMQ.matches) return;
+    e.preventDefault();
+    if (a.classList.contains('opening')) return;
+    a.classList.add('opening');
+    setTimeout(() => { location.hash = a.getAttribute('href'); }, 380);   // a little longer than the .35s slide
+  });
+  addEventListener('hashchange', () => document.querySelectorAll('.opening').forEach(el => el.classList.remove('opening')));
+
   /* ---------- menu ---------- */
   const navToggle = document.querySelector('.nav-toggle');
   const navEl = document.getElementById('mainNav');
@@ -664,8 +700,8 @@
   navToggle.addEventListener('click', () => navToggle.setAttribute('aria-expanded', navEl.classList.toggle('open')));
 
   /* ---------- routing: #  ·  #c/<collection>  ·  #prints #work #about #contact ---------- */
-  const PAGES = ['prints', 'work', 'about', 'contact'];
-  const TITLES = { prints: 'Prints', work: 'Work', about: 'About', contact: 'Contact' };
+  const PAGES = ['collections', 'prints', 'work', 'about', 'contact'];
+  const TITLES = { collections: 'All Collections', prints: 'Prints', work: 'Work', about: 'About', contact: 'Contact' };
   function route() {
     const h = decodeURIComponent(location.hash.slice(1));
     let view = 'home';
@@ -674,11 +710,12 @@
     const proj = h.startsWith('w/') && WORK.find(w => w.slug === h.slice(2) && workPhotos(w).length);
     if (proj) view = 'project';
     body.dataset.view = view;
+    renderTheme();
     ['home', 'collection', 'project', ...PAGES].forEach(id => document.getElementById(id).hidden = id !== view);
     if (view === 'collection') showCollection(bySlug[h.slice(2)]);    // after un-hiding, so the photos load straight away
     else if (view === 'project') showProject(proj);
     else document.title = (TITLES[view] ? TITLES[view] + ' — ' : '') + 'Alberto Bonino Studio';
-    const navKey = view === 'project' ? 'work' : view;                // a project page counts as Work
+    const navKey = view === 'project' ? 'work' : view === 'collection' ? 'collections' : view;   // a project page counts as Work, a collection as Collections
     document.querySelectorAll('.nav a').forEach(a => a.hash === '#' + navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     document.querySelectorAll('.foot-links li').forEach(li => li.hidden = li.querySelector('a').hash === '#' + view);
     closeNav();
@@ -726,24 +763,26 @@
   lb.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) lbShow(lbAt + (dx < 0 ? 1 : -1)); });
   window.addEventListener('hashchange', lbClose);
 
-  /* ---------- ( VIEW ) label: follows the pointer while it is over a card ---------- */
+  /* ---------- [VIEW] label: follows the pointer (offset to its top right) while it is over a cover or card ---------- */
   const viewTag = document.getElementById('viewTag');
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const OVER = '.card, .work-card, .slide';
     let mx = 0, my = 0, queued = false;
-    const place = () => { queued = false; viewTag.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`; };
+    const place = () => { queued = false; viewTag.style.transform = `translate(${mx + 14}px, ${my - 14}px) translate(0, -100%)`; };
     document.addEventListener('pointermove', e => {
       mx = e.clientX; my = e.clientY;
-      viewTag.classList.toggle('on', !!e.target.closest('.card, .work-card'));
+      viewTag.classList.toggle('on', !!e.target.closest(OVER));
       if (!queued) { queued = true; requestAnimationFrame(place); }
     }, { passive: true });
     document.addEventListener('pointerleave', () => viewTag.classList.remove('on'));
-    addEventListener('scroll', () => { const el = document.elementFromPoint(mx, my); viewTag.classList.toggle('on', !!(el && el.closest('.card, .work-card'))); }, { passive: true });
+    addEventListener('scroll', () => { const el = document.elementFromPoint(mx, my); viewTag.classList.toggle('on', !!(el && el.closest(OVER))); }, { passive: true });
     addEventListener('hashchange', () => viewTag.classList.remove('on'));
   }
 
   /* ---------- smooth scrolling: the mouse wheel glides the page and eases to a stop (like Lenis) ---------- */
+  const SMOOTH_SCROLL = false;   // switched off for now; set to true to bring the gliding wheel scroll back
   const smooth = (() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return { stop() {} };
+    if (!SMOOTH_SCROLL || matchMedia('(prefers-reduced-motion: reduce)').matches) return { stop() {} };
     let target = scrollY, pos = scrollY, raf = 0, last = 0;
     const max = () => document.documentElement.scrollHeight - innerHeight;
     const stop = () => { cancelAnimationFrame(raf); raf = 0; target = pos = scrollY; };
@@ -782,49 +821,25 @@
     note.textContent = 'Prototype only: this form is not connected yet, so nothing was sent. Email the address above.';
   });
 
-  /* ---------- top bar: hide on scroll down, show on scroll up ---------- */
+  /* ---------- top bar: always visible (it no longer hides on scroll down) ---------- */
   const topBar = document.querySelector('.top');
   function setTopH() { root.style.setProperty('--top-h', topBar.offsetHeight + 'px'); }
   setTopH(); window.addEventListener('resize', setTopH);
   const reduceMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let lastY = window.scrollY, ticking = false;
-  window.addEventListener('scroll', () => {
-    if (ticking) return; ticking = true;
-    requestAnimationFrame(() => {
-      const y = window.scrollY;
-      topBar.classList.toggle('hidden', y > lastY && y > 120 && !navEl.classList.contains('open'));
-      lastY = y; ticking = false;
-    });
-  }, { passive: true });
 
   /* ---------- footer wordmark: the first time it comes into view in a visit, a fast run of photos, in random order,
-     plays inside the letters and stops on the Stills cover, which then stays for the rest of the visit ---------- */
+     plays inside the letters and stops on the Contrasts cover, which then stays for the rest of the visit ---------- */
   (function wordmarkFlash() {
     const mark = document.querySelector('.foot .wordmark');
     if (!mark || reduceMotionMQ.matches) return;
     const srcs = COLLECTIONS.map(n => COVERS[n]).filter(Boolean);
     if (!srcs.length) return;
-    const FINAL = COVERS['Stills'] || srcs[srcs.length - 1];   // the photo the run always ends on
+    const FINAL = COVERS['Contrasts'] || srcs[srcs.length - 1];   // the photo the run always ends on
     const FRAME = 90;                       // ms per photo
     const KEY = 'ab-wordmark-played';       // sessionStorage: once per visit (survives reloads in the same tab)
     const played = () => { try { return sessionStorage.getItem(KEY) === '1'; } catch (_) { return false; } };
-    // the A of the logo is a masked block, not text, so it carries its own copy of the photo: same size and offset as the
-    // wordmark's own background (background-size: cover, centred), shifted by where the A sits inside the wordmark
-    const wmA = mark.querySelector('.wm-a');
     const dims = {};
-    let current = null;
-    const paintA = () => {
-      const src = current; if (!wmA || !src) return;
-      const d = dims[src];
-      if (!d) { const i = new Image(); i.onload = () => { dims[src] = { w: i.naturalWidth, h: i.naturalHeight }; if (current === src) paintA(); }; i.src = src; return; }
-      const W = mark.clientWidth, H = mark.clientHeight, k = Math.max(W / d.w, H / d.h);
-      const sw = d.w * k, sh = d.h * k, m = mark.getBoundingClientRect(), a = wmA.getBoundingClientRect();
-      wmA.style.backgroundImage = 'url("' + src + '")';
-      wmA.style.backgroundSize = sw + 'px ' + sh + 'px';
-      wmA.style.backgroundPosition = ((W - sw) / 2 - (a.left - m.left)) + 'px ' + ((H - sh) / 2 - (a.top - m.top)) + 'px';
-    };
-    addEventListener('resize', paintA, { passive: true });
-    const show = src => { current = src; mark.style.backgroundImage = 'url("' + src + '")'; paintA(); };
+    const show = src => { mark.style.backgroundImage = 'url("' + src + '")'; };
     if (played()) { show(FINAL); mark.classList.add('flash'); return; }
     let loaded = null, timer = 0, run = 0, done = false;
     const load = () => loaded || (loaded = Promise.all(srcs.map(src => new Promise(res => {
@@ -839,14 +854,14 @@
       const id = ++run;
       load().then(loadedList => {
         if (id !== run || done) return;
-        const list = loadedList.filter(src => src !== FINAL);   // shuffle the others, Stills always comes last
+        const list = loadedList.filter(src => src !== FINAL);   // shuffle the others, Contrasts always comes last
         for (let j = list.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [list[j], list[k]] = [list[k], list[j]]; }
         list.push(FINAL);
         let i = 0;
         show(list[0]); mark.classList.add('flash');
         const step = () => {
           if (id !== run) return;
-          if (++i >= list.length - 1) { finish(); return; }     // stop on Stills and keep it
+          if (++i >= list.length - 1) { finish(); return; }     // stop on Contrasts and keep it
           show(list[i]); timer = setTimeout(step, FRAME);
         };
         if (list.length < 2) finish(); else timer = setTimeout(step, FRAME);
@@ -865,7 +880,6 @@
     watch.observe(mark);
   })();
 
-  document.getElementById('year').textContent = new Date().getFullYear();
   route();
   playIntro();
 
