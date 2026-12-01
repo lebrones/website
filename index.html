@@ -130,7 +130,7 @@
   .corner[aria-pressed="true"] .out { display: block; }
   .split-head .corner:hover { color: var(--ink); }
   .split-head.first { padding-top: calc(var(--pad-t) + 120px); }
-  #project .split-head { align-items: center; }   /* project page: caption, title and button share one centre line */   /* min-height set by fitHeads() so the first row ends at the bottom of the screen */
+  :is(#work, #project) .split-head { align-items: center; }   /* work and project pages: caption, title and button share one centre line */   /* min-height set by fitHeads() so the first row ends at the bottom of the screen */
 
   /* ---------- collection cards: 16:9 on desktop, 3:4 on phones ---------- */
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); padding: 0 var(--gap); }
