@@ -129,14 +129,25 @@
   .corner[aria-pressed="true"] .in { display: none; }
   .corner[aria-pressed="true"] .out { display: block; }
   .split-head .corner:hover { color: var(--ink); }
-  .split-head.first { padding-top: calc(var(--pad-t) + 120px); }   /* min-height set by fitHeads() so the first row ends at the bottom of the screen */
+  .split-head.first { padding-top: calc(var(--pad-t) + 120px); }
+  #project .split-head { align-items: center; }   /* project page: caption, title and button share one centre line */   /* min-height set by fitHeads() so the first row ends at the bottom of the screen */
 
   /* ---------- collection cards: 16:9 on desktop, 3:4 on phones ---------- */
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); padding: 0 var(--gap); }
   .card { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--empty); color: #fff; text-decoration: none; }
   .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .card .go { position: absolute; z-index: 2; top: clamp(12px, 1.4vw, 22px); right: clamp(12px, 1.4vw, 22px); width: clamp(16px, 1.35vw, 24px); height: auto; opacity: 0; transition: opacity .25s ease; filter: drop-shadow(0 0 1.5px rgba(0,0,0,.18)); }
-  .card:hover .go, .card:focus-visible .go { opacity: 1; }
+  /* hover: four white corner brackets framing the card (both collection and work cards) */
+  .crn { position: absolute; z-index: 2; inset: clamp(12px, 2vw, 38px); pointer-events: none; opacity: 0; transition: opacity .25s ease, inset .35s cubic-bezier(.22,1,.36,1); filter: drop-shadow(0 0 1.5px rgba(0,0,0,.2)); }
+  .crn i { position: absolute; width: clamp(10px, 1vw, 17px); height: clamp(10px, 1vw, 17px); border: 0 solid #fff; }
+  .crn i:nth-child(1) { top: 0; left: 0; border-width: 2px 0 0 2px; }
+  .crn i:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; }
+  .crn i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+  .crn i:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+  :is(.card, .work-card):is(:hover, :focus-visible) .crn { opacity: 1; }
+  /* ( VIEW ) label that follows the pointer over a card, in place of the cursor */
+  .view-tag { position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; color: #fff; font-family: var(--mono); font-size: 12px; letter-spacing: .12em; white-space: nowrap; text-shadow: 0 0 2px rgba(0,0,0,.3), 0 1px 10px rgba(0,0,0,.25); opacity: 0; transition: opacity .2s ease; }
+  .view-tag.on { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) { .card, .work-card { cursor: none; } }
   /* denser view (the corner button): more, smaller cards per row */
   .cards.dense, .panels.dense { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .cards.dense .card .label { font-size: clamp(16px, 1.3vw, 22px); }
@@ -171,8 +182,6 @@
   .panels > .panel { align-self: stretch; }                 /* a tall text card keeps its neighbour the same height */
   .print-item { margin: 0; }
   .work-card { display: block; color: #fff; }
-  .work-card .go { position: absolute; z-index: 2; top: clamp(12px, 1.4vw, 22px); right: clamp(12px, 1.4vw, 22px); width: clamp(16px, 1.35vw, 24px); height: auto; opacity: 0; transition: opacity .25s ease; filter: drop-shadow(0 0 1.5px rgba(0,0,0,.18)); }
-  .work-card:hover .go, .work-card:focus-visible .go { opacity: 1; }
   /* work cards: the client's logo, centred on its brand colour */
   .logo-card { display: grid; place-items: center; }
   .logo-card.quantica { background: #000; }
@@ -228,6 +237,21 @@
   .wordmark.flash .wm-a { background-color: transparent; }
   .wordmark:not(.flash) .wm-a { background-image: none !important; }
   .wordmark { background-position: center; background-size: cover; background-repeat: no-repeat; -webkit-background-clip: text; background-clip: text; }
+
+  /* ---------- lightbox: one photo large, the whole set as a strip of thumbnails underneath, X top right ---------- */
+  .photos img { cursor: zoom-in; }
+  .lb { position: fixed; inset: 0; z-index: 60; background: var(--paper); display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: clamp(16px, 2.4vh, 28px); padding: clamp(56px, 7vh, 80px) var(--pad-r) clamp(16px, 3vh, 32px) var(--pad-l); }
+  .lb-stage { min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: pan-y; }
+  .lb-stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; cursor: pointer; user-select: none; -webkit-user-drag: none; }
+  .lb-x { position: absolute; top: clamp(14px, 2.4vh, 24px); right: var(--pad-r); width: 36px; height: 36px; display: grid; place-items: center; color: var(--ink); transition: opacity .2s ease; }
+  .lb-x:hover { opacity: .6; }
+  .lb-strip { display: flex; gap: 10px; overflow-x: auto; justify-content: safe center; padding: 4px; scrollbar-width: none; }
+  .lb-strip::-webkit-scrollbar { display: none; }
+  .lb-strip button { flex: 0 0 auto; width: clamp(48px, 5.2vw, 88px); aspect-ratio: 1; opacity: .75; transition: opacity .2s ease; }
+  .lb-strip button:hover { opacity: 1; }
+  .lb-strip button[aria-current] { opacity: 1; outline: 2px solid var(--ink); outline-offset: 3px; }
+  .lb-strip img { width: 100%; height: 100%; object-fit: cover; }
+  html.lb-on { overflow: hidden; }
 
   /* ---------- opening: the collection covers in a fast full-screen run ---------- */
   /* "AB Studio" (with the AB logo) fills the screen; the whole screen is the loading bar: black sweeps across it, left to right
@@ -437,6 +461,15 @@
   </div>
 </main>
 
+<!-- ============ LIGHTBOX (click a photo on a collection or project page) ============ -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+  <button class="lb-x" id="lbClose" type="button" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg></button>
+  <div class="lb-stage"><img id="lbImg" alt=""></div>
+  <div class="lb-strip" id="lbStrip" role="group" aria-label="All photos"></div>
+</div>
+
+<div class="view-tag" id="viewTag" aria-hidden="true">( VIEW )</div>
+
 <!-- ============ FOOTER (every page) ============ -->
 <footer class="foot">
   <ul class="foot-links">
@@ -498,7 +531,7 @@
     const list = photosOf(name); const p = list.find(isH) || list[0];
     return p ? (p.preview || p.src) : '';
   }
-  const ARROW = '<svg class="go" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 21 20.5 3.5M7 3h14v14"/></svg>';
+  const ARROW = '<span class="crn" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';   // hover corners
 
   /* ---------- collection cards ---------- */
   function card(name) {
@@ -512,7 +545,7 @@
 
   /* ---------- collection page: every photo of the collection ---------- */
   /* horizontal pair → horizontal full width → vertical pair, repeating */
-  const fig = (p, i) => `<figure style="--r:${(p.w / p.h).toFixed(4)}"><img ${srcAttrs(p, '(max-width: 760px) 100vw, 50vw')} width="${p.w}" height="${p.h}" alt="${esc(altText(p))}" ${i < 4 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></figure>`;
+  const fig = (p, i) => `<figure style="--r:${(p.w / p.h).toFixed(4)}"><img data-full="${encodeURI(p.src)}" data-thumb="${encodeURI(p.preview || p.src)}" ${srcAttrs(p, '(max-width: 760px) 100vw, 50vw')} width="${p.w}" height="${p.h}" alt="${esc(altText(p))}" ${i < 4 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></figure>`;
   const phoneMQ = window.matchMedia('(max-width: 760px)');
   function rows(list, dense) {
     let k = 0;
@@ -578,7 +611,7 @@
 
   /* ---------- work: one project per folder in assets/images/work/ (photos listed by the build script) ---------- */
   const WORK = [
-    { slug: 'quantica', folder: 'deep-tech', title: 'Quantica – Deep Tech Startup',
+    { slug: 'quantica', folder: 'deep-tech', title: 'Quantica – Deep Tech Startup', role: 'Marketing Coordinator',
       text: 'Coordinating photography, branding and web design. Creating AI-based content and data management platforms.' },
     { slug: 'maria-cacciacuori', folder: 'maria-cacciacuori', title: 'Maria Cacciapuoti – Paint Art',
       text: "An art collection of Maria's paintings." },
@@ -601,7 +634,7 @@
     currentProject = w;
     const n = WORK.indexOf(w) + 1;
     document.getElementById('projTitle').innerHTML = `${esc(w.title)}<span class="idx">( ${n} )</span>`;
-    document.getElementById('projCaption').innerHTML = 'Work work work<br>' + workPhotos(w).length + ' images';
+    document.getElementById('projCaption').innerHTML = esc(w.role || 'Work work work') + '<br>' + workPhotos(w).length + ' images';
     document.getElementById('projPhotos').innerHTML = rows(workPhotos(w), DENSE.projPhotos);
     document.title = `${w.title} — Alberto Bonino Studio`;
   }
@@ -650,9 +683,90 @@
     document.querySelectorAll('.foot-links li').forEach(li => li.hidden = li.querySelector('a').hash === '#' + view);
     closeNav();
     fitHeads();
+    smooth.stop();
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
+
+  /* ---------- lightbox ---------- */
+  const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbStrip = document.getElementById('lbStrip');
+  let lbList = [], lbAt = 0, lbFrom = null;
+  function lbShow(i) {
+    lbAt = (i + lbList.length) % lbList.length;
+    const it = lbList[lbAt];
+    lbImg.src = it.thumb; lbImg.alt = it.alt;                       // the preview straight away, the full scan once it has loaded
+    if (it.full !== it.thumb) { const big = new Image(); big.onload = () => { if (lbList[lbAt] === it) lbImg.src = it.full; }; big.src = it.full; }
+    lbStrip.querySelectorAll('button').forEach((b, k) => k === lbAt ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+    const cur = lbStrip.children[lbAt];
+    if (cur) lbStrip.scrollTo({ left: cur.offsetLeft - (lbStrip.clientWidth - cur.offsetWidth) / 2, behavior: 'smooth' });
+  }
+  function lbOpen(grid, img) {
+    const imgs = [...grid.querySelectorAll('img')];
+    lbList = imgs.map(im => ({ full: im.dataset.full, thumb: im.dataset.thumb, alt: im.alt }));
+    lbStrip.innerHTML = lbList.map((it, k) => `<button type="button" aria-label="Photo ${k + 1} of ${lbList.length}"><img src="${it.thumb}" alt="" decoding="async"></button>`).join('');
+    lbFrom = img; lb.hidden = false; root.classList.add('lb-on');
+    lbShow(imgs.indexOf(img));
+    document.getElementById('lbClose').focus();
+  }
+  function lbClose() { if (lb.hidden) return; lb.hidden = true; root.classList.remove('lb-on'); lbImg.removeAttribute('src'); if (lbFrom) lbFrom.focus({ preventScroll: true }); }
+  ['collPhotos', 'projPhotos'].forEach(id => document.getElementById(id).addEventListener('click', e => {
+    const img = e.target.closest('img'); if (img) lbOpen(e.currentTarget, img);
+  }));
+  lbStrip.addEventListener('click', e => { const b = e.target.closest('button'); if (b) lbShow([...lbStrip.children].indexOf(b)); });
+  lbImg.addEventListener('click', e => { const r = lbImg.getBoundingClientRect(); lbShow(lbAt + (e.clientX < r.left + r.width / 3 ? -1 : 1)); });   // left third: back, rest: next
+  document.getElementById('lbClose').addEventListener('click', lbClose);
+  document.addEventListener('keydown', e => {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') lbClose();
+    else if (e.key === 'ArrowRight') lbShow(lbAt + 1);
+    else if (e.key === 'ArrowLeft') lbShow(lbAt - 1);
+  });
+  let sx = null;   // swipe on phones
+  lb.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) lbShow(lbAt + (dx < 0 ? 1 : -1)); });
+  window.addEventListener('hashchange', lbClose);
+
+  /* ---------- ( VIEW ) label: follows the pointer while it is over a card ---------- */
+  const viewTag = document.getElementById('viewTag');
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let mx = 0, my = 0, queued = false;
+    const place = () => { queued = false; viewTag.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`; };
+    document.addEventListener('pointermove', e => {
+      mx = e.clientX; my = e.clientY;
+      viewTag.classList.toggle('on', !!e.target.closest('.card, .work-card'));
+      if (!queued) { queued = true; requestAnimationFrame(place); }
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => viewTag.classList.remove('on'));
+    addEventListener('scroll', () => { const el = document.elementFromPoint(mx, my); viewTag.classList.toggle('on', !!(el && el.closest('.card, .work-card'))); }, { passive: true });
+    addEventListener('hashchange', () => viewTag.classList.remove('on'));
+  }
+
+  /* ---------- smooth scrolling: the mouse wheel glides the page and eases to a stop (like Lenis) ---------- */
+  const smooth = (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return { stop() {} };
+    let target = scrollY, pos = scrollY, raf = 0, last = 0;
+    const max = () => document.documentElement.scrollHeight - innerHeight;
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; target = pos = scrollY; };
+    const tick = t => {
+      const dt = last ? Math.min((t - last) / 1000, .05) : 1 / 60; last = t;
+      pos += (target - pos) * (1 - Math.exp(-dt * 7));          // ~1 s glide, frame-rate independent
+      if (Math.abs(target - pos) < .5) pos = target;
+      window.scrollTo(0, pos);
+      raf = pos === target ? 0 : requestAnimationFrame(tick);
+    };
+    window.addEventListener('wheel', e => {
+      if (e.ctrlKey || e.defaultPrevented || root.classList.contains('lb-on') || root.classList.contains('intro-on') || navEl.classList.contains('open')) return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;     // sideways swipes stay native
+      e.preventDefault();
+      if (!raf) { target = pos = scrollY; last = 0; }
+      const d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
+      target = Math.max(0, Math.min(max(), target + d));
+      if (!raf) raf = requestAnimationFrame(tick);
+    }, { passive: false });
+    // keys, scrollbar dragging and jumps made by the page take over from the glide
+    ['keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => raf && stop(), { passive: true }));
+    return { stop };
+  })();
 
   /* ---------- contact ---------- */
   document.getElementById('copyBtn').addEventListener('click', e => {
