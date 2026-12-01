@@ -75,12 +75,15 @@
   }
   .top.hidden { transform: translateY(-100%); }
   .brand { justify-self: start; font-size: 24px; font-weight: 400; text-decoration: none; line-height: 1.1; white-space: nowrap; display: inline-flex; align-items: baseline; }
-  /* "AB" opens into "Alberto Bonino" on hover */
-  .brand .x { display: inline-block; overflow: hidden; max-width: 0; white-space: pre; vertical-align: bottom; opacity: 0; transition: max-width .6s cubic-bezier(.65,0,.25,1), opacity .45s ease; }
-  .brand .dot { display: inline-block; width: .6em; height: .6em; border-radius: 50%; background: currentColor; margin: 0 .4em 0 0; align-self: center; transition: background-color .35s ease, transform .35s ease; }
-  .brand .ab { font-weight: 700; display: inline-flex; align-items: baseline; }
-  .brand:hover .x, .brand:focus-visible .x { max-width: 5em; opacity: 1; }
-  .brand:hover .dot, .brand:focus-visible .dot { background: var(--accent); transform: scale(1.15); }
+  /* the AB logo opens into "Alberto Bonino" on hover: the mark folds away while the full name slides open */
+  .brand .mark { display: inline-block; overflow: hidden; white-space: nowrap; max-width: 1.1em; opacity: 1; transition: max-width .6s cubic-bezier(.65,0,.25,1), opacity .35s ease; }
+  /* the logo: a real Roboto "B" (same weight and height as "Studio"), with the A drawn onto its stem.
+     The svg is in font units (2048 per em, B origin at x=0): the A's left leg runs from the top of the B's stem down to the left,
+     its crossbar lines up with the B's middle bar; the negative margin slides the B back so its stem sits under the leg's top. */
+  .brand .mark svg { display: inline-block; vertical-align: baseline; height: .7109375em; width: .53613em; margin-right: -.176758em; fill: currentColor; overflow: visible; }
+  .brand .full { display: inline-block; overflow: hidden; max-width: 0; opacity: 0; white-space: pre; font-weight: 700; vertical-align: bottom; transition: max-width .6s cubic-bezier(.65,0,.25,1), opacity .45s ease; }
+  .brand:hover .mark, .brand:focus-visible .mark { max-width: 0; opacity: 0; }
+  .brand:hover .full, .brand:focus-visible .full { max-width: 8em; opacity: 1; }
 
   .theme { display: flex; gap: 14px; justify-self: center; }
   .theme button { display: grid; place-items: center; width: 28px; height: 28px; color: var(--ink); opacity: .3; transition: opacity .2s ease; }   /* the mode not in use is greyed out */
@@ -213,10 +216,17 @@
   .foot-links a:hover svg { transform: translate(3px, -3px); }
   .foot-links a:hover .t { color: var(--muted); }
   .rights { margin: 0; padding: 14px var(--pad-r) calc(var(--pad-b, 14px) + 10px) calc(var(--side) + var(--gap)); font-size: 11px; letter-spacing: .02em; color: #a6a6a6; display: flex; justify-content: space-between; gap: 16px; }
-  .wordmark { font-size: min(22.6vw, calc(var(--maxw) * .226)); padding-left: var(--side); line-height: .78; letter-spacing: -0.035em; color: var(--wordmark); font-weight: 400; white-space: nowrap; margin: clamp(80px, 9vw, 140px) 0 0 calc(var(--gap) - .0142em);   /* .0142em = the A's side bearing in Roboto */ padding-bottom: .02em; user-select: none; transition: color .35s ease; }
+  .wordmark { font-size: min(24.1vw, calc(var(--maxw) * .241));   /* sized so "AB Studio" with the logo AB fills the same width as before */ padding-left: var(--side); line-height: .78; letter-spacing: -0.035em; color: var(--wordmark); font-weight: 400; white-space: nowrap; margin: clamp(80px, 9vw, 140px) 0 0 var(--gap);   /* the logo's A starts with no side bearing */ padding-bottom: .02em; user-select: none; transition: color .35s ease; }
 
   /* when it comes into view, the wordmark turns into a window onto the photos: a fast run in random order that stops on the last one */
   .wordmark.flash { color: transparent; }
+  /* the logo's A (same drawing as in the top bar), cut out of a block of colour with a mask; during the photo run it gets
+     its own copy of the photo, sized and shifted by the script so it lines up with the photo inside the letters */
+  .wordmark .wm-a { display: inline-block; vertical-align: baseline; width: .53613em; height: .7109375em; margin-right: -.176758em; letter-spacing: 0;
+    background-color: var(--wordmark); background-repeat: no-repeat; transition: background-color .35s ease;
+    -webkit-mask: url("assets/logo/ab-a.svg") no-repeat 0 0 / 100% 100%; mask: url("assets/logo/ab-a.svg") no-repeat 0 0 / 100% 100%; }
+  .wordmark.flash .wm-a { background-color: transparent; }
+  .wordmark:not(.flash) .wm-a { background-image: none !important; }
   .wordmark { background-position: center; background-size: cover; background-repeat: no-repeat; -webkit-background-clip: text; background-clip: text; }
 
   /* ---------- back to top: small white arrow, top right (blends so it shows on light and dark) ---------- */
@@ -296,7 +306,7 @@
 </script>
 
 <header class="top">
-  <a class="brand" href="#" aria-label="Alberto Bonino Studio, home"><span class="dot" aria-hidden="true"></span><b class="ab"><span>A</span><span class="x" aria-hidden="true">lberto&nbsp;</span><span>B</span><span class="x" aria-hidden="true">onino</span></b><span>&nbsp;Studio</span></a>
+  <a class="brand" href="#" aria-label="Alberto Bonino Studio, home"><span class="mark" aria-hidden="true"><svg viewBox="-736 0 1098 1456"><path d="M169 0H362L-543 1456H-736ZM-216.4 620H230V775H-312.7Z"/></svg>B</span><b class="full" aria-hidden="true">Alberto Bonino</b><span aria-hidden="true">&nbsp;Studio</span></a>
   <div class="theme" role="group" aria-label="Colour theme" hidden>
     <button type="button" data-set-theme="light" aria-label="Light mode" aria-pressed="false">
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="3.4"/><path d="M9 1.5v1.8M9 14.7v1.8M1.5 9h1.8M14.7 9h1.8M3.7 3.7l1.3 1.3M13 13l1.3 1.3M3.7 14.3 5 13M13 5l1.3-1.3"/></svg>
@@ -362,7 +372,7 @@
 <!-- ============ WORK ============ -->
 <main id="work" hidden>
   <header class="split-head first">
-    <p class="caps">Work work work<br>Photography and design</p>
+    <p class="caps">Photography and design</p>
     <h1>Work<span class="idx">( 2 )</span></h1>
     <span aria-hidden="true"></span>
   </header>
@@ -445,7 +455,7 @@
     <li><a href="#work"><span class="caps">Work work work</span><span class="t">Work<span class="idx">( 2 )</span></span><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
     <li><a href="#contact"><span class="caps">Reach out</span><span class="t">Contact<span class="idx">( 3 )</span></span><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
   </ul>
-  <div class="wordmark" aria-hidden="true">AB Studio</div>
+  <div class="wordmark" aria-hidden="true"><span class="wm-a"></span>B Studio</div>
   <p class="rights"><span>© <span id="year">2026</span> Alberto Bonino. All rights reserved.</span><span>Berlin Based</span></p>
 </footer>
 
@@ -691,11 +701,27 @@
     const FRAME = 90;                       // ms per photo
     const KEY = 'ab-wordmark-played';       // sessionStorage: once per visit (survives reloads in the same tab)
     const played = () => { try { return sessionStorage.getItem(KEY) === '1'; } catch (_) { return false; } };
-    const show = src => { mark.style.backgroundImage = 'url("' + src + '")'; };
+    // the A of the logo is a masked block, not text, so it carries its own copy of the photo: same size and offset as the
+    // wordmark's own background (background-size: cover, centred), shifted by where the A sits inside the wordmark
+    const wmA = mark.querySelector('.wm-a');
+    const dims = {};
+    let current = null;
+    const paintA = () => {
+      const src = current; if (!wmA || !src) return;
+      const d = dims[src];
+      if (!d) { const i = new Image(); i.onload = () => { dims[src] = { w: i.naturalWidth, h: i.naturalHeight }; if (current === src) paintA(); }; i.src = src; return; }
+      const W = mark.clientWidth, H = mark.clientHeight, k = Math.max(W / d.w, H / d.h);
+      const sw = d.w * k, sh = d.h * k, m = mark.getBoundingClientRect(), a = wmA.getBoundingClientRect();
+      wmA.style.backgroundImage = 'url("' + src + '")';
+      wmA.style.backgroundSize = sw + 'px ' + sh + 'px';
+      wmA.style.backgroundPosition = ((W - sw) / 2 - (a.left - m.left)) + 'px ' + ((H - sh) / 2 - (a.top - m.top)) + 'px';
+    };
+    addEventListener('resize', paintA, { passive: true });
+    const show = src => { current = src; mark.style.backgroundImage = 'url("' + src + '")'; paintA(); };
     if (played()) { show(FINAL); mark.classList.add('flash'); return; }
     let loaded = null, timer = 0, run = 0, done = false;
     const load = () => loaded || (loaded = Promise.all(srcs.map(src => new Promise(res => {
-      const i = new Image(); i.onload = () => res(src); i.onerror = () => res(null); i.src = src;
+      const i = new Image(); i.onload = () => { dims[src] = { w: i.naturalWidth, h: i.naturalHeight }; res(src); }; i.onerror = () => res(null); i.src = src;
     }))).then(list => list.filter(Boolean)));
     const finish = () => {
       done = true; show(FINAL); mark.classList.add('flash');
