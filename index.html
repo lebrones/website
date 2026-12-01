@@ -75,15 +75,16 @@
   }
   .top.hidden { transform: translateY(-100%); }
   .brand { justify-self: start; font-size: 24px; font-weight: 400; text-decoration: none; line-height: 1.1; white-space: nowrap; display: inline-flex; align-items: baseline; }
-  /* the AB logo opens into "Alberto Bonino" on hover: the mark folds away while the full name slides open */
-  .brand .mark { display: inline-block; overflow: hidden; white-space: nowrap; max-width: 1.1em; opacity: 1; transition: max-width .6s cubic-bezier(.65,0,.25,1), opacity .35s ease; }
-  /* the logo: a real Roboto "B" (same weight and height as "Studio"), with the A drawn onto its stem.
-     The svg is in font units (2048 per em, B origin at x=0): the A's left leg runs from the top of the B's stem down to the left,
-     its crossbar lines up with the B's middle bar; the negative margin slides the B back so its stem sits under the leg's top. */
-  .brand .mark svg { display: inline-block; vertical-align: baseline; height: .7109375em; width: .53613em; margin-right: -.176758em; fill: currentColor; overflow: visible; }
-  .brand .full { display: inline-block; overflow: hidden; max-width: 0; opacity: 0; white-space: pre; font-weight: 700; vertical-align: bottom; transition: max-width .6s cubic-bezier(.65,0,.25,1), opacity .45s ease; }
-  .brand:hover .mark, .brand:focus-visible .mark { max-width: 0; opacity: 0; }
-  .brand:hover .full, .brand:focus-visible .full { max-width: 8em; opacity: 1; }
+  /* the AB logo opens into "Alberto Bonino": the logo's A turns into a plain A and "lberto " opens after it, pushing the B
+     (the same letter throughout) to the right, then "onino" opens after the B. All regular weight, like "Studio". */
+  .brand .a-slot { display: inline-block; position: relative; width: .359375em; transition: width .6s cubic-bezier(.65,0,.25,1); }   /* closed: the B's stem sits under the logo A's top; open: a plain A's width */
+  .brand .a-slot .ab-a { transition: opacity .35s ease; }
+  .brand .a-txt { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .35s ease; }
+  .brand .x { display: inline-block; overflow: hidden; max-width: 0; white-space: pre; vertical-align: bottom; opacity: 0; transition: max-width .6s cubic-bezier(.65,0,.25,1), opacity .45s ease; }
+  .brand:hover .a-slot, .brand:focus-visible .a-slot { width: .65234375em; }   /* 1336/2048 em: Roboto's A advance */
+  .brand:hover .ab-a, .brand:focus-visible .ab-a { opacity: 0; }
+  .brand:hover .a-txt, .brand:focus-visible .a-txt { opacity: 1; }
+  .brand:hover .x, .brand:focus-visible .x { max-width: 5em; opacity: 1; }
 
   .theme { display: flex; gap: 14px; justify-self: center; }
   .theme button { display: grid; place-items: center; width: 28px; height: 28px; color: var(--ink); opacity: .3; transition: opacity .2s ease; }   /* the mode not in use is greyed out */
@@ -236,15 +237,18 @@
   .to-top:hover svg { transform: translateY(-2px); transition: transform .2s ease; }
 
   /* ---------- opening: the collection covers in a fast full-screen run ---------- */
-  /* "AB Studio" fills the screen; the whole screen is the loading bar: black rises from the bottom
-     and the letters turn from black to white as it passes them */
+  /* "AB Studio" (with the AB logo) fills the screen; the whole screen is the loading bar: black sweeps across it, left to right
+     on desktop and bottom to top on phones (where the word runs up the long side), and the letters turn white as it passes */
   .intro { --p: 0; position: fixed; inset: 0; z-index: 100; background: #fff; transition: opacity .45s ease; cursor: pointer; overflow: hidden; }
   .intro-layer { position: absolute; inset: 0; display: grid; place-items: center; background: #fff; color: #111; }
-  .intro-layer.fill { background: #000; color: #fff; clip-path: inset(calc((1 - var(--p)) * 100%) 0 0 0); }
-  .intro-word { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: var(--font); font-weight: 400; font-size: 22.6vw; line-height: 1; letter-spacing: -0.035em; white-space: nowrap; visibility: hidden; }
+  .intro-layer.fill { background: #000; color: #fff; clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0); }
+  .intro-word { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: var(--font); font-weight: 400; font-size: 24.1vw; line-height: 1; letter-spacing: -0.035em; white-space: nowrap; visibility: hidden; }
   .intro.ready .intro-word { visibility: visible; }
+  /* the logo's A, drawn onto the stem of the real "B" that follows it (same drawing as the top bar, in font units) */
+  .ab-a { display: inline-block; vertical-align: baseline; height: .7109375em; width: .53613em; margin-right: -.176758em; fill: currentColor; overflow: visible; }
   @media (max-width: 760px) and (orientation: portrait) {
-    .intro-word { font-size: 22.6svh; transform: translate(-50%, -50%) rotate(-90deg); }      /* phones: the word runs along the long side */
+    .intro-word { font-size: 24.1svh; transform: translate(-50%, -50%) rotate(-90deg); }      /* phones: the word runs along the long side */
+    .intro-layer.fill { clip-path: inset(calc((1 - var(--p)) * 100%) 0 0 0); }                 /* ... so the black rises from the bottom */
   }
   .intro.done { opacity: 0; pointer-events: none; }
   html.intro-on { overflow: hidden; }
@@ -292,8 +296,8 @@
 <body data-view="home">
 <!-- opening sequence (once per visit, only when landing on the home page) -->
 <div class="intro" id="intro" aria-hidden="true">
-  <div class="intro-layer"><span class="intro-word">AB Studio</span></div>
-  <div class="intro-layer fill"><span class="intro-word">AB Studio</span></div>
+  <div class="intro-layer"><span class="intro-word"><svg class="ab-a" viewBox="-736 0 1098 1456" aria-hidden="true"><path d="M169 0H362L-543 1456H-736ZM-216.4 620H230V775H-312.7Z"/></svg>B Studio</span></div>
+  <div class="intro-layer fill"><span class="intro-word"><svg class="ab-a" viewBox="-736 0 1098 1456" aria-hidden="true"><path d="M169 0H362L-543 1456H-736ZM-216.4 620H230V775H-312.7Z"/></svg>B Studio</span></div>
 </div>
 <script>
   (function () {
@@ -306,7 +310,7 @@
 </script>
 
 <header class="top">
-  <a class="brand" href="#" aria-label="Alberto Bonino Studio, home"><span class="mark" aria-hidden="true"><svg viewBox="-736 0 1098 1456"><path d="M169 0H362L-543 1456H-736ZM-216.4 620H230V775H-312.7Z"/></svg>B</span><b class="full" aria-hidden="true">Alberto Bonino</b><span aria-hidden="true">&nbsp;Studio</span></a>
+  <a class="brand" href="#" aria-label="Alberto Bonino Studio, home"><span class="a-slot" aria-hidden="true"><svg class="ab-a" viewBox="-736 0 1098 1456"><path d="M169 0H362L-543 1456H-736ZM-216.4 620H230V775H-312.7Z"/></svg><span class="a-txt">A</span></span><span class="x" aria-hidden="true">lberto&nbsp;</span><span aria-hidden="true">B</span><span class="x" aria-hidden="true">onino</span><span aria-hidden="true">&nbsp;Studio</span></a>
   <div class="theme" role="group" aria-label="Colour theme" hidden>
     <button type="button" data-set-theme="light" aria-label="Light mode" aria-pressed="false">
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="3.4"/><path d="M9 1.5v1.8M9 14.7v1.8M1.5 9h1.8M14.7 9h1.8M3.7 3.7l1.3 1.3M13 13l1.3 1.3M3.7 14.3 5 13M13 5l1.3-1.3"/></svg>
