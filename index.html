@@ -323,15 +323,15 @@
     .nav { display: none; }
     .nav-toggle { display: block; }
     /* one row, lined up along the top of the capitals: title on the left · film type + "collection" on the right */
-    .slide-text { grid-template-columns: minmax(0, 1fr) minmax(84px, auto); column-gap: 16px; }
+    .slide-text { grid-template-columns: auto minmax(84px, 1fr); column-gap: 16px; }   /* the title takes what it needs, the film text wraps in what is left */
     .reel-col.l { display: none; }
-    .reel-col.c { text-align: left; justify-self: start; max-width: calc(100% - 3em); }   /* room for the [n] counter */
+    .reel-col.c { text-align: left; justify-self: start; }
     .reel-col .caps.dk { display: none; }
     .reel-col .caps.ph { display: block; }
     .reel-col.l .caps, .reel-col.r .caps { font-size: 11px; white-space: normal; }   /* long texts wrap instead of being cut */
-    .reel-col.c { position: relative; white-space: normal; text-wrap: balance; font-size: min(30px, 7.6vw); }   /* long names wrap onto two lines */
-    .reel-col.c .t { position: static; }   /* the [n] counter hangs off the title block, also when the name wraps */
-    .reel-col.c .idx { top: -.1em; }
+    .reel-col.c { --tfs: min(30px, 7.6vw); position: relative; white-space: normal; text-wrap: balance; font-size: var(--tfs); }   /* long names wrap onto two lines */
+    /* the [n] counter follows the last word, at the top of its line (as on the page headers), so it never lands on the name */
+    .reel-col.c .idx { position: static; display: inline-block; line-height: 1; margin-left: .6em; vertical-align: calc(var(--tfs) * .711 - 8.5px); }   /* raised so the top of its brackets meets the top of the title's capitals */
     .cards, .panels { grid-template-columns: 1fr; }
     .card { aspect-ratio: 3 / 4; }
     .card .label { font-size: 22px; }
@@ -409,7 +409,7 @@
 
   <section class="others" aria-label="Other collections">
     <header class="split-head">
-      <p class="caps">Film — Random Access Memory</p>
+      <p class="caps">Film Random<br>Access Memory</p>
       <h2>Other collections<span class="idx" id="otherCount">[4]</span></h2>
     </header>
     <div class="cards" id="otherCards"></div>
@@ -419,7 +419,7 @@
 <!-- ============ ALL COLLECTIONS (#collections) ============ -->
 <main id="collections" hidden>
   <header class="split-head first">
-    <p class="caps">Film — Random Access Memory</p>
+    <p class="caps">Film Random<br>Access Memory</p>
     <h1>All Collections<span class="idx">[ALL]</span></h1>
     <div class="theme" role="group" aria-label="Colour theme"><button type="button" data-set-theme="dark" aria-pressed="true">Dark</button><button type="button" data-set-theme="light" aria-pressed="false">Bright</button></div>
   </header>
@@ -846,29 +846,69 @@
     addEventListener('hashchange', () => viewTag.classList.remove('on'));
   }
 
-  /* ---------- smooth scrolling: the mouse wheel glides the page and eases to a stop (like Lenis) ---------- */
-  const SMOOTH_SCROLL = true;    // the mouse wheel glides on every page; set to false to switch it off
+  /* ---------- smooth scrolling: the mouse wheel glides the page and eases to a stop (like Lenis); on phones a swipe
+     follows the finger and, on release, glides on and eases to a stop the same way ---------- */
+  const SMOOTH_SCROLL = true;    // the gliding scroll on every page (wheel and touch); set to false to switch it off
   const smooth = (() => {
     if (!SMOOTH_SCROLL || matchMedia('(prefers-reduced-motion: reduce)').matches) return { stop() {} };
-    let target = scrollY, pos = scrollY, raf = 0, last = 0;
+    let target = scrollY, pos = scrollY, raf = 0, last = 0, rate = 7;
     const max = () => document.documentElement.scrollHeight - innerHeight;
+    const clamp = v => Math.max(0, Math.min(max(), v));
     const stop = () => { cancelAnimationFrame(raf); raf = 0; target = pos = scrollY; };
+    const run = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } };
+    const blocked = () => root.classList.contains('lb-on') || root.classList.contains('intro-on') || navEl.classList.contains('open');
     const tick = t => {
       const dt = last ? Math.min((t - last) / 1000, .05) : 1 / 60; last = t;
-      pos += (target - pos) * (1 - Math.exp(-dt * 7));          // ~1 s glide, frame-rate independent
+      pos += (target - pos) * (1 - Math.exp(-dt * rate));       // rate 7: ~1 s glide, frame-rate independent
       if (Math.abs(target - pos) < .5) pos = target;
       window.scrollTo(0, pos);
       raf = pos === target ? 0 : requestAnimationFrame(tick);
     };
     window.addEventListener('wheel', e => {
-      if (e.ctrlKey || e.defaultPrevented || root.classList.contains('lb-on') || root.classList.contains('intro-on') || navEl.classList.contains('open')) return;
+      if (e.ctrlKey || e.defaultPrevented || blocked()) return;
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;     // sideways swipes stay native
       e.preventDefault();
-      if (!raf) { target = pos = scrollY; last = 0; }
+      if (!raf) target = pos = scrollY;
+      rate = 7;
       const d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
-      target = Math.max(0, Math.min(max(), target + d));
-      if (!raf) raf = requestAnimationFrame(tick);
+      target = clamp(target + d);
+      run();
     }, { passive: false });
+    // touch: one finger, up/down only (sideways swipes, pinch zoom and text fields stay native)
+    let y0 = null, x0 = 0, ly = 0, lt = 0, vel = 0, axis = null;
+    addEventListener('touchstart', e => {
+      y0 = null;
+      if (e.touches.length !== 1 || blocked() || e.target.closest('input, textarea, select')) return;
+      const t = e.touches[0];
+      y0 = ly = t.clientY; x0 = t.clientX; lt = performance.now(); vel = 0; axis = null;
+    }, { passive: true });
+    addEventListener('touchmove', e => {
+      if (y0 === null) return;
+      if (e.touches.length !== 1) { y0 = null; return; }
+      const t = e.touches[0];
+      if (!axis) {
+        const dx = Math.abs(t.clientX - x0), dy = Math.abs(t.clientY - y0);
+        if (dx < 6 && dy < 6) return;
+        axis = dy > dx ? 'y' : 'x';
+      }
+      if (axis !== 'y') return;
+      e.preventDefault();
+      const now = performance.now(), d = ly - t.clientY;
+      vel = .8 * (d / Math.max(now - lt, 1)) + .2 * vel;       // px per ms, smoothed
+      ly = t.clientY; lt = now;
+      if (!raf) target = pos = scrollY;
+      rate = 22;                                                // close behind the finger while it is down
+      target = clamp(target + d);
+      run();
+    }, { passive: false });
+    addEventListener('touchend', () => {
+      if (y0 !== null && axis === 'y') {
+        rate = 4;                                               // let go: glide on and ease to a stop
+        if (performance.now() - lt < 100) target = clamp(target + vel * 380);
+        run();
+      }
+      y0 = null;
+    }, { passive: true });
     // keys, scrollbar dragging and jumps made by the page take over from the glide
     ['keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => raf && stop(), { passive: true }));
     return { stop };
