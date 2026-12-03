@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>
   // bright (white) on every page but the home page (full-screen covers), which is always dark. The DARK / BRIGHT switch
   // in the page headers is off for now (THEME_SWITCH in the main script); when it is on, the choice is remembered.
@@ -70,7 +70,7 @@
   [hidden] { display: none !important; }
 
   /* small monospace counter: [1], [ALL] */
-  .idx { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; vertical-align: top; position: relative; top: -.2em; margin-left: 1.4em; white-space: nowrap; font-weight: 400; }
+  .idx { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; vertical-align: top; position: relative; top: -.2em; margin-left: 1.4em; white-space: nowrap; font-weight: 500; color: var(--muted); }
   .caps { font-size: 12px; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); line-height: 1.35; margin: 0; }
 
   /* ---------- top bar: brand · links ---------- */
@@ -162,6 +162,9 @@
   .theme button:hover { color: var(--ink); }
   .theme button[aria-pressed="true"] { color: var(--ink); }
   .split-head.first { padding-top: calc(var(--pad-t) + 120px); }
+  .split-head :is(h1, h2) .idx { font-size: 8px; }   /* page titles: a smaller counter */
+  /* counters over photos (home covers, collection cards) stay white */
+  :is(.slide-text, .card .label) .idx { color: inherit; }
   :is(#work, #project) .split-head { align-items: center; }   /* work and project pages: caption, title and button share one centre line */   /* min-height set by fitHeads() so the first row ends at the bottom of the screen */
 
   /* ---------- collection cards: 16:9 on desktop, 3:4 on phones ---------- */
@@ -429,7 +432,7 @@
 <!-- ============ PRINTS ============ -->
 <main id="prints" hidden>
   <header class="split-head first">
-    <p class="caps">Print print print<br>Framed, on request</p>
+    <p class="caps">Print print print<br>Photographies and poster</p>
     <h1>Prints<span class="idx">[1]</span></h1>
     <div class="theme" role="group" aria-label="Colour theme"><button type="button" data-set-theme="dark" aria-pressed="true">Dark</button><button type="button" data-set-theme="light" aria-pressed="false">Bright</button></div>
   </header>
@@ -522,7 +525,7 @@
 <footer class="foot">
   <ul class="foot-links">
     <li><a href="#collections"><span class="caps">Film film film</span><span class="t">All Collections<span class="idx">[ALL]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
-    <li><a href="#prints"><span class="caps">Print print print</span><span class="t">Prints<span class="idx">[1]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+    <li><a href="#prints"><span class="caps">Photographies and poster</span><span class="t">Prints<span class="idx">[1]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
     <!-- About hidden for now:
     <li><a href="#about"><span class="caps">This is me</span><span class="t">About<span class="idx">[2]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
     -->
