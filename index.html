@@ -90,7 +90,10 @@
   /* the name: Roboto sized so its capitals are as tall as the logo; the gap before it matches the gap before "Studio" */
   .brand .x { display: inline-block; overflow: hidden; max-width: 0; opacity: 0; font-size: calc(var(--lh) / .711); font-weight: 400; letter-spacing: -.01em;
     padding-left: 0; transition: max-width .6s cubic-bezier(.65,0,.25,1), padding .6s cubic-bezier(.65,0,.25,1), opacity .45s ease; }
-  .brand:hover .x, .brand:focus-visible .x { max-width: 9em; padding-left: calc(var(--lh) * .327); opacity: 1; }
+  /* opens on hover (mouse), on keyboard focus, and briefly on a tap on phones (.open, see the script): a tap leaves no
+     lasting hover there, so the logo closes again once the home page is in */
+  @media (hover: hover) { .brand:hover .x { max-width: 9em; padding-left: calc(var(--lh) * .327); opacity: 1; } }
+  .brand:focus-visible .x, .brand.open .x { max-width: 9em; padding-left: calc(var(--lh) * .327); opacity: 1; }
 
 
   .right { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 20px; }
@@ -218,9 +221,21 @@
   .print-item figcaption { padding: 14px calc(var(--edge-l) - var(--gap)) 30px; font-size: clamp(20px, 2.133vw, 30.7px); line-height: 1; }   /* 2/3 of the page title */
   .panels.dense .print-item figcaption { font-size: clamp(15px, 1.2vw, 20px); padding-bottom: 20px; }
   .panel.print { display: grid; place-items: center; container-type: size; }
-  .panel.print .frame { display: block; background: #28221d; padding: clamp(8px, 1.1cqw, 14px); box-shadow: 0 12px 30px rgba(0,0,0,.18), inset 0 0 0 1px rgba(0,0,0,.35); }
+  .panel.print .frame { display: block; background: #28221d; padding: clamp(5px, .75cqw, 10px); box-shadow: 0 12px 30px rgba(0,0,0,.18), inset 0 0 0 1px rgba(0,0,0,.35); transition: background-color .3s ease; }
+  /* light Danish oak: warm wood with a faint vertical grain */
+  .panel.print[data-frame="wood"] .frame { background-color: #c39a6b;
+    background-image: repeating-linear-gradient(90deg, rgba(120,80,40,.10) 0 1px, transparent 1px 5px), repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 2px, transparent 2px 11px);
+    box-shadow: 0 12px 30px rgba(0,0,0,.18), inset 0 0 0 1px rgba(90,60,30,.35); }
   .panel.print .inner { position: relative; }
   .panel.print img { display: block; width: auto; height: auto; max-height: 68cqh; max-width: 74cqw; }
+  /* every horizontal print shows at the same 3:2 shape (cropped to fit), as large as the box allows */
+  .panel.print img.h { aspect-ratio: 3 / 2; object-fit: cover; width: min(74cqw, 68cqh * 1.5); height: auto; max-width: none; max-height: none; }
+  /* frame colour: two round swatches in the top left corner of each print box */
+  .frame-pick { position: absolute; top: clamp(10px, 1.2vw, 16px); left: clamp(10px, 1.2vw, 16px); z-index: 2; display: flex; gap: 8px; }
+  .frame-pick button { width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.18); transition: box-shadow .2s ease; }
+  .frame-pick button[aria-pressed="true"] { box-shadow: 0 0 0 1.5px var(--paper), 0 0 0 2.5px var(--ink); }
+  .frame-pick .black { background: #28221d; }
+  .frame-pick .wood { background: #c39a6b; }
   .panel.print .inner::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 2px 2px 4px rgba(0,0,0,.28), inset -1px -1px 2px rgba(0,0,0,.12); }
   .facts { margin: 8px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 28px; font-size: 14px; }
   .facts dt { color: var(--muted); }
@@ -253,7 +268,9 @@
   /* the full logo (assets/logo/logo-full.svg) as a stencil across the page width: grey, or the photos showing through */
   .wordmark { width: calc(100% - 2 * var(--gap)); max-width: calc(var(--maxw) - 2 * var(--gap)); aspect-ratio: 907.75 / 159.43; margin: clamp(80px, 9vw, 140px) auto var(--gap);
     background: var(--wordmark) center / cover no-repeat; transition: background-color .35s ease; user-select: none;
-    -webkit-mask: url("assets/logo/logo-full.svg") no-repeat center / 100% 100%; mask: url("assets/logo/logo-full.svg") no-repeat center / 100% 100%; }
+    -webkit-mask: url("assets/logo/logo-full.svg") no-repeat left center / 98.4% auto; mask: url("assets/logo/logo-full.svg") no-repeat left center / 98.4% auto; }
+  /* optical balance: the A only touches the left edge with its foot (its slant leaves white above it) while the round
+     "o" fills the right edge, so the logo is drawn 1.6% narrower from the left, giving the right side a little more room */
   /* when it comes into view, the wordmark turns into a window onto the photos: a fast run in random order that stops on the last one */
   .wordmark.flash { background-color: transparent; }
   .wordmark:not(.flash) { background-image: none !important; }
@@ -501,6 +518,7 @@
 <!-- ============ FOOTER (every page) ============ -->
 <footer class="foot">
   <ul class="foot-links">
+    <li><a href="#collections"><span class="caps">Film film film</span><span class="t">All Collections<span class="idx">[ALL]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
     <li><a href="#prints"><span class="caps">Print print print</span><span class="t">Prints<span class="idx">[1]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
     <!-- About hidden for now:
     <li><a href="#about"><span class="caps">This is me</span><span class="t">About<span class="idx">[2]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
@@ -689,7 +707,21 @@
   /* ---------- prints: file names of the photos to show, in order ---------- */
   /* ---------- prints: every collection's cover as a framed print, name underneath ---------- */
   document.getElementById('printsList').innerHTML = COLLECTIONS.filter(n => COVERS[n]).map(n =>
-    `<figure class="print-item"><div class="panel print"><span class="frame"><span class="inner"><img src="${encodeURI(COVERS[n])}" alt="Framed print, ${esc(n)}" loading="lazy" decoding="async"></span></span></div><figcaption>${esc(n)}<span class="idx">[${COLLECTIONS.indexOf(n) + 1}]</span></figcaption></figure>`).join('');
+    `<figure class="print-item"><div class="panel print" data-frame="black"><span class="frame-pick" role="group" aria-label="Frame colour"><button type="button" class="black" data-frame="black" aria-pressed="true" aria-label="Black frame"></button><button type="button" class="wood" data-frame="wood" aria-pressed="false" aria-label="Wood frame"></button></span><span class="frame"><span class="inner"><img src="${encodeURI(COVERS[n])}" alt="Framed print, ${esc(n)}" loading="lazy" decoding="async"></span></span></div><figcaption>${esc(n)}<span class="idx">[${COLLECTIONS.indexOf(n) + 1}]</span></figcaption></figure>`).join('');
+
+  // horizontal prints get the shared 3:2 shape (.h) once their size is known
+  const printsList = document.getElementById('printsList');
+  printsList.querySelectorAll('img').forEach(img => {
+    const mark = () => img.classList.toggle('h', img.naturalWidth > img.naturalHeight);
+    img.complete && img.naturalWidth ? mark() : img.addEventListener('load', mark, { once: true });
+  });
+  // frame colour: black or wood, per print
+  printsList.addEventListener('click', e => {
+    const b = e.target.closest('.frame-pick button'); if (!b) return;
+    const panel = b.closest('.panel.print');
+    panel.dataset.frame = b.dataset.frame;
+    panel.querySelectorAll('.frame-pick button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  });
 
   /* ---------- first screen: heading on top, first row of pictures resting on the bottom edge ---------- */
   function fitHeads() {
@@ -747,6 +779,15 @@
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
+
+  /* phones: tapping the logo opens "Alberto Bonino" for a moment, then it closes once the home page is in */
+  const brandEl = document.querySelector('.brand');
+  if (!matchMedia('(hover: hover)').matches) brandEl.addEventListener('click', () => {
+    brandEl.classList.add('open');
+    clearTimeout(brandEl._t);
+    brandEl._t = setTimeout(() => brandEl.classList.remove('open'), 900);
+    brandEl.blur();
+  });
 
   /* ---------- lightbox ---------- */
   const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbStrip = document.getElementById('lbStrip');
