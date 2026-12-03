@@ -1,2 +1,6 @@
 .claude/
 .DS_Store
+
+# logo exports (the site uses its own copies in assets/logo)
+4x/
+SVG/
