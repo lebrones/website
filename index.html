@@ -129,6 +129,10 @@
     display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-content: center; align-items: start; column-gap: 32px;
     padding: 0 var(--pad-r) 0 var(--pad-l); color: #fff; pointer-events: none; }
   .slide:not(.in) .slide-text { visibility: hidden; }   /* a cover away from the middle of the screen shows no text at all: some browsers (Safari) stop clipping the fixed band after a hover repaint */
+  /* touch screens: iPhone Safari never clips a fixed element, so there the band sits inside its cover and the script
+     moves it to follow the screen (see pinCovers); the cover's own edges then cut it, the same split as on desktop */
+  .pin-js .slide-text { position: absolute; top: 0; bottom: auto; height: var(--pin-h, 100svh); will-change: transform; }
+  .pin-js .slide:not(.in) .slide-text { visibility: visible; }
   .reel-col { min-width: 0; white-space: nowrap; }
   /* the three texts line up along the top of their capital letters (the [n] counter is not counted) */
   .reel-col, .reel-col .caps { text-box: trim-both cap alphabetic; }
@@ -613,6 +617,25 @@
   // sits (see .slide.in); at the very bottom of the page the last cover is still a strip under the top bar
   const slideIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { rootMargin: '-40% 0px -40% 0px' });
   reel.querySelectorAll('.slide').forEach(s => slideIO.observe(s));
+  // touch screens: each band is moved so it stays put on the screen while its cover scrolls (see .pin-js)
+  const pinCovers = (() => {
+    if (!matchMedia('(hover: none), (pointer: coarse)').matches) return () => {};
+    root.classList.add('pin-js');
+    const texts = [...reel.querySelectorAll('.slide-text')];
+    const size = () => root.style.setProperty('--pin-h', innerHeight + 'px');
+    const pin = () => {
+      if (!reel.offsetParent) return;                        // home page not on screen
+      for (const t of texts) {
+        const r = t.parentElement.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < innerHeight) t.style.transform = `translate3d(0, ${-r.top}px, 0)`;
+      }
+    };
+    size(); pin();
+    addEventListener('scroll', pin, { passive: true });
+    addEventListener('resize', () => { size(); pin(); });
+    addEventListener('hashchange', () => requestAnimationFrame(pin));   // back on the home page
+    return pin;
+  })();
 
   /* ---------- collection page: every photo of the collection ---------- */
   /* horizontal pair → horizontal full width → vertical pair, repeating */
@@ -865,6 +888,7 @@
       pos += (target - pos) * (1 - Math.exp(-dt * rate));       // rate 7: ~1 s glide, frame-rate independent
       if (Math.abs(target - pos) < .5) pos = target;
       window.scrollTo(0, pos);
+      pinCovers();                                              // same frame as the scroll, so the bands never lag
       raf = pos === target ? 0 : requestAnimationFrame(tick);
     };
     window.addEventListener('wheel', e => {
