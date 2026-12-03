@@ -22,7 +22,7 @@
     document.documentElement.dataset.theme = home ? 'dark' : pref;
   })();
 </script>
-<script src="assets/data/photos.js?v=1796148451"></script>
+<script src="assets/data/photos.js?v=1796317760"></script>
 <style>
   :root {
     --paper: #ffffff;
@@ -69,7 +69,7 @@
   img { display: block; }
   [hidden] { display: none !important; }
 
-  /* small monospace counter: [1], [ALL] */
+  /* small monospace counter: [1] */
   .idx { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; vertical-align: top; position: relative; top: -.2em; margin-left: 1.4em; white-space: nowrap; font-weight: 500; color: var(--muted); }
   .caps { font-size: 12px; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); line-height: 1.35; margin: 0; }
 
@@ -81,19 +81,19 @@
     transition: transform .3s ease, background-color .35s ease, color .35s ease;
   }
   .top.hidden { transform: translateY(-100%); }
-  /* logo (assets/logo/logo-full.svg), in the text colour. On hover the AB stays where it is and "Alberto Bonino" opens
-     between AB and Studio, pushing Studio to the right. --lh is the logo's height (cap height). */
-  .brand { --lh: 22px; justify-self: start; display: inline-flex; align-items: baseline; text-decoration: none; white-space: nowrap; line-height: 1; }
+  /* logo (assets/logo/logo-full.svg), in the text colour. --lh is the logo's height (cap height). */
+  .brand { --lh: 22px; position: relative; justify-self: start; display: inline-flex; align-items: baseline; text-decoration: none; white-space: nowrap; line-height: 1; }
   .brand svg { display: block; height: var(--lh); width: auto; }
   .brand svg { fill: currentColor; overflow: visible; }   /* the "o" of Studio touches the edge of its box: let it draw past it, so rounding on phones never cuts it */
   .brand { padding-right: 2px; }
-  /* the name: Roboto sized so its capitals are as tall as the logo; the gap before it matches the gap before "Studio" */
-  .brand .x { display: inline-block; overflow: hidden; max-width: 0; opacity: 0; font-size: calc(var(--lh) / .711); font-weight: 400; letter-spacing: -.01em;
-    padding-left: 0; transition: max-width .6s cubic-bezier(.65,0,.25,1), padding .6s cubic-bezier(.65,0,.25,1), opacity .45s ease; }
-  /* opens on hover (mouse), on keyboard focus, and briefly on a tap on phones (.open, see the script): a tap leaves no
-     lasting hover there, so the logo closes again once the home page is in */
-  @media (hover: hover) { .brand:hover .x { max-width: 9em; padding-left: calc(var(--lh) * .327); opacity: 1; } }
-  .brand:focus-visible .x, .brand.open .x { max-width: 9em; padding-left: calc(var(--lh) * .327); opacity: 1; }
+  /* small caption under the logo: [Alberto Bonino] [Photography Studio] [Berlin Based], slides down into view on hover
+     (mouse), on keyboard focus, and briefly on a tap on phones (.open, see the script) */
+  .brand .tag { position: absolute; left: 0; top: calc(100% + 10px); display: flex; flex-direction: column; gap: 3px;
+    font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; line-height: 1.2; color: var(--muted);
+    clip-path: inset(0 0 100% 0); transform: translateY(-8px); opacity: 0; pointer-events: none;
+    transition: clip-path .5s cubic-bezier(.65,0,.25,1), transform .5s cubic-bezier(.65,0,.25,1), opacity .35s ease; }
+  @media (hover: hover) { .brand:hover .tag { clip-path: inset(0 0 -2px 0); transform: none; opacity: 1; transition: none; } }   /* appears at once, slides away on leave */
+  .brand:focus-visible .tag, .brand.open .tag { clip-path: inset(0 0 -2px 0); transform: none; opacity: 1; transition: none; }
 
 
   .right { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 20px; }
@@ -110,11 +110,16 @@
     display: flex !important; flex-direction: column; align-items: flex-end;
     position: fixed; top: var(--top-h, 64px); left: 0; width: 100vw;
     height: calc(100svh - var(--top-h, 64px)); z-index: 29;
-    background: var(--paper); padding: 24px var(--pad-r); gap: 18px;
+    background: #fff; padding: 24px var(--pad-r); gap: 18px;
   }
   .nav.open a { font-size: 24px; }
-  .nav .all { display: none; }   /* "All Collections" in the phone menu, "Collections" in the bar */
-  .nav.open .all { display: inline; }
+  .nav .all, .nav .idx { display: none; }   /* "All Collections" and the [n] counters in the phone menu only */
+  .nav.open .all, .nav.open .idx { display: inline; }
+  .nav.open .idx { margin-left: .9em; color: #8a8a8a; }
+  /* the phone menu is always white, whatever the theme; the top bar above it turns white with it */
+  .top:has(.nav.open) { background: #fff; color: #111; }
+  .top:has(.nav.open) :is(.brand, .nav-toggle) { color: #bbb; }   /* logo and menu icon go light grey while the menu is open */
+  .nav.open a:hover { color: #111 !important; }
 
   /* ---------- home: every collection cover full screen, one under the other, scrolling normally.
      Each cover carries its own text band (caption · title · film), pinned to the middle of the screen but cut off at
@@ -149,7 +154,7 @@
   .view-tag.on { opacity: 1; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* over the covers the top bar has no background and white text */
-  .nav.open { color: var(--ink); }
+  .nav.open { color: #111; }
   /* grids stop growing on very large screens */
   .split-head, .cards, .photos, .panels { width: 100%; max-width: var(--maxw); margin-inline: auto; }
   .split-head h1, .split-head h2 { font-weight: 400; letter-spacing: -0.01em; line-height: 1; margin: 0; }
@@ -325,7 +330,7 @@
   /* ---------- phones ---------- */
   @media (max-width: 760px) {
     .top { gap: 10px; }
-    .brand { --lh: 18px; }
+    .brand { --lh: 16px; }
     .right { gap: 10px; }
     .nav { display: none; }
     .nav-toggle { display: block; }
@@ -380,14 +385,14 @@
 </script>
 
 <header class="top">
-  <a class="brand" href="#" aria-label="Alberto Bonino Studio, home"><svg class="lg-ab" viewBox="0 0 280.7 159.43" aria-hidden="true"><path d="M117.09,105.73h-53.49q-19.76,26.85-39.52,53.7H0Q58.55,79.72,117.09,0h20.13v159.43h-20.88Q116.71,132.58,117.09,105.73ZM78.24,85.85h38.85v-52.79Q97.66,59.46,78.24,85.85Z"/><path d="M156.46,159.43V0h60.44c27.29,0,45.74,15.91,45.74,39.78,0,16.57-12.16,32.04-27.51,34.8v.88c21.65,2.76,35.57,18.01,35.57,39.22,0,28.06-20.11,44.75-54.02,44.75H156.46ZM176.35,68.72h29.83c23.53,0,36.35-9.39,36.35-26.62,0-15.8-10.83-24.53-30.16-24.53h-36.02V68.72ZM213.69,141.86c23.98,0,36.57-9.72,36.57-28.17s-13.03-27.84-38.45-27.84h-35.46v56.01H213.69Z"/></svg><span class="x" aria-hidden="true">Alberto Bonino</span><svg class="lg-st" viewBox="280.7 0 627.05 159.43" aria-hidden="true"><path d="M347.79,114.41c1.82,16.68,17.64,27.69,39.67,27.69,20.85,0,36.03-11.01,36.03-26.19,0-13.05-9.09-21.07-29.83-26.41l-19.78-5.13c-28.44-7.27-41.06-19.78-41.06-40.74C332.82,17.97,355.28,0,387.35,0s52.93,18.18,53.79,44.06h-19.25c-1.71-16.58-15.08-26.73-35.18-26.73s-33.89,10.37-33.89,25.44c0,11.66,8.55,18.61,29.51,24.06l16.14,4.28c31.97,8.02,44.91,20.31,44.91,42.45,0,28.22-22.24,45.87-57.74,45.87-32.72,0-55.38-17.75-57.2-45.02H347.79Z"/><path d="M487.54,18.82v26.84h21.6v15.29h-21.6v66.08c0,10.16,4.28,14.75,13.79,14.75,2.14,0,6.42-.32,7.7-.53v15.61c-2.24.53-7.38.86-11.76.86-20.42,0-28.33-8.34-28.33-29.73V60.95h-16.58v-15.29h16.58v-26.84H487.54Z"/><path d="M620.23,156.86h-17.64v-18.07h-.43c-6.63,12.83-18.18,19.99-35.28,19.99-24.27,0-38.5-15.71-38.5-40.95V45.66h18.61v68.86c0,18.07,8.45,27.8,25.66,27.8,18.07,0,28.98-12.4,28.98-31.33V45.66h18.6V156.86Z"/><path d="M638.84,101.26c0-34.86,19.14-57.52,47.15-57.52,15.93,0,28.76,7.8,35.39,19.99h.43V2.57h18.6v154.29h-17.75v-18.82h-.32c-7.16,12.83-19.88,20.74-35.92,20.74C658.08,158.78,638.84,136.12,638.84,101.26ZM657.87,101.26c0,25.23,12.4,41.17,32.08,41.17s31.97-16.26,31.97-41.17-12.84-41.17-31.97-41.17S657.87,76.13,657.87,101.26Z"/><path d="M764.26,15.4c0-6.41,5.24-11.55,11.54-11.55s11.66,5.14,11.66,11.55-5.24,11.55-11.66,11.55S764.26,21.71,764.26,15.4ZM766.5,45.66h18.61v111.2h-18.61V45.66Z"/><path d="M804.78,101.26c0-35.5,20.74-57.52,51.54-57.52s51.43,22.02,51.43,57.52-20.75,57.52-51.43,57.52S804.78,136.65,804.78,101.26ZM888.82,101.26c0-26.2-12.83-41.17-32.5-41.17s-32.61,14.97-32.61,41.17,12.93,41.17,32.61,41.17S888.82,127.46,888.82,101.26Z"/></svg></a>
+  <a class="brand" href="#" aria-label="Alberto Bonino Studio, home"><svg class="lg-ab" viewBox="0 0 280.7 159.43" aria-hidden="true"><path d="M117.09,105.73h-53.49q-19.76,26.85-39.52,53.7H0Q58.55,79.72,117.09,0h20.13v159.43h-20.88Q116.71,132.58,117.09,105.73ZM78.24,85.85h38.85v-52.79Q97.66,59.46,78.24,85.85Z"/><path d="M156.46,159.43V0h60.44c27.29,0,45.74,15.91,45.74,39.78,0,16.57-12.16,32.04-27.51,34.8v.88c21.65,2.76,35.57,18.01,35.57,39.22,0,28.06-20.11,44.75-54.02,44.75H156.46ZM176.35,68.72h29.83c23.53,0,36.35-9.39,36.35-26.62,0-15.8-10.83-24.53-30.16-24.53h-36.02V68.72ZM213.69,141.86c23.98,0,36.57-9.72,36.57-28.17s-13.03-27.84-38.45-27.84h-35.46v56.01H213.69Z"/></svg><svg class="lg-st" viewBox="280.7 0 627.05 159.43" aria-hidden="true"><path d="M347.79,114.41c1.82,16.68,17.64,27.69,39.67,27.69,20.85,0,36.03-11.01,36.03-26.19,0-13.05-9.09-21.07-29.83-26.41l-19.78-5.13c-28.44-7.27-41.06-19.78-41.06-40.74C332.82,17.97,355.28,0,387.35,0s52.93,18.18,53.79,44.06h-19.25c-1.71-16.58-15.08-26.73-35.18-26.73s-33.89,10.37-33.89,25.44c0,11.66,8.55,18.61,29.51,24.06l16.14,4.28c31.97,8.02,44.91,20.31,44.91,42.45,0,28.22-22.24,45.87-57.74,45.87-32.72,0-55.38-17.75-57.2-45.02H347.79Z"/><path d="M487.54,18.82v26.84h21.6v15.29h-21.6v66.08c0,10.16,4.28,14.75,13.79,14.75,2.14,0,6.42-.32,7.7-.53v15.61c-2.24.53-7.38.86-11.76.86-20.42,0-28.33-8.34-28.33-29.73V60.95h-16.58v-15.29h16.58v-26.84H487.54Z"/><path d="M620.23,156.86h-17.64v-18.07h-.43c-6.63,12.83-18.18,19.99-35.28,19.99-24.27,0-38.5-15.71-38.5-40.95V45.66h18.61v68.86c0,18.07,8.45,27.8,25.66,27.8,18.07,0,28.98-12.4,28.98-31.33V45.66h18.6V156.86Z"/><path d="M638.84,101.26c0-34.86,19.14-57.52,47.15-57.52,15.93,0,28.76,7.8,35.39,19.99h.43V2.57h18.6v154.29h-17.75v-18.82h-.32c-7.16,12.83-19.88,20.74-35.92,20.74C658.08,158.78,638.84,136.12,638.84,101.26ZM657.87,101.26c0,25.23,12.4,41.17,32.08,41.17s31.97-16.26,31.97-41.17-12.84-41.17-31.97-41.17S657.87,76.13,657.87,101.26Z"/><path d="M764.26,15.4c0-6.41,5.24-11.55,11.54-11.55s11.66,5.14,11.66,11.55-5.24,11.55-11.66,11.55S764.26,21.71,764.26,15.4ZM766.5,45.66h18.61v111.2h-18.61V45.66Z"/><path d="M804.78,101.26c0-35.5,20.74-57.52,51.54-57.52s51.43,22.02,51.43,57.52-20.75,57.52-51.43,57.52S804.78,136.65,804.78,101.26ZM888.82,101.26c0-26.2-12.83-41.17-32.5-41.17s-32.61,14.97-32.61,41.17,12.93,41.17,32.61,41.17S888.82,127.46,888.82,101.26Z"/></svg><span class="tag" aria-hidden="true"><span>[Alberto Bonino]</span><span>[Photography Studio]</span><span>[Berlin Based]</span></span></a>
   <div class="right">
     <nav class="nav" id="mainNav" aria-label="Main">
-      <a href="#collections"><span class="all">All </span>Collections</a>
-      <a href="#prints">Prints</a>
-      <a href="#work">Work</a>
+      <a href="#collections"><span class="all">All </span>Collections<span class="idx">[1]</span></a>
+      <!-- <a href="#prints">Prints</a>  hidden for now -->
+      <a href="#work">Work<span class="idx">[2]</span></a>
       <!-- <a href="#about">About</a>  hidden from the navbar for now -->
-      <a href="#contact">Contact</a>
+      <a href="#contact">Contact<span class="idx">[3]</span></a>
     </nav>
     <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="mainNav">
       <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square">
@@ -427,7 +432,7 @@
 <main id="collections" hidden>
   <header class="split-head first">
     <p class="caps">Film Random<br>Access Memory</p>
-    <h1>All Collections<span class="idx">[ALL]</span></h1>
+    <h1>All Collections<span class="idx">[1]</span></h1>
     <div class="theme" role="group" aria-label="Colour theme"><button type="button" data-set-theme="dark" aria-pressed="true">Dark</button><button type="button" data-set-theme="light" aria-pressed="false">Bright</button></div>
   </header>
   <div class="cards" id="allCards"></div>
@@ -437,7 +442,7 @@
 <main id="prints" hidden>
   <header class="split-head first">
     <p class="caps">Print print print<br>Photographies and poster</p>
-    <h1>Prints<span class="idx">[1]</span></h1>
+    <h1>Prints<span class="idx">[5]</span></h1>
     <div class="theme" role="group" aria-label="Colour theme"><button type="button" data-set-theme="dark" aria-pressed="true">Dark</button><button type="button" data-set-theme="light" aria-pressed="false">Bright</button></div>
   </header>
   <div class="panels" id="printsList"></div>
@@ -467,7 +472,7 @@
 <main id="about" hidden>
   <header class="split-head first">
     <p class="caps">Welcome</p>
-    <h1>About<span class="idx">[2]</span></h1>
+    <h1>About<span class="idx">[4]</span></h1>
     <div class="theme" role="group" aria-label="Colour theme"><button type="button" data-set-theme="dark" aria-pressed="true">Dark</button><button type="button" data-set-theme="light" aria-pressed="false">Bright</button></div>
   </header>
   <div class="panels">
@@ -487,7 +492,7 @@
 <!-- ============ CONTACT ============ -->
 <main id="contact" hidden>
   <header class="split-head first">
-    <p class="caps">Reach out<br>Prints, commissions, hello</p>
+    <p class="caps">Reach out<br>Commissions, hello</p>
     <h1>Contact<span class="idx">[3]</span></h1>
     <div class="theme" role="group" aria-label="Colour theme"><button type="button" data-set-theme="dark" aria-pressed="true">Dark</button><button type="button" data-set-theme="light" aria-pressed="false">Bright</button></div>
   </header>
@@ -528,10 +533,12 @@
 <!-- ============ FOOTER (every page) ============ -->
 <footer class="foot">
   <ul class="foot-links">
-    <li><a href="#collections"><span class="caps">Film film film</span><span class="t">All Collections<span class="idx">[ALL]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
-    <li><a href="#prints"><span class="caps">Photographies and poster</span><span class="t">Prints<span class="idx">[1]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+    <li><a href="#collections"><span class="caps">Film film film</span><span class="t">All Collections<span class="idx">[1]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+    <!-- Prints hidden for now:
+    <li><a href="#prints"><span class="caps">Photographies and poster</span><span class="t">Prints<span class="idx">[5]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+    -->
     <!-- About hidden for now:
-    <li><a href="#about"><span class="caps">This is me</span><span class="t">About<span class="idx">[2]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+    <li><a href="#about"><span class="caps">This is me</span><span class="t">About<span class="idx">[4]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
     -->
     <li><a href="#work"><span class="caps">Work work work</span><span class="t">Work<span class="idx">[2]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
     <li><a href="#contact"><span class="caps">Reach out</span><span class="t">Contact<span class="idx">[3]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
@@ -784,7 +791,7 @@
   navToggle.addEventListener('click', () => navToggle.setAttribute('aria-expanded', navEl.classList.toggle('open')));
 
   /* ---------- routing: #  ·  #c/<collection>  ·  #prints #work #about #contact ---------- */
-  const PAGES = ['collections', 'prints', 'work', 'about', 'contact'];
+  const PAGES = ['collections', 'work', 'about', 'contact'];   // 'prints' hidden for now: #prints shows the home page
   const TITLES = { collections: 'All Collections', prints: 'Prints', work: 'Work', about: 'About', contact: 'Contact' };
   function route() {
     const h = decodeURIComponent(location.hash.slice(1));
@@ -795,7 +802,7 @@
     if (proj) view = 'project';
     body.dataset.view = view;
     renderTheme();
-    ['home', 'collection', 'project', ...PAGES].forEach(id => document.getElementById(id).hidden = id !== view);
+    ['home', 'collection', 'project', 'prints', ...PAGES].forEach(id => document.getElementById(id).hidden = id !== view);
     if (view === 'collection') showCollection(bySlug[h.slice(2)]);    // after un-hiding, so the photos load straight away
     else if (view === 'project') showProject(proj);
     else document.title = (TITLES[view] ? TITLES[view] + ' — ' : '') + 'Alberto Bonino Studio';
@@ -809,12 +816,12 @@
   }
   window.addEventListener('hashchange', route);
 
-  /* phones: tapping the logo opens "Alberto Bonino" for a moment, then it closes once the home page is in */
+  /* phones: tapping the logo shows its caption for a moment, then it slides away again */
   const brandEl = document.querySelector('.brand');
   if (!matchMedia('(hover: hover)').matches) brandEl.addEventListener('click', () => {
     brandEl.classList.add('open');
     clearTimeout(brandEl._t);
-    brandEl._t = setTimeout(() => brandEl.classList.remove('open'), 900);
+    brandEl._t = setTimeout(() => brandEl.classList.remove('open'), 1600);
     brandEl.blur();
   });
 
