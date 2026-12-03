@@ -230,10 +230,13 @@
   .panel.print img { display: block; width: auto; height: auto; max-height: 68cqh; max-width: 74cqw; }
   /* every horizontal print shows at the same 3:2 shape (cropped to fit), as large as the box allows */
   .panel.print img.h { aspect-ratio: 3 / 2; object-fit: cover; width: min(74cqw, 68cqh * 1.5); height: auto; max-width: none; max-height: none; }
-  /* frame colour: two round swatches in the top left corner of each print box */
-  .frame-pick { position: absolute; top: clamp(10px, 1.2vw, 16px); left: clamp(10px, 1.2vw, 16px); z-index: 2; display: flex; gap: 8px; }
-  .frame-pick button { width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.18); transition: box-shadow .2s ease; }
-  .frame-pick button[aria-pressed="true"] { box-shadow: 0 0 0 1.5px var(--paper), 0 0 0 2.5px var(--ink); }
+  /* frame colour: two small round swatches in the bottom left corner of each print box, just above the title;
+     the one in use at full strength, the other faded */
+  .frame-pick { position: absolute; bottom: 10px; left: calc(var(--edge-l) - var(--gap)); z-index: 2; display: flex; gap: 6px; }
+  .frame-pick button { position: relative; width: 9px; height: 9px; border-radius: 50%; opacity: .3; transition: opacity .2s ease; }
+  .frame-pick button::before { content: ""; position: absolute; inset: -6px -3px; }   /* bigger tap area */
+  .frame-pick button:hover { opacity: .65; }
+  .frame-pick button[aria-pressed="true"] { opacity: 1; }
   .frame-pick .black { background: #28221d; }
   .frame-pick .wood { background: #c39a6b; }
   .panel.print .inner::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 2px 2px 4px rgba(0,0,0,.28), inset -1px -1px 2px rgba(0,0,0,.12); }
