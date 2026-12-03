@@ -847,7 +847,7 @@
   }
 
   /* ---------- smooth scrolling: the mouse wheel glides the page and eases to a stop (like Lenis) ---------- */
-  const SMOOTH_SCROLL = false;   // switched off for now; set to true to bring the gliding wheel scroll back
+  const SMOOTH_SCROLL = true;    // the mouse wheel glides on every page; set to false to switch it off
   const smooth = (() => {
     if (!SMOOTH_SCROLL || matchMedia('(prefers-reduced-motion: reduce)').matches) return { stop() {} };
     let target = scrollY, pos = scrollY, raf = 0, last = 0;
