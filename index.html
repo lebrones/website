@@ -5,18 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Alberto Bonino — Photography</title>
 <meta name="description" content="Film photography by Alberto Bonino, in black and white and colour.">
-<link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="assets/logo/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
+<link rel="icon" href="assets/logo/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="assets/logo/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
 <script>
-  // dark by default; on every page but the home page the visitor can switch to bright with DARK / BRIGHT in the page
-  // header, and the choice is remembered. The home page (full-screen covers) is always dark.
+  // bright (white) on every page but the home page (full-screen covers), which is always dark. The DARK / BRIGHT switch
+  // in the page headers is off for now (THEME_SWITCH in the main script); when it is on, the choice is remembered.
   (function () {
-    let pref = 'dark';
-    try { if (localStorage.getItem('theme') === 'light') pref = 'light'; } catch (_) {}
+    const THEME_SWITCH = false;
+    let pref = 'light';
+    if (THEME_SWITCH) { pref = 'dark'; try { if (localStorage.getItem('theme') === 'light') pref = 'light'; } catch (_) {} }
     const home = !location.hash || location.hash === '#';
     document.documentElement.dataset.theme = home ? 'dark' : pref;
   })();
@@ -58,6 +59,12 @@
   body { background: var(--paper); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.4; -webkit-font-smoothing: antialiased; overflow-x: clip; transition: background-color .35s ease, color .35s ease; }
   a { color: inherit; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  /* desktop: the plain arrow pointer everywhere, links and photos included (the [VIEW] label still follows it);
+     text fields keep the text cursor */
+  @media (hover: hover) and (pointer: fine) {
+    *, *::before, *::after { cursor: default !important; }
+    :is(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]), textarea) { cursor: text !important; }
+  }
   :focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
   img { display: block; }
   [hidden] { display: none !important; }
@@ -76,7 +83,7 @@
   .top.hidden { transform: translateY(-100%); }
   /* logo (assets/logo/logo-full.svg), in the text colour. On hover the AB stays where it is and "Alberto Bonino" opens
      between AB and Studio, pushing Studio to the right. --lh is the logo's height (cap height). */
-  .brand { --lh: 15px; justify-self: start; display: inline-flex; align-items: baseline; text-decoration: none; white-space: nowrap; line-height: 1; }
+  .brand { --lh: 22px; justify-self: start; display: inline-flex; align-items: baseline; text-decoration: none; white-space: nowrap; line-height: 1; }
   .brand svg { display: block; height: var(--lh); width: auto; }
   .brand svg { fill: currentColor; }
   /* the name: Roboto sized so its capitals are as tall as the logo; the gap before it matches the gap before "Studio" */
@@ -102,6 +109,8 @@
     background: var(--paper); padding: 24px var(--pad-r); gap: 18px;
   }
   .nav.open a { font-size: 24px; }
+  .nav .all { display: none; }   /* "All Collections" in the phone menu, "Collections" in the bar */
+  .nav.open .all { display: inline; }
 
   /* ---------- home: every collection cover full screen, one under the other, scrolling normally.
      Each cover carries its own text band (caption · title · film), pinned to the middle of the screen but cut off at
@@ -121,6 +130,7 @@
   .reel-col, .reel-col .caps { text-box: trim-both cap alphabetic; }
   .reel-col.l .caps, .reel-col.r .caps { color: #fff; overflow: hidden; text-overflow: ellipsis; display: block; }
   .reel-col.r .caps { text-align: right; }
+  .reel-col .caps.ph { display: none; }   /* phone-only texts (see the phones block) */
   .reel-col.c { font-size: clamp(30px, 3.2vw, 46px); font-weight: 400; letter-spacing: -0.01em; text-align: center; }   /* same as the collection page title */
   .reel-col.c .t { position: relative; line-height: 1; }
   .reel-col.c .idx { position: absolute; left: 100%; top: -.1em; margin-left: .7em; font-size: 11px; }   /* the counter hangs off the name, which stays centred */
@@ -154,7 +164,8 @@
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); padding: 0 var(--gap); }
   .card { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--empty); color: #fff; text-decoration: none; }
   .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  /* hover: a white arrow in the top right corner of the card (collection and work cards; not the home page covers) */
+  /* hover: a white arrow in the top right corner of the work cards (not the collection cards or the home page covers) */
+  .card .go { display: none; }
   :is(.card, .work-card) .go { position: absolute; z-index: 2; top: clamp(12px, 1.4vw, 22px); right: clamp(12px, 1.4vw, 22px); width: clamp(16px, 1.35vw, 24px); height: auto; opacity: 0; transition: opacity .25s ease; }
   :is(.card, .work-card):is(:hover, :focus-visible) .go { opacity: 1; }
   /* clicking a collection (home cover or card): the number in [n] slides out to the top right and an arrow slides in
@@ -286,15 +297,20 @@
   /* ---------- phones ---------- */
   @media (max-width: 760px) {
     .top { gap: 10px; }
-    .brand { --lh: 12px; }
+    .brand { --lh: 18px; }
     .right { gap: 10px; }
     .nav { display: none; }
     .nav-toggle { display: block; }
-    /* title in the middle, caption and film type on one line underneath */
-    .slide-text { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "c c" "l r"; align-content: center; row-gap: 14px; column-gap: 16px; }
-    .reel-col.c { grid-area: c; justify-self: center; max-width: 100%; font-size: min(30px, 7.4vw); }   /* collection page title size; long names shrink to fit */
-    .reel-col.l { grid-area: l; } .reel-col.r { grid-area: r; }
-    .reel-col.l .caps, .reel-col.r .caps { font-size: 11px; }
+    /* one row, lined up along the top of the capitals: title on the left · film type + "collection" on the right */
+    .slide-text { grid-template-columns: minmax(0, 1fr) minmax(84px, auto); column-gap: 16px; }
+    .reel-col.l { display: none; }
+    .reel-col.c { text-align: left; justify-self: start; max-width: calc(100% - 3em); }   /* room for the [n] counter */
+    .reel-col .caps.dk { display: none; }
+    .reel-col .caps.ph { display: block; }
+    .reel-col.l .caps, .reel-col.r .caps { font-size: 11px; white-space: normal; }   /* long texts wrap instead of being cut */
+    .reel-col.c { position: relative; white-space: normal; text-wrap: balance; font-size: min(30px, 7.6vw); }   /* long names wrap onto two lines */
+    .reel-col.c .t { position: static; }   /* the [n] counter hangs off the title block, also when the name wraps */
+    .reel-col.c .idx { top: -.1em; }
     .cards, .panels { grid-template-columns: 1fr; }
     .card { aspect-ratio: 3 / 4; }
     .card .label { font-size: 22px; }
@@ -303,9 +319,12 @@
     .photos.dense .row { flex-direction: row; }
     .panel { aspect-ratio: 3 / 4; }
     .plain { grid-column: auto; padding: 24px calc(var(--edge-r) - var(--gap)) 0 calc(var(--edge-l) - var(--gap)); }
-    .split-head { grid-template-columns: 1fr auto; row-gap: 10px; padding: 0 var(--pad-r) 24px var(--pad-l); }
-    .split-head > :first-child { grid-column: 1 / -1; grid-row: 2; padding-left: 0; font-size: 12px; }
-    .split-head > :is(h1, h2):not(:first-child) { grid-column: 1; }
+    /* page headers like the home page band: title on the left, small caption on the right, both lined up along the
+       top of the capitals (the [n] counter is not counted) */
+    .split-head, :is(#work, #project) .split-head { grid-template-columns: auto minmax(96px, 1fr); align-items: start; column-gap: 16px; padding: 0 var(--pad-r) 24px var(--pad-l); }   /* the title takes what it needs, the caption wraps in what is left */
+    .split-head > :first-child { grid-column: 2; grid-row: 1; justify-self: end; text-align: right; padding-left: 0; margin: 0; font-size: 11px; text-box: trim-both cap alphabetic; }
+    .split-head > :is(h1, h2):not(:first-child) { grid-column: 1; font-size: min(30px, 7.6vw); padding-right: 0; text-wrap: balance; text-box: trim-both cap alphabetic; }
+    .split-head > :is(h1, h2) .idx { margin-left: .7em; }
     .split-head > :not(:first-child):not(h1):not(h2) { grid-column: 2; margin-right: 0; }
     .split-head.first { padding-top: calc(var(--pad-t) + 110px); }
     .photos .row { flex-direction: column; }
@@ -336,7 +355,7 @@
   <a class="brand" href="#" aria-label="Alberto Bonino Studio, home"><svg class="lg-ab" viewBox="0 0 280.7 159.43" aria-hidden="true"><path d="M117.09,105.73h-53.49q-19.76,26.85-39.52,53.7H0Q58.55,79.72,117.09,0h20.13v159.43h-20.88Q116.71,132.58,117.09,105.73ZM78.24,85.85h38.85v-52.79Q97.66,59.46,78.24,85.85Z"/><path d="M156.46,159.43V0h60.44c27.29,0,45.74,15.91,45.74,39.78,0,16.57-12.16,32.04-27.51,34.8v.88c21.65,2.76,35.57,18.01,35.57,39.22,0,28.06-20.11,44.75-54.02,44.75H156.46ZM176.35,68.72h29.83c23.53,0,36.35-9.39,36.35-26.62,0-15.8-10.83-24.53-30.16-24.53h-36.02V68.72ZM213.69,141.86c23.98,0,36.57-9.72,36.57-28.17s-13.03-27.84-38.45-27.84h-35.46v56.01H213.69Z"/></svg><span class="x" aria-hidden="true">Alberto Bonino</span><svg class="lg-st" viewBox="280.7 0 627.05 159.43" aria-hidden="true"><path d="M347.79,114.41c1.82,16.68,17.64,27.69,39.67,27.69,20.85,0,36.03-11.01,36.03-26.19,0-13.05-9.09-21.07-29.83-26.41l-19.78-5.13c-28.44-7.27-41.06-19.78-41.06-40.74C332.82,17.97,355.28,0,387.35,0s52.93,18.18,53.79,44.06h-19.25c-1.71-16.58-15.08-26.73-35.18-26.73s-33.89,10.37-33.89,25.44c0,11.66,8.55,18.61,29.51,24.06l16.14,4.28c31.97,8.02,44.91,20.31,44.91,42.45,0,28.22-22.24,45.87-57.74,45.87-32.72,0-55.38-17.75-57.2-45.02H347.79Z"/><path d="M487.54,18.82v26.84h21.6v15.29h-21.6v66.08c0,10.16,4.28,14.75,13.79,14.75,2.14,0,6.42-.32,7.7-.53v15.61c-2.24.53-7.38.86-11.76.86-20.42,0-28.33-8.34-28.33-29.73V60.95h-16.58v-15.29h16.58v-26.84H487.54Z"/><path d="M620.23,156.86h-17.64v-18.07h-.43c-6.63,12.83-18.18,19.99-35.28,19.99-24.27,0-38.5-15.71-38.5-40.95V45.66h18.61v68.86c0,18.07,8.45,27.8,25.66,27.8,18.07,0,28.98-12.4,28.98-31.33V45.66h18.6V156.86Z"/><path d="M638.84,101.26c0-34.86,19.14-57.52,47.15-57.52,15.93,0,28.76,7.8,35.39,19.99h.43V2.57h18.6v154.29h-17.75v-18.82h-.32c-7.16,12.83-19.88,20.74-35.92,20.74C658.08,158.78,638.84,136.12,638.84,101.26ZM657.87,101.26c0,25.23,12.4,41.17,32.08,41.17s31.97-16.26,31.97-41.17-12.84-41.17-31.97-41.17S657.87,76.13,657.87,101.26Z"/><path d="M764.26,15.4c0-6.41,5.24-11.55,11.54-11.55s11.66,5.14,11.66,11.55-5.24,11.55-11.66,11.55S764.26,21.71,764.26,15.4ZM766.5,45.66h18.61v111.2h-18.61V45.66Z"/><path d="M804.78,101.26c0-35.5,20.74-57.52,51.54-57.52s51.43,22.02,51.43,57.52-20.75,57.52-51.43,57.52S804.78,136.65,804.78,101.26ZM888.82,101.26c0-26.2-12.83-41.17-32.5-41.17s-32.61,14.97-32.61,41.17,12.93,41.17,32.61,41.17S888.82,127.46,888.82,101.26Z"/></svg></a>
   <div class="right">
     <nav class="nav" id="mainNav" aria-label="Main">
-      <a href="#collections">Collections</a>
+      <a href="#collections"><span class="all">All </span>Collections</a>
       <a href="#prints">Prints</a>
       <a href="#work">Work</a>
       <!-- <a href="#about">About</a>  hidden from the navbar for now -->
@@ -497,8 +516,10 @@
   const root = document.documentElement;
 
   /* ---------- light / dark ---------- */
-  let themePref = 'dark';                                   // the visitor's choice for every page but home
-  try { if (localStorage.getItem('theme') === 'light') themePref = 'light'; } catch (_) {}
+  const THEME_SWITCH = false;   // the DARK / BRIGHT switch is off for now: every page but home is bright; set to true to bring it back
+  let themePref = 'light';                                  // the visitor's choice for every page but home
+  if (THEME_SWITCH) { themePref = 'dark'; try { if (localStorage.getItem('theme') === 'light') themePref = 'light'; } catch (_) {} }
+  else document.querySelectorAll('.split-head .theme').forEach(t => t.remove());
   function renderTheme() {
     root.dataset.theme = body.dataset.view === 'home' ? 'dark' : themePref;
     document.querySelectorAll('[data-set-theme]').forEach(b => b.setAttribute('aria-pressed', b.dataset.setTheme === themePref));
@@ -558,8 +579,9 @@
   const toneOf = name => { const p = photosOf(name)[0]; return (p && p.tone === 'color' ? 'Colour ' : 'B&W ') + (DIGITAL.has(name) ? 'digital' : 'film'); };
   COLLECTIONS.forEach((name, i) => {
     const src = coverSrc(name);
+    // desktop: caption · title · film type; phones: title on the left · film type + "collection" on the right
     const text = `<span class="slide-text" aria-hidden="true"><span class="reel-col l"><span class="caps">${esc(NOTES[name] || 'Collection')}</span></span>`
-      + `<span class="reel-col c"><span class="t">${esc(name)}${swapIdx(i + 1)}</span></span><span class="reel-col r"><span class="caps">${esc(toneOf(name))}</span></span></span>`;
+      + `<span class="reel-col c"><span class="t">${esc(name)}${swapIdx(i + 1)}</span></span><span class="reel-col r"><span class="caps dk">${esc(toneOf(name))}</span><span class="caps ph">${esc(toneOf(name))} collection</span></span></span>`;
     reel.insertAdjacentHTML('beforeend', `<a class="slide" href="#c/${slug(name)}" aria-label="${esc(name)}, collection ${i + 1}">${src ? `<img src="${encodeURI(src)}" alt="" ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">` : ''}${text}</a>`);
   });
   // each cover's fixed text band is shown only while that cover reaches the middle fifth of the screen, where the band
@@ -828,13 +850,13 @@
   const reduceMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* ---------- footer wordmark: the first time it comes into view in a visit, a fast run of photos, in random order,
-     plays inside the letters and stops on the Contrasts cover, which then stays for the rest of the visit ---------- */
+     plays inside the letters and stops on the Stills cover, which then stays for the rest of the visit ---------- */
   (function wordmarkFlash() {
     const mark = document.querySelector('.foot .wordmark');
     if (!mark || reduceMotionMQ.matches) return;
     const srcs = COLLECTIONS.map(n => COVERS[n]).filter(Boolean);
     if (!srcs.length) return;
-    const FINAL = COVERS['Contrasts'] || srcs[srcs.length - 1];   // the photo the run always ends on
+    const FINAL = COVERS['Stills'] || srcs[srcs.length - 1];   // the photo the run always ends on
     const FRAME = 90;                       // ms per photo
     const KEY = 'ab-wordmark-played';       // sessionStorage: once per visit (survives reloads in the same tab)
     const played = () => { try { return sessionStorage.getItem(KEY) === '1'; } catch (_) { return false; } };
@@ -854,14 +876,14 @@
       const id = ++run;
       load().then(loadedList => {
         if (id !== run || done) return;
-        const list = loadedList.filter(src => src !== FINAL);   // shuffle the others, Contrasts always comes last
+        const list = loadedList.filter(src => src !== FINAL);   // shuffle the others, Stills always comes last
         for (let j = list.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [list[j], list[k]] = [list[k], list[j]]; }
         list.push(FINAL);
         let i = 0;
         show(list[0]); mark.classList.add('flash');
         const step = () => {
           if (id !== run) return;
-          if (++i >= list.length - 1) { finish(); return; }     // stop on Contrasts and keep it
+          if (++i >= list.length - 1) { finish(); return; }     // stop on Stills and keep it
           show(list[i]); timer = setTimeout(step, FRAME);
         };
         if (list.length < 2) finish(); else timer = setTimeout(step, FRAME);
