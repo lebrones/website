@@ -138,6 +138,18 @@
      moves it to follow the screen (see pinCovers); the cover's own edges then cut it, the same split as on desktop */
   .pin-js .slide-text { position: absolute; top: 0; bottom: auto; height: var(--pin-h, 100svh); will-change: transform; }
   .pin-js .slide:not(.in) .slide-text { visibility: visible; }
+  /* where the browser can, the band is moved by a scroll-driven animation instead: it runs with the scroll itself
+     (no script, never a frame behind). From the cover's top at the screen bottom to its bottom at the screen top,
+     the band moves by exactly minus the cover's offset, so it stays put on the screen */
+  @supports (view-timeline-name: --a) {
+    .pin-css .slide { view-timeline: --cover block; }
+    .pin-css .slide-text { animation: pin-band linear both; animation-timeline: --cover; animation-range: entry 0% exit 100%; }
+  }
+  @keyframes pin-band {
+    entry 0% { transform: translate3d(0, calc(-1 * var(--pin-h, 100svh)), 0); }
+    exit 0% { transform: translate3d(0, 0, 0); }
+    exit 100% { transform: translate3d(0, 100svh, 0); }
+  }
   .reel-col { min-width: 0; white-space: nowrap; }
   /* the three texts line up along the top of their capital letters (the [n] counter is not counted) */
   .reel-col, .reel-col .caps { text-box: trim-both cap alphabetic; }
@@ -630,6 +642,10 @@
     root.classList.add('pin-js');
     const texts = [...reel.querySelectorAll('.slide-text')];
     const size = () => root.style.setProperty('--pin-h', innerHeight + 'px');
+    if (CSS.supports('view-timeline-name: --a')) {           // the CSS animation does the pinning (see .pin-css)
+      root.classList.add('pin-css'); size(); addEventListener('resize', size);
+      return () => {};
+    }
     const pin = () => {
       if (!reel.offsetParent) return;                        // home page not on screen
       for (const t of texts) {
@@ -879,70 +895,43 @@
     addEventListener('hashchange', () => viewTag.classList.remove('on'));
   }
 
-  /* ---------- smooth scrolling: the mouse wheel glides the page and eases to a stop (like Lenis); on phones a swipe
-     follows the finger and, on release, glides on and eases to a stop the same way ---------- */
-  const SMOOTH_SCROLL = true;    // the gliding scroll on every page (wheel and touch); set to false to switch it off
+  /* ---------- smooth scrolling: a mouse wheel glides the page and eases to a stop (like Lenis). Trackpads and touch
+     screens keep the browser's own scrolling: they already glide, and adding a second glide on top makes them lag ---------- */
+  const SMOOTH_SCROLL = true;    // the gliding scroll for mouse wheels; set to false to switch it off
   const smooth = (() => {
-    if (!SMOOTH_SCROLL || matchMedia('(prefers-reduced-motion: reduce)').matches) return { stop() {} };
-    let target = scrollY, pos = scrollY, raf = 0, last = 0, rate = 7;
+    if (!SMOOTH_SCROLL || matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover) and (pointer: fine)').matches) return { stop() {} };
+    let target = scrollY, pos = scrollY, raf = 0, last = 0, padUntil = 0;
+    const RATE = 12;                                            // ~0.4 s to settle, frame-rate independent
     const max = () => document.documentElement.scrollHeight - innerHeight;
     const clamp = v => Math.max(0, Math.min(max(), v));
     const stop = () => { cancelAnimationFrame(raf); raf = 0; target = pos = scrollY; };
-    const run = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } };
     const blocked = () => root.classList.contains('lb-on') || root.classList.contains('intro-on') || navEl.classList.contains('open');
     const tick = t => {
       const dt = last ? Math.min((t - last) / 1000, .05) : 1 / 60; last = t;
-      pos += (target - pos) * (1 - Math.exp(-dt * rate));       // rate 7: ~1 s glide, frame-rate independent
+      pos += (target - pos) * (1 - Math.exp(-dt * RATE));
       if (Math.abs(target - pos) < .5) pos = target;
       window.scrollTo(0, pos);
-      pinCovers();                                              // same frame as the scroll, so the bands never lag
+      pinCovers();
       raf = pos === target ? 0 : requestAnimationFrame(tick);
+    };
+    // a mouse wheel sends whole notches (wheelDelta a multiple of 120, or line/page steps); a trackpad sends a stream of
+    // small, uneven steps. Once a trackpad is seen, its gesture (and its momentum tail) stays native.
+    const isPad = e => {
+      if (e.deltaMode !== 0) return false;
+      if (e.deltaX !== 0 || !Number.isInteger(e.deltaY)) return true;
+      const w = e.wheelDeltaY;
+      return w ? (w % 120 !== 0 || Math.abs(e.deltaY) < 50) : Math.abs(e.deltaY) < 50;
     };
     window.addEventListener('wheel', e => {
       if (e.ctrlKey || e.defaultPrevented || blocked()) return;
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;     // sideways swipes stay native
+      const now = performance.now();
+      if (now < padUntil || isPad(e)) { padUntil = now + 400; if (raf) stop(); return; }
       e.preventDefault();
-      if (!raf) target = pos = scrollY;
-      rate = 7;
+      if (!raf) { target = pos = scrollY; last = 0; }
       const d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
       target = clamp(target + d);
-      run();
+      if (!raf) raf = requestAnimationFrame(tick);
     }, { passive: false });
-    // touch: one finger, up/down only (sideways swipes, pinch zoom and text fields stay native)
-    let y0 = null, x0 = 0, ly = 0, lt = 0, vel = 0, axis = null;
-    addEventListener('touchstart', e => {
-      y0 = null;
-      if (e.touches.length !== 1 || blocked() || e.target.closest('input, textarea, select')) return;
-      const t = e.touches[0];
-      y0 = ly = t.clientY; x0 = t.clientX; lt = performance.now(); vel = 0; axis = null;
-    }, { passive: true });
-    addEventListener('touchmove', e => {
-      if (y0 === null) return;
-      if (e.touches.length !== 1) { y0 = null; return; }
-      const t = e.touches[0];
-      if (!axis) {
-        const dx = Math.abs(t.clientX - x0), dy = Math.abs(t.clientY - y0);
-        if (dx < 6 && dy < 6) return;
-        axis = dy > dx ? 'y' : 'x';
-      }
-      if (axis !== 'y') return;
-      e.preventDefault();
-      const now = performance.now(), d = ly - t.clientY;
-      vel = .8 * (d / Math.max(now - lt, 1)) + .2 * vel;       // px per ms, smoothed
-      ly = t.clientY; lt = now;
-      if (!raf) target = pos = scrollY;
-      rate = 22;                                                // close behind the finger while it is down
-      target = clamp(target + d);
-      run();
-    }, { passive: false });
-    addEventListener('touchend', () => {
-      if (y0 !== null && axis === 'y') {
-        rate = 4;                                               // let go: glide on and ease to a stop
-        if (performance.now() - lt < 100) target = clamp(target + vel * 380);
-        run();
-      }
-      y0 = null;
-    }, { passive: true });
     // keys, scrollbar dragging and jumps made by the page take over from the glide
     ['keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => raf && stop(), { passive: true }));
     return { stop };
