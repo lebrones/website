@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>
   // bright (white) on every page but the home page (full-screen covers), which is always dark. The DARK / BRIGHT switch
   // in the page headers is off for now (THEME_SWITCH in the main script); when it is on, the choice is remembered.
@@ -32,8 +32,8 @@
     --empty: #ececec;
     --wordmark: #d4d4d4;
     --accent: #e10600;
-    --font: "Roboto", "Helvetica Neue", Arial, sans-serif;
-    --mono: "Roboto Mono", ui-monospace, monospace;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;   /* SF Pro on Apple devices (it cannot be served as a web font); the system sans elsewhere */
+    --mono: "IBM Plex Mono", ui-monospace, monospace;   /* every capitalised text and the [n] counters */
     --side-fs: 14px;   /* side texts of the home cover band, also the navbar links */
     /* content is full width up to --maxw (bigger than any laptop / 1920px screen); beyond that it stays centred */
     --maxw: 2240px;
@@ -72,7 +72,7 @@
 
   /* small monospace counter: [1] */
   .idx { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; vertical-align: top; position: relative; top: -.2em; margin-left: 1.4em; white-space: nowrap; font-weight: 500; color: var(--muted); }
-  .caps { font-size: 12px; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); line-height: 1.35; margin: 0; }
+  .caps { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); line-height: 1.35; margin: 0; }
 
   /* ---------- top bar: brand · links ---------- */
   .top {
@@ -99,7 +99,7 @@
 
   .right { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 20px; }
   .nav { display: flex; gap: 30px; }
-  .nav a { text-decoration: none; text-transform: uppercase; font-size: var(--side-fs); letter-spacing: .01em; }
+  .nav a { font-family: var(--mono); text-decoration: none; text-transform: uppercase; font-size: var(--side-fs); letter-spacing: .01em; }
   .nav:has(a[aria-current]) a:not([aria-current]) { color: var(--muted); }
   .nav a { transition: color .2s ease; }
   .nav a:hover { color: var(--ink) !important; opacity: .7; }
@@ -180,7 +180,7 @@
   /* DARK / BRIGHT in the page header's right corner, in the caption's type: the mode in use in full colour, the other grey
      (every page but home, which is always dark) */
   .split-head .theme { justify-self: end; display: flex; gap: 14px; margin: 0 calc(var(--edge-r) - var(--gap)) 0 0; }
-  .theme button { font-size: 12px; text-transform: uppercase; letter-spacing: .02em; line-height: 1.35; color: var(--muted); transition: color .2s ease; }
+  .theme button { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .02em; line-height: 1.35; color: var(--muted); transition: color .2s ease; }
   .theme button:hover { color: var(--ink); }
   .theme button[aria-pressed="true"] { color: var(--ink); }
   .split-head.first { padding-top: calc(var(--pad-t) + 120px); }
@@ -268,9 +268,10 @@
   .facts { margin: 8px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 28px; font-size: 14px; }
   .facts dt { color: var(--muted); }
   .facts dd { margin: 0; }
-  .mail { font-size: clamp(20px, 2.2vw, 30px); user-select: all; word-break: break-all; margin-bottom: 4px; }
+  .mail { display: block; width: fit-content; text-decoration: none; font-size: clamp(20px, 2.2vw, 30px); word-break: break-all; margin-bottom: 4px; }
   .copy { font-size: 14px; color: var(--muted); }
   .copy:hover { color: var(--ink); }
+  a.mail:hover { opacity: .7; }
   form { display: flex; flex-direction: column; gap: 18px; width: 100%; }
   label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
   input, textarea { font: inherit; font-size: 16px; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 6px 0; border-radius: 0; }
@@ -282,7 +283,7 @@
   .stack { display: flex; flex-direction: column; gap: 32px; max-width: 34em; }
   /* text straight on the page, in the right column under the page title */
   .plain { grid-column: 2; padding: 0 calc(var(--edge-r) - var(--gap)) 0 0; }
-  .plain p { font-size: clamp(16px, 1.25vw, 19px); font-weight: 300; line-height: 1.55; max-width: 32em; margin: 0 0 1em; }
+  .plain p:not(.caps) { font-size: clamp(16px, 1.25vw, 19px); font-weight: 300; line-height: 1.55; max-width: 32em; margin: 0 0 1em; }
 
   /* ---------- footer: link list + wordmark (every page) ---------- */
   .foot { padding-top: clamp(120px, 14vw, 220px); overflow: hidden; }
@@ -514,20 +515,13 @@
       <div class="stack">
         <div>
           <p class="caps" style="margin-bottom:8px">Email</p>
-          <div class="mail" id="mail">hello@albertobonino.com</div>
+          <a class="mail" id="mail" href="mailto:a.albertobonino@gmail.com">a.albertobonino@gmail.com</a>
           <button class="copy" id="copyBtn">Copy address</button>
         </div>
         <div>
           <p class="caps" style="margin-bottom:8px">Instagram</p>
-          <div class="mail">@albertobonino</div>
+          <a class="mail" href="https://www.instagram.com/bonniroll/" target="_blank" rel="noopener">@bonniroll</a>
         </div>
-        <form id="form" novalidate>
-          <label for="f-name">Name<input id="f-name" name="name" autocomplete="name" required></label>
-          <label for="f-email">Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
-          <label for="f-msg">Project<textarea id="f-msg" name="message" required></textarea></label>
-          <button class="send" type="submit">Send message</button>
-          <p class="note" id="note" role="status"></p>
-        </form>
       </div>
     </div>
   </div>
@@ -945,7 +939,7 @@
     const fallback = () => { const r = document.createRange(); r.selectNodeContents(document.getElementById('mail')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); e.target.textContent = 'Selected, press Ctrl+C'; };
     try { navigator.clipboard.writeText(text).then(done, fallback); } catch (_) { fallback(); }
   });
-  document.getElementById('form').addEventListener('submit', e => {
+  document.getElementById('form')?.addEventListener('submit', e => {   // the contact form is taken out for now
     e.preventDefault();
     const f = e.target, note = document.getElementById('note');
     if (!f.checkValidity()) { note.textContent = 'Fill in your name, a valid email and a few words about the project.'; return; }
