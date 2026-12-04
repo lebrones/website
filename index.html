@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>
   // bright (white) on every page but the home page (full-screen covers), which is always dark. The DARK / BRIGHT switch
   // in the page headers is off for now (THEME_SWITCH in the main script); when it is on, the choice is remembered.
@@ -33,8 +33,8 @@
     --wordmark: #d4d4d4;
     --accent: #e10600;
     --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;   /* SF Pro on Apple devices (it cannot be served as a web font); the system sans elsewhere */
-    --mono: "IBM Plex Mono", ui-monospace, monospace;   /* every capitalised text and the [n] counters */
-    --side-fs: 14px;   /* side texts of the home cover band, also the navbar links */
+    --mono: "Spline Sans Mono", ui-monospace, monospace;   /* every capitalised text and the [n] counters */
+    --side-fs: 15px;   /* side texts of the home cover band, also the navbar links */
     /* content is full width up to --maxw (bigger than any laptop / 1920px screen); beyond that it stays centred */
     --maxw: 2240px;
     --side: max(0px, (100vw - var(--maxw)) / 2);
@@ -71,8 +71,8 @@
   [hidden] { display: none !important; }
 
   /* small monospace counter: [1] */
-  .idx { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; vertical-align: top; position: relative; top: -.2em; margin-left: 1.4em; white-space: nowrap; font-weight: 500; color: var(--muted); }
-  .caps { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); line-height: 1.35; margin: 0; }
+  .idx { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; vertical-align: top; position: relative; top: -.2em; margin-left: 1.4em; white-space: nowrap; font-weight: 500; color: var(--muted); }
+  .caps { font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); line-height: 1.35; margin: 0; }
 
   /* ---------- top bar: brand · links ---------- */
   .top {
@@ -83,14 +83,14 @@
   }
   .top.hidden { transform: translateY(-100%); }
   /* logo (assets/logo/logo-full.svg), in the text colour. --lh is the logo's height (cap height). */
-  .brand { --lh: 18px; position: relative; justify-self: start; display: inline-flex; align-items: baseline; text-decoration: none; white-space: nowrap; line-height: 1; }
+  .brand { --lh: 16px; position: relative; justify-self: start; display: inline-flex; align-items: baseline; text-decoration: none; white-space: nowrap; line-height: 1; }
   .brand svg { display: block; height: var(--lh); width: auto; }
   .brand svg { fill: currentColor; overflow: visible; }   /* the "o" of Studio touches the edge of its box: let it draw past it, so rounding on phones never cuts it */
   .brand { padding-right: 2px; }
   /* small caption under the logo: [Alberto Bonino] [Photography Studio] [Berlin Based], slides down into view on hover
      (mouse), on keyboard focus, and briefly on a tap on phones (.open, see the script) */
   .brand .tag { position: absolute; left: 0; top: calc(100% + 10px); display: flex; flex-direction: column; gap: 3px;
-    font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; line-height: 1.2; color: var(--muted);
+    font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; line-height: 1.2; color: currentColor;   /* same colour as the logo: white over photos, black on white */
     clip-path: inset(0 0 100% 0); transform: translateY(-8px); opacity: 0; pointer-events: none;
     transition: clip-path .5s cubic-bezier(.65,0,.25,1), transform .5s cubic-bezier(.65,0,.25,1), opacity .35s ease; }
   @media (hover: hover) { .brand:hover .tag { clip-path: inset(0 0 -2px 0); transform: none; opacity: 1; transition: none; } }   /* appears at once, slides away on leave */
@@ -157,13 +157,13 @@
   .reel-col.l .caps, .reel-col.r .caps { font-size: var(--side-fs); color: #fff; overflow: hidden; text-overflow: ellipsis; display: block; }
   .reel-col.r .caps { text-align: right; }
   .reel-col .caps.ph { display: none; }   /* phone-only texts (see the phones block) */
-  .reel-col.c { font-size: clamp(30px, 3.2vw, 46px); font-weight: 400; letter-spacing: -0.01em; text-align: center; }   /* same as the collection page title */
+  .reel-col.c { font-size: clamp(28px, calc(3.2vw - 2px), 44px); font-weight: 400; letter-spacing: -0.01em; text-align: center; }   /* same as the collection page title */
   .reel-col.c .t { position: relative; line-height: 1; }
-  .reel-col.c .idx { position: absolute; left: 100%; top: -.1em; margin-left: .7em; font-size: 11px; }   /* the counter hangs off the name, which stays centred */
+  .reel-col.c .idx { position: absolute; left: 100%; top: -.1em; margin-left: .7em; font-size: 12px; }   /* the counter hangs off the name, which stays centred */
   /* home page: the top bar has no background, white text straight on the covers */
   body[data-view="home"] .top:not(:has(.nav.open)) { background: transparent; color: #fff; }
   /* [VIEW] label just above and to the right of the pointer while it is over a collection or work card (the pointer itself stays) */
-  .view-tag { position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; color: #fff; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; white-space: nowrap; opacity: 0; transition: opacity .2s ease; }
+  .view-tag { position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; color: #fff; font-family: var(--mono); font-size: 12px; letter-spacing: .12em; white-space: nowrap; opacity: 0; transition: opacity .2s ease; }
   .view-tag.on { opacity: 1; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* over the covers the top bar has no background and white text */
@@ -176,15 +176,15 @@
   .split-head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; align-content: end; column-gap: var(--gap); padding: 0 var(--gap) 28px; }
   .split-head > :first-child { grid-column: 1; grid-row: 1; padding-left: calc(var(--edge-l) - var(--gap)); }
   .split-head > :not(:first-child) { grid-column: 2; grid-row: 1; }
-  .split-head h1, .split-head h2 { font-size: clamp(30px, 3.2vw, 46px); justify-self: start; padding-right: 48px; }   /* keep clear of the corner button */
+  .split-head h1, .split-head h2 { font-size: clamp(28px, calc(3.2vw - 2px), 44px); justify-self: start; padding-right: 48px; }   /* keep clear of the corner button */
   /* DARK / BRIGHT in the page header's right corner, in the caption's type: the mode in use in full colour, the other grey
      (every page but home, which is always dark) */
   .split-head .theme { justify-self: end; display: flex; gap: 14px; margin: 0 calc(var(--edge-r) - var(--gap)) 0 0; }
-  .theme button { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .02em; line-height: 1.35; color: var(--muted); transition: color .2s ease; }
+  .theme button { font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: .02em; line-height: 1.35; color: var(--muted); transition: color .2s ease; }
   .theme button:hover { color: var(--ink); }
   .theme button[aria-pressed="true"] { color: var(--ink); }
   .split-head.first { padding-top: calc(var(--pad-t) + 120px); }
-  .split-head :is(h1, h2) .idx { font-size: 8px; }   /* page titles: a smaller counter */
+  .split-head :is(h1, h2) .idx { font-size: 9px; }   /* page titles: a smaller counter */
   /* counters over photos (home covers, collection cards) stay white */
   :is(.slide-text, .card .label) .idx { color: inherit; }
   :is(#work, #project) .split-head { align-items: center; }   /* work and project pages: caption, title and button share one centre line */   /* min-height set by fitHeads() so the first row ends at the bottom of the screen */
@@ -344,7 +344,7 @@
   /* ---------- phones ---------- */
   @media (max-width: 760px) {
     .top { gap: 10px; }
-    .brand { --lh: 15px; }
+    .brand { --lh: 13px; }
     .right { gap: 10px; }
     .nav { display: none; }
     .nav-toggle { display: block; }
@@ -354,8 +354,8 @@
     .reel-col.c { text-align: left; justify-self: start; }
     .reel-col .caps.dk { display: none; }
     .reel-col .caps.ph { display: block; }
-    .reel-col.l .caps, .reel-col.r .caps { font-size: 13px; white-space: normal; }   /* long texts wrap instead of being cut */
-    .reel-col.c { --tfs: min(30px, 7.6vw); position: relative; white-space: normal; text-wrap: balance; font-size: var(--tfs); }   /* long names wrap onto two lines */
+    .reel-col.l .caps, .reel-col.r .caps { font-size: 14px; white-space: normal; }   /* long texts wrap instead of being cut */
+    .reel-col.c { --tfs: min(28px, calc(7.6vw - 2px)); position: relative; white-space: normal; text-wrap: balance; font-size: var(--tfs); }   /* long names wrap onto two lines */
     /* the [n] counter follows the last word, at the top of its line (as on the page headers), so it never lands on the name */
     .reel-col.c .idx { position: static; display: inline-block; line-height: 1; margin-left: .6em; vertical-align: calc(var(--tfs) * .711 - 8.5px); }   /* raised so the top of its brackets meets the top of the title's capitals */
     .cards, .panels { grid-template-columns: 1fr; }
@@ -822,7 +822,6 @@
     document.querySelectorAll('.foot-links li').forEach(li => li.hidden = li.querySelector('a').hash === '#' + view);
     closeNav();
     fitHeads();
-    smooth.stop();
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
@@ -890,47 +889,7 @@
     addEventListener('hashchange', () => viewTag.classList.remove('on'));
   }
 
-  /* ---------- smooth scrolling: a mouse wheel glides the page and eases to a stop (like Lenis). Trackpads and touch
-     screens keep the browser's own scrolling: they already glide, and adding a second glide on top makes them lag ---------- */
-  const SMOOTH_SCROLL = true;    // the gliding scroll for mouse wheels; set to false to switch it off
-  const smooth = (() => {
-    if (!SMOOTH_SCROLL || matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover) and (pointer: fine)').matches) return { stop() {} };
-    let target = scrollY, pos = scrollY, raf = 0, last = 0, padUntil = 0;
-    const RATE = 12;                                            // ~0.4 s to settle, frame-rate independent
-    const max = () => document.documentElement.scrollHeight - innerHeight;
-    const clamp = v => Math.max(0, Math.min(max(), v));
-    const stop = () => { cancelAnimationFrame(raf); raf = 0; target = pos = scrollY; };
-    const blocked = () => root.classList.contains('lb-on') || root.classList.contains('intro-on') || navEl.classList.contains('open');
-    const tick = t => {
-      const dt = last ? Math.min((t - last) / 1000, .05) : 1 / 60; last = t;
-      pos += (target - pos) * (1 - Math.exp(-dt * RATE));
-      if (Math.abs(target - pos) < .5) pos = target;
-      window.scrollTo(0, pos);
-      pinCovers();
-      raf = pos === target ? 0 : requestAnimationFrame(tick);
-    };
-    // a mouse wheel sends whole notches (wheelDelta a multiple of 120, or line/page steps); a trackpad sends a stream of
-    // small, uneven steps. Once a trackpad is seen, its gesture (and its momentum tail) stays native.
-    const isPad = e => {
-      if (e.deltaMode !== 0) return false;
-      if (e.deltaX !== 0 || !Number.isInteger(e.deltaY)) return true;
-      const w = e.wheelDeltaY;
-      return w ? (w % 120 !== 0 || Math.abs(e.deltaY) < 50) : Math.abs(e.deltaY) < 50;
-    };
-    window.addEventListener('wheel', e => {
-      if (e.ctrlKey || e.defaultPrevented || blocked()) return;
-      const now = performance.now();
-      if (now < padUntil || isPad(e)) { padUntil = now + 400; if (raf) stop(); return; }
-      e.preventDefault();
-      if (!raf) { target = pos = scrollY; last = 0; }
-      const d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
-      target = clamp(target + d);
-      if (!raf) raf = requestAnimationFrame(tick);
-    }, { passive: false });
-    // keys, scrollbar dragging and jumps made by the page take over from the glide
-    ['keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => raf && stop(), { passive: true }));
-    return { stop };
-  })();
+  /* ---------- scrolling: the browser's own, untouched, on every device (no wheel glide, no scroll hijacking) ---------- */
 
   /* ---------- contact ---------- */
   document.getElementById('copyBtn').addEventListener('click', e => {
