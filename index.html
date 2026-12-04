@@ -10,7 +10,9 @@
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Lenis smooth scrolling (the engine of Framer's Next Smooth Scroll component, same version as the reference site) -->
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.25/dist/lenis.min.js" integrity="sha384-ClD7pCgIUz5M81HT8aZmMxCsWmfsycmBiwL5gy1pUbdWHvICIbea22N9sTtAFotA" crossorigin="anonymous"></script>
 <script>
   // bright (white) on every page but the home page (full-screen covers), which is always dark. The DARK / BRIGHT switch
   // in the page headers is off for now (THEME_SWITCH in the main script); when it is on, the choice is remembered.
@@ -33,16 +35,19 @@
     --wordmark: #d4d4d4;
     --accent: #e10600;
     --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;   /* SF Pro on Apple devices (it cannot be served as a web font); the system sans elsewhere */
-    --mono: "Spline Sans Mono", ui-monospace, monospace;   /* every capitalised text and the [n] counters */
+    --mono: "IBM Plex Mono", ui-monospace, monospace;   /* every capitalised text and the [n] counters */
     --side-fs: 15px;   /* side texts of the home cover band, also the navbar links */
-    /* content is full width up to --maxw (bigger than any laptop / 1920px screen); beyond that it stays centred */
-    --maxw: 2240px;
+    /* content is full width up to --maxw (a 16" MacBook Pro at its default 1728px, so it stays fully expanded there);
+       on wider screens it stays centred at that width */
+    --maxw: 1728px;
     --side: max(0px, (100vw - var(--maxw)) / 2);
     --edge-l: max(16px, env(safe-area-inset-left, 0px));
     --edge-r: max(16px, env(safe-area-inset-right, 0px));
     --pad-l: calc(var(--edge-l) + var(--side));
     --pad-r: calc(var(--edge-r) + var(--side));
-    --pad-t: max(14px, env(safe-area-inset-top, 0px));
+    --pic-l: var(--edge-l); --pic-r: var(--edge-r);   /* edges of full-screen pictures (the lightbox); from tablets up they stay at --gap */
+    --nav-pad: 14px;   /* space around the top bar's content: above, below and (from tablets up) at the sides */
+    --pad-t: max(var(--nav-pad), env(safe-area-inset-top, 0px));
     --gap: 6px;
     color-scheme: light;
   }
@@ -50,9 +55,13 @@
     :root:not([data-theme="light"]) { --paper: #000; --ink: #f2f2f2; --muted: #8a8a8a; --line: #2e2e2e; --empty: #151515; --wordmark: #555; color-scheme: dark; }
   }
   :root[data-theme="dark"] { --paper: #000; --ink: #f2f2f2; --muted: #8a8a8a; --line: #2e2e2e; --empty: #151515; --wordmark: #555; color-scheme: dark; }
-  @media (min-width: 900px) {
-    :root { --edge-l: max(36px, env(safe-area-inset-left, 0px)); --edge-r: max(36px, env(safe-area-inset-right, 0px)); --pad-t: 24px; }
+  /* from tablets up, texts (logo, menu, page headers, captions, footer links) sit as far from the sides as the top bar's
+     top padding; pictures, cards, the footer lines and the wordmark keep the small --gap edge */
+  @media (min-width: 761px) {
+    :root { --edge-l: max(var(--nav-pad), env(safe-area-inset-left, 0px)); --edge-r: max(var(--nav-pad), env(safe-area-inset-right, 0px));
+            --pic-l: max(var(--gap), env(safe-area-inset-left, 0px)); --pic-r: max(var(--gap), env(safe-area-inset-right, 0px)); }
   }
+  @media (min-width: 900px) { :root { --nav-pad: 20px; } }
   @media (max-width: 760px) { :root { --gap: 4px; } }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -71,17 +80,24 @@
   [hidden] { display: none !important; }
 
   /* small monospace counter: [1] */
-  .idx { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; vertical-align: top; position: relative; top: -.2em; margin-left: 1.4em; white-space: nowrap; font-weight: 500; color: var(--muted); }
+  .idx { font-family: var(--mono); font-size: 9px; letter-spacing: .12em; vertical-align: top; position: relative; top: -.2em; margin-left: 1.4em; white-space: nowrap; font-weight: 500; color: var(--muted); }
   .caps { font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); line-height: 1.35; margin: 0; }
 
   /* ---------- top bar: brand · links ---------- */
   .top {
-    position: fixed; z-index: 30; inset: 0 0 auto; background: var(--paper); color: var(--ink);
+    position: fixed; z-index: 30; inset: 0 0 auto; color: var(--ink);
     display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
-    padding: var(--pad-t) var(--pad-r) 16px var(--pad-l);
+    padding: var(--pad-t) var(--pad-r) var(--nav-pad) var(--pad-l);   /* as much space below the content as above it */
     transition: transform .3s ease, background-color .35s ease, color .35s ease;
   }
   .top.hidden { transform: translateY(-100%); }
+  /* frosted background: the page colour, partly see-through, blurring what scrolls under it. It sits on a layer behind
+     the bar (not on the bar itself), so the phone menu, a fixed panel inside the bar, still covers the whole screen */
+  .top::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: color-mix(in srgb, var(--paper) 85%, transparent);
+    -webkit-backdrop-filter: blur(12px) saturate(130%); backdrop-filter: blur(12px) saturate(130%);
+    transition: background-color .35s ease; }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .top::before { background: var(--paper); } }
   /* logo (assets/logo/logo-full.svg), in the text colour. --lh is the logo's height (cap height). */
   .brand { --lh: 16px; position: relative; justify-self: start; display: inline-flex; align-items: baseline; text-decoration: none; white-space: nowrap; line-height: 1; }
   .brand svg { display: block; height: var(--lh); width: auto; }
@@ -122,35 +138,20 @@
   .top:has(.nav.open) :is(.brand, .nav-toggle) { color: #bbb; }   /* logo and menu icon go light grey while the menu is open */
   .nav.open a:hover { color: #111 !important; }
 
-  /* ---------- home: every collection cover full screen, one under the other, scrolling normally.
-     Each cover carries its own text band (caption · title · film), pinned to the middle of the screen but cut off at
-     the cover's edges (clip-path clips the fixed band), so as an edge crosses the text the top part still shows the
-     old collection and the bottom part already shows the new one. ---------- */
+  /* ---------- home: every collection cover full screen, one under the other, native scrolling (as on the reference
+     site). Each cover carries its own text band (caption · title · film), pinned to the screen with position: sticky
+     inside a track that runs from one screen above the cover to one screen below it; the cover clips the band
+     (overflow: clip), so as an edge crosses the text the top part still shows the old collection and the bottom part
+     already shows the new one. Pure CSS: no script, never a frame behind, the same on desktop and phones. ---------- */
   .reel { position: relative; background: #000; overflow-x: clip; }
-  .slide { position: relative; display: block; height: 100vh; height: 100svh; overflow: hidden; background: #111; clip-path: inset(0); }
+  .slide { position: relative; display: block; height: 100vh; height: 100svh; overflow: hidden; overflow: clip; background: #111; }
   .slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   /* a very light black veil over the covers and cards, so the white text holds without any shadow */
   :is(.slide, .card)::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.1); pointer-events: none; }
-  .slide-text { position: fixed; inset: 0; z-index: 2; height: 100vh; height: 100svh;
+  .slide-track { position: absolute; z-index: 2; left: 0; right: 0; top: -100vh; bottom: -100vh; top: -100lvh; bottom: -100lvh; pointer-events: none; }
+  .slide-text { position: sticky; top: 0; height: 100vh; height: 100svh;
     display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-content: center; align-items: start; column-gap: 32px;
-    padding: 0 var(--pad-r) 0 var(--pad-l); color: #fff; pointer-events: none; }
-  .slide:not(.in) .slide-text { visibility: hidden; }   /* a cover away from the middle of the screen shows no text at all: some browsers (Safari) stop clipping the fixed band after a hover repaint */
-  /* touch screens: iPhone Safari never clips a fixed element, so there the band sits inside its cover and the script
-     moves it to follow the screen (see pinCovers); the cover's own edges then cut it, the same split as on desktop */
-  .pin-js .slide-text { position: absolute; top: 0; bottom: auto; height: var(--pin-h, 100svh); will-change: transform; }
-  .pin-js .slide:not(.in) .slide-text { visibility: visible; }
-  /* where the browser can, the band is moved by a scroll-driven animation instead: it runs with the scroll itself
-     (no script, never a frame behind). From the cover's top at the screen bottom to its bottom at the screen top,
-     the band moves by exactly minus the cover's offset, so it stays put on the screen */
-  @supports (view-timeline-name: --a) {
-    .pin-css .slide { view-timeline: --cover block; }
-    .pin-css .slide-text { animation: pin-band linear both; animation-timeline: --cover; animation-range: entry 0% exit 100%; }
-  }
-  @keyframes pin-band {
-    entry 0% { transform: translate3d(0, calc(-1 * var(--pin-h, 100svh)), 0); }
-    exit 0% { transform: translate3d(0, 0, 0); }
-    exit 100% { transform: translate3d(0, 100svh, 0); }
-  }
+    padding: 0 var(--pad-r) 0 var(--pad-l); color: #fff; }
   .reel-col { min-width: 0; white-space: nowrap; }
   /* the three texts line up along the top of their capital letters (the [n] counter is not counted) */
   .reel-col, .reel-col .caps { text-box: trim-both cap alphabetic; }
@@ -159,9 +160,10 @@
   .reel-col .caps.ph { display: none; }   /* phone-only texts (see the phones block) */
   .reel-col.c { font-size: clamp(28px, calc(3.2vw - 2px), 44px); font-weight: 400; letter-spacing: -0.01em; text-align: center; }   /* same as the collection page title */
   .reel-col.c .t { position: relative; line-height: 1; }
-  .reel-col.c .idx { position: absolute; left: 100%; top: -.1em; margin-left: .7em; font-size: 12px; }   /* the counter hangs off the name, which stays centred */
+  .reel-col.c .idx { position: absolute; left: 100%; top: -.1em; margin-left: .7em; font-size: 10px; }   /* the counter hangs off the name, which stays centred */
   /* home page: the top bar has no background, white text straight on the covers */
   body[data-view="home"] .top:not(:has(.nav.open)) { background: transparent; color: #fff; }
+  body[data-view="home"] .top:not(:has(.nav.open))::before { display: none; }   /* no frosted bar over the covers */
   /* [VIEW] label just above and to the right of the pointer while it is over a collection or work card (the pointer itself stays) */
   .view-tag { position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; color: #fff; font-family: var(--mono); font-size: 12px; letter-spacing: .12em; white-space: nowrap; opacity: 0; transition: opacity .2s ease; }
   .view-tag.on { opacity: 1; }
@@ -183,8 +185,10 @@
   .theme button { font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: .02em; line-height: 1.35; color: var(--muted); transition: color .2s ease; }
   .theme button:hover { color: var(--ink); }
   .theme button[aria-pressed="true"] { color: var(--ink); }
-  .split-head.first { padding-top: calc(var(--pad-t) + 120px); }
-  .split-head :is(h1, h2) .idx { font-size: 9px; }   /* page titles: a smaller counter */
+  /* first header of every page but home: its bar (caption · title · buttons) sits in the vertical middle of the screen;
+     fitHeads() sets the exact top padding and height, this is the fallback */
+  .split-head.first { align-content: start; padding-top: calc(50svh - 24px); padding-bottom: 28px; }
+  .split-head :is(h1, h2) .idx { font-size: 7px; }   /* page titles: a smaller counter */
   /* counters over photos (home covers, collection cards) stay white */
   :is(.slide-text, .card .label) .idx { color: inherit; }
   :is(#work, #project) .split-head { align-items: center; }   /* work and project pages: caption, title and button share one centre line */   /* min-height set by fitHeads() so the first row ends at the bottom of the screen */
@@ -193,10 +197,6 @@
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); padding: 0 var(--gap); }
   .card { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--empty); color: #fff; text-decoration: none; }
   .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  /* hover: a white arrow in the top right corner of the work cards (not the collection cards or the home page covers) */
-  .card .go { display: none; }
-  :is(.card, .work-card) .go { position: absolute; z-index: 2; top: clamp(12px, 1.4vw, 22px); right: clamp(12px, 1.4vw, 22px); width: clamp(16px, 1.35vw, 24px); height: auto; opacity: 0; transition: opacity .25s ease; }
-  :is(.card, .work-card):is(:hover, :focus-visible) .go { opacity: 1; }
   /* clicking a collection (home cover or card): the number in [n] slides out to the top right and an arrow slides in
      from the bottom left, so it reads [↗]; the collection opens once the arrow is in (see "opening" in the script) */
   .sw { display: inline-block; position: relative; overflow: hidden; vertical-align: top; }
@@ -287,8 +287,8 @@
 
   /* ---------- footer: link list + wordmark (every page) ---------- */
   .foot { padding-top: clamp(120px, 14vw, 220px); overflow: hidden; }
-  .foot-links { list-style: none; margin: 0; padding: 0; }
-  .foot-links a { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 16px; padding: 18px var(--pad-r) 8px var(--pad-l); border-bottom: 1px solid var(--line); text-decoration: none; }
+  .foot-links { list-style: none; margin: 0 auto; padding: 0 var(--gap); max-width: var(--maxw); }   /* lines run from picture edge to picture edge */
+  .foot-links a { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 16px; padding: 18px calc(var(--edge-r) - var(--gap)) 8px calc(var(--edge-l) - var(--gap)); border-bottom: 1px solid var(--line); text-decoration: none; }
   .foot-links .t { font-size: clamp(20px, 1.9vw, 28px); line-height: 1; justify-self: start; }
   .foot-links .caps { padding-bottom: 2px; }
   .foot-links svg { justify-self: end; transition: transform .25s ease; }
@@ -305,7 +305,7 @@
   .wordmark:not(.flash) { background-image: none !important; }
 
   /* ---------- lightbox: one photo large, the whole set as a strip of thumbnails underneath, X top right ---------- */
-  .lb { position: fixed; inset: 0; z-index: 60; background: var(--paper); display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: clamp(16px, 2.4vh, 28px); padding: clamp(56px, 7vh, 80px) var(--pad-r) clamp(16px, 3vh, 32px) var(--pad-l); }
+  .lb { position: fixed; inset: 0; z-index: 60; background: var(--paper); display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: clamp(16px, 2.4vh, 28px); padding: clamp(56px, 7vh, 80px) calc(var(--pic-r) + var(--side)) clamp(16px, 3vh, 32px) calc(var(--pic-l) + var(--side)); }
   .lb-stage { min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: pan-y; }
   .lb-stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; cursor: pointer; user-select: none; -webkit-user-drag: none; }
   .lb-x { position: absolute; top: clamp(14px, 2.4vh, 24px); right: var(--pad-r); width: 36px; height: 36px; display: grid; place-items: center; color: var(--ink); transition: opacity .2s ease; }
@@ -373,7 +373,7 @@
     .split-head > :is(h1, h2):not(:first-child) { grid-column: 1; font-size: min(30px, 7.6vw); padding-right: 0; text-wrap: balance; text-box: trim-both cap alphabetic; }
     .split-head > :is(h1, h2) .idx { margin-left: .7em; }
     .split-head > :not(:first-child):not(h1):not(h2) { grid-column: 2; margin-right: 0; }
-    .split-head.first { padding-top: calc(var(--pad-t) + 110px); }
+    .split-head.first { padding-top: calc(50svh - 18px); padding-bottom: 24px; }
     .photos .row { flex-direction: column; }
     .photos .row > figure { flex: none; width: 100% !important; }
     .foot-links a { grid-template-columns: 1fr auto; }
@@ -603,7 +603,6 @@
   }
   const SWAP_ARROW = '<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 20 19 5M8 4h12v12"/></svg>';
   const swapIdx = n => `<span class="idx">[<span class="sw"><span class="num">${n}</span>${SWAP_ARROW}</span>]</span>`;   // [n] that turns into [↗] on hover
-  const ARROW = '<svg class="go" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 21 20.5 3.5M7 3h14v14"/></svg>';   // hover arrow
 
   /* ---------- collection cards ---------- */
   function card(name) {
@@ -611,49 +610,22 @@
     const n = COLLECTIONS.indexOf(name) + 1;
     const img = src ? `<img src="${encodeURI(src)}" alt="" loading="lazy" decoding="async">` : '';
     const shade = (window.LABEL_SHADOW || []).includes(name) ? ' shade' : '';
-    return `<a class="card${shade}" href="#c/${slug(name)}">${img}${ARROW}<span class="label"><span>${esc(name)}${swapIdx(n)}</span></span></a>`;
+    return `<a class="card${shade}" href="#c/${slug(name)}">${img}<span class="label"><span>${esc(name)}${swapIdx(n)}</span></span></a>`;
   }
 
   document.getElementById('allCards').innerHTML = COLLECTIONS.map(card).join('');
 
-  /* ---------- home reel: full-screen covers + the fixed text band ---------- */
+  /* ---------- home reel: full-screen covers + their sticky text bands ---------- */
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // a reload starts from the first cover
   const reel = document.getElementById('reel');
   const toneOf = name => { const p = photosOf(name)[0]; return (p && p.tone === 'color' ? 'Colour ' : 'B&W ') + (DIGITAL.has(name) ? 'digital' : 'film'); };
   COLLECTIONS.forEach((name, i) => {
     const src = coverSrc(name);
     // desktop: caption · title · film type; phones: title on the left · film type + "collection" on the right
-    const text = `<span class="slide-text" aria-hidden="true"><span class="reel-col l"><span class="caps">${esc(NOTES[name] || 'Collection')}</span></span>`
-      + `<span class="reel-col c"><span class="t">${esc(name)}${swapIdx(i + 1)}</span></span><span class="reel-col r"><span class="caps dk">${esc(toneOf(name))}</span><span class="caps ph">${esc(toneOf(name))} collection</span></span></span>`;
+    const text = `<span class="slide-track" aria-hidden="true"><span class="slide-text"><span class="reel-col l"><span class="caps">${esc(NOTES[name] || 'Collection')}</span></span>`
+      + `<span class="reel-col c"><span class="t">${esc(name)}${swapIdx(i + 1)}</span></span><span class="reel-col r"><span class="caps dk">${esc(toneOf(name))}</span><span class="caps ph">${esc(toneOf(name))} collection</span></span></span></span>`;
     reel.insertAdjacentHTML('beforeend', `<a class="slide" href="#c/${slug(name)}" aria-label="${esc(name)}, collection ${i + 1}">${src ? `<img src="${encodeURI(src)}" alt="" ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">` : ''}${text}</a>`);
   });
-  // each cover's fixed text band is shown only while that cover reaches the middle fifth of the screen, where the band
-  // sits (see .slide.in); at the very bottom of the page the last cover is still a strip under the top bar
-  const slideIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { rootMargin: '-40% 0px -40% 0px' });
-  reel.querySelectorAll('.slide').forEach(s => slideIO.observe(s));
-  // touch screens: each band is moved so it stays put on the screen while its cover scrolls (see .pin-js)
-  const pinCovers = (() => {
-    if (!matchMedia('(hover: none), (pointer: coarse)').matches) return () => {};
-    root.classList.add('pin-js');
-    const texts = [...reel.querySelectorAll('.slide-text')];
-    const size = () => root.style.setProperty('--pin-h', innerHeight + 'px');
-    if (CSS.supports('view-timeline-name: --a')) {           // the CSS animation does the pinning (see .pin-css)
-      root.classList.add('pin-css'); size(); addEventListener('resize', size);
-      return () => {};
-    }
-    const pin = () => {
-      if (!reel.offsetParent) return;                        // home page not on screen
-      for (const t of texts) {
-        const r = t.parentElement.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < innerHeight) t.style.transform = `translate3d(0, ${-r.top}px, 0)`;
-      }
-    };
-    size(); pin();
-    addEventListener('scroll', pin, { passive: true });
-    addEventListener('resize', () => { size(); pin(); });
-    addEventListener('hashchange', () => requestAnimationFrame(pin));   // back on the home page
-    return pin;
-  })();
 
   /* ---------- collection page: every photo of the collection ---------- */
   /* horizontal pair → horizontal full width → vertical pair, repeating */
@@ -737,7 +709,7 @@
     'maria-cacciacuori': '<img class="logo-img" src="assets/logo/cacciacuori-white.png" alt="Cacciacuori">',
   };
   document.getElementById('workGrid').innerHTML = WORK.map((w, i) => {
-    const box = `<a class="panel work-card logo-card ${w.slug}" href="#w/${w.slug}">${WORK_LOGOS[w.slug] || ''}${ARROW}</a>`;
+    const box = `<a class="panel work-card logo-card ${w.slug}" href="#w/${w.slug}">${WORK_LOGOS[w.slug] || ''}</a>`;
     return `<figure class="print-item work-item">${box}<figcaption><h3>${esc(w.title)}<span class="idx">[${i + 1}]</span></h3></figcaption></figure>`;
   }).join('');
 
@@ -770,15 +742,19 @@
     panel.querySelectorAll('.frame-pick button').forEach(x => x.setAttribute('aria-pressed', x === b));
   });
 
-  /* ---------- first screen: heading on top, first row of pictures resting on the bottom edge ---------- */
+  /* ---------- first screen: the heading bar centred on the screen, the first row of pictures resting on the bottom
+     edge when it fits under the bar (otherwise it starts just below the bar) ---------- */
   function fitHeads() {
     document.querySelectorAll('main:not([hidden]) .split-head.first').forEach(head => {
+      head.style.minHeight = ''; head.style.paddingTop = '0px';
+      const cs = getComputedStyle(head), below = parseFloat(cs.paddingBottom) || 0;
+      const bar = head.getBoundingClientRect().height - below;                 // the bar itself
+      const top = Math.max(0, (innerHeight - bar) / 2);
+      head.style.paddingTop = Math.round(top) + 'px';
       const grid = head.nextElementSibling, first = grid && grid.firstElementChild;
-      head.style.minHeight = '';
-      if (!first) return;
-      const h = first.getBoundingClientRect().height;
-      const gap = parseFloat(getComputedStyle(grid).rowGap) || 0;   // same space under the row as between pictures
-      if (h && h < innerHeight * 0.75) head.style.minHeight = Math.round(innerHeight - h - gap) + 'px';
+      const h = first ? first.getBoundingClientRect().height : 0;
+      const gap = grid ? parseFloat(getComputedStyle(grid).rowGap) || 0 : 0;   // same space under the row as between pictures
+      if (h) head.style.minHeight = Math.round(Math.max(innerHeight - h - gap, top + bar + below)) + 'px';
     });
   }
   window.addEventListener('resize', fitHeads);
@@ -822,7 +798,7 @@
     document.querySelectorAll('.foot-links li').forEach(li => li.hidden = li.querySelector('a').hash === '#' + view);
     closeNav();
     fitHeads();
-    window.scrollTo(0, 0);
+    smooth.top();
   }
   window.addEventListener('hashchange', route);
 
@@ -889,7 +865,69 @@
     addEventListener('hashchange', () => viewTag.classList.remove('on'));
   }
 
-  /* ---------- scrolling: the browser's own, untouched, on every device (no wheel glide, no scroll hijacking) ---------- */
+  /* ---------- smooth scrolling: a recreation of Framer's "Next Smooth Scroll" component (Lenis), without its progress
+     bar. Same settings and the same behaviour as the component:
+     · duration = intensity ÷ 10 seconds, with the chosen easing; wheel and trackpad glide, touch stays native
+     · native scrolling below DISABLE_BELOW px, under "reduce motion" (followed live), or if Lenis failed to load
+     · inner scroll boxes (the lightbox strip) and anything matching NATIVE_AREAS keep their own scrolling
+     · the glide pauses while the page is locked (lightbox open, opening sequence, menu open: overflow hidden on <html>)
+     · every page change starts at the top, at once ---------- */
+  const SMOOTH = {
+    intensity: 10,             // 0–20, the component's default is 10 (the reference site uses 20: a 2 s glide)
+    easing: 'default',         // default · gentle · linear · snappy
+    wheelMultiplier: 1,
+    touchMultiplier: 1,
+    smoothTouch: false,        // true = touch screens glide too
+    DISABLE_BELOW: 0,          // px; 0 = never
+    NATIVE_AREAS: '.lb, .nav', // CSS selectors that keep the browser's own scrolling
+  };
+  const EASINGS = {
+    default: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    gentle: t => 1 - Math.pow(1 - t, 3),
+    linear: t => t,
+    snappy: t => t >= 1 ? 1 : 1 - Math.pow(2, -12 * t),
+  };
+  const smooth = (() => {
+    let lenis = null;
+    const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+    const css = document.createElement('style');
+    css.textContent = `html.lenis { height: auto; }
+      .lenis.lenis-smooth { scroll-behavior: auto !important; }
+      .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+      .lenis.lenis-stopped { overflow: hidden; }
+      .lenis.lenis-scrolling iframe { pointer-events: none; }`;
+    document.head.appendChild(css);
+    const preventInside = node => { try { return !!(node && node.matches && node.matches(SMOOTH.NATIVE_AREAS)); } catch (_) { return false; } };
+    // the page is locked (lightbox, opening sequence, phone menu): pause the glide, resume once it is unlocked
+    const locked = () => root.classList.contains('lb-on') || root.classList.contains('intro-on') || navEl.classList.contains('open')
+      || root.style.overflow === 'hidden' || document.body.style.overflow === 'hidden';
+    const syncLock = () => { if (lenis) locked() ? lenis.stop() : lenis.start(); };
+    const wanted = () => !!window.Lenis && !(reduceMQ.matches) && (!SMOOTH.DISABLE_BELOW || innerWidth >= SMOOTH.DISABLE_BELOW);
+    const update = () => {
+      if (wanted() && !lenis) {
+        lenis = new Lenis({
+          duration: Math.max(0.1, SMOOTH.intensity / 10),
+          easing: EASINGS[SMOOTH.easing] || EASINGS.default,
+          orientation: 'vertical', gestureOrientation: 'vertical',
+          smoothWheel: true, syncTouch: SMOOTH.smoothTouch,
+          wheelMultiplier: SMOOTH.wheelMultiplier, touchMultiplier: SMOOTH.touchMultiplier,
+          allowNestedScroll: true,     // a scrollable box under the pointer scrolls itself
+          prevent: preventInside,
+          autoRaf: true,
+        });
+        syncLock();
+      } else if (!wanted() && lenis) { lenis.destroy(); lenis = null; }
+    };
+    update();
+    reduceMQ.addEventListener?.('change', update);
+    addEventListener('resize', update);
+    const lockObs = new MutationObserver(syncLock);
+    [root, document.body, navEl].forEach(el => lockObs.observe(el, { attributes: true, attributeFilter: ['class', 'style'] }));
+    return {
+      // page change: straight to the top, no glide (route() calls this)
+      top() { if (lenis) lenis.scrollTo(0, { immediate: true, force: true }); window.scrollTo(0, 0); },
+    };
+  })();
 
   /* ---------- contact ---------- */
   document.getElementById('copyBtn').addEventListener('click', e => {
