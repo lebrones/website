@@ -34,6 +34,7 @@
     --accent: #e10600;
     --font: "Roboto", "Helvetica Neue", Arial, sans-serif;
     --mono: "Roboto Mono", ui-monospace, monospace;
+    --side-fs: 14px;   /* side texts of the home cover band, also the navbar links */
     /* content is full width up to --maxw (bigger than any laptop / 1920px screen); beyond that it stays centred */
     --maxw: 2240px;
     --side: max(0px, (100vw - var(--maxw)) / 2);
@@ -82,7 +83,7 @@
   }
   .top.hidden { transform: translateY(-100%); }
   /* logo (assets/logo/logo-full.svg), in the text colour. --lh is the logo's height (cap height). */
-  .brand { --lh: 22px; position: relative; justify-self: start; display: inline-flex; align-items: baseline; text-decoration: none; white-space: nowrap; line-height: 1; }
+  .brand { --lh: 20px; position: relative; justify-self: start; display: inline-flex; align-items: baseline; text-decoration: none; white-space: nowrap; line-height: 1; }
   .brand svg { display: block; height: var(--lh); width: auto; }
   .brand svg { fill: currentColor; overflow: visible; }   /* the "o" of Studio touches the edge of its box: let it draw past it, so rounding on phones never cuts it */
   .brand { padding-right: 2px; }
@@ -98,7 +99,7 @@
 
   .right { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 20px; }
   .nav { display: flex; gap: 30px; }
-  .nav a { text-decoration: none; text-transform: uppercase; font-size: 17px; letter-spacing: .01em; }
+  .nav a { text-decoration: none; text-transform: uppercase; font-size: var(--side-fs); letter-spacing: .01em; }
   .nav:has(a[aria-current]) a:not([aria-current]) { color: var(--muted); }
   .nav a { transition: color .2s ease; }
   .nav a:hover { color: var(--ink) !important; opacity: .7; }
@@ -153,7 +154,7 @@
   .reel-col { min-width: 0; white-space: nowrap; }
   /* the three texts line up along the top of their capital letters (the [n] counter is not counted) */
   .reel-col, .reel-col .caps { text-box: trim-both cap alphabetic; }
-  .reel-col.l .caps, .reel-col.r .caps { color: #fff; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .reel-col.l .caps, .reel-col.r .caps { font-size: var(--side-fs); color: #fff; overflow: hidden; text-overflow: ellipsis; display: block; }
   .reel-col.r .caps { text-align: right; }
   .reel-col .caps.ph { display: none; }   /* phone-only texts (see the phones block) */
   .reel-col.c { font-size: clamp(30px, 3.2vw, 46px); font-weight: 400; letter-spacing: -0.01em; text-align: center; }   /* same as the collection page title */
@@ -342,7 +343,7 @@
   /* ---------- phones ---------- */
   @media (max-width: 760px) {
     .top { gap: 10px; }
-    .brand { --lh: 16px; }
+    .brand { --lh: 15px; }
     .right { gap: 10px; }
     .nav { display: none; }
     .nav-toggle { display: block; }
@@ -352,7 +353,7 @@
     .reel-col.c { text-align: left; justify-self: start; }
     .reel-col .caps.dk { display: none; }
     .reel-col .caps.ph { display: block; }
-    .reel-col.l .caps, .reel-col.r .caps { font-size: 11px; white-space: normal; }   /* long texts wrap instead of being cut */
+    .reel-col.l .caps, .reel-col.r .caps { font-size: 13px; white-space: normal; }   /* long texts wrap instead of being cut */
     .reel-col.c { --tfs: min(30px, 7.6vw); position: relative; white-space: normal; text-wrap: balance; font-size: var(--tfs); }   /* long names wrap onto two lines */
     /* the [n] counter follows the last word, at the top of its line (as on the page headers), so it never lands on the name */
     .reel-col.c .idx { position: static; display: inline-block; line-height: 1; margin-left: .6em; vertical-align: calc(var(--tfs) * .711 - 8.5px); }   /* raised so the top of its brackets meets the top of the title's capitals */
