@@ -130,8 +130,8 @@
     background: #fff; padding: 24px var(--pad-r); gap: 18px;
   }
   .nav.open a { font-size: 24px; }
-  .nav .all, .nav .idx { display: none; }   /* "All Collections" and the [n] counters in the phone menu only */
-  .nav.open .all, .nav.open .idx { display: inline; }
+  .nav .idx { display: none; }   /* the [n] counters in the phone menu only */
+  .nav.open .idx { display: inline; }
   .nav.open .idx { margin-left: .9em; color: #8a8a8a; }
   /* the phone menu is always white, whatever the theme; the top bar above it turns white with it */
   .top:has(.nav.open) { background: #fff; color: #111; }
@@ -192,6 +192,31 @@
   /* counters over photos (home covers, collection cards) stay white */
   :is(.slide-text, .card .label) .idx { color: inherit; }
   :is(#work, #project) .split-head { align-items: center; }   /* work and project pages: caption, title and button share one centre line */   /* min-height set by fitHeads() so the first row ends at the bottom of the screen */
+
+  /* ---------- all collections: the collection covers as a 3D stack seen from above, endless, still until the wheel
+     or a drag moves it; the hovered cover turns to face the viewer and the stack makes room around it (more below).
+     Page title on the left, centred on the screen's height; the hovered cover shows its name in its top right corner ---------- */
+  body[data-view="collections"] .foot { display: none; }   /* the stack is the whole page */
+  #collections { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
+  .cstack { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+  .stack-world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+  .sc { position: absolute; left: 0; top: 0; display: block; background: var(--empty); backface-visibility: hidden; overflow: hidden; visibility: hidden; cursor: default; }
+  .sc.ready { visibility: visible; }   /* once its cover is decoded */
+  .sc img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+  .cstack.dragging, .cstack.dragging .sc { cursor: grabbing; }
+  /* both titles sit exactly on the screen's middle line; the small texts hang below them */
+  .stack-side { --st: clamp(28px, calc(3.2vw - 2px), 44px); position: absolute; z-index: 2; top: calc(50% - var(--st) / 2); pointer-events: none; }
+  .stack-side.l { left: var(--pad-l); }
+  .stack-side h1 { display: block; font-size: var(--st); font-weight: 400; letter-spacing: -0.01em; line-height: 1; margin: 0; white-space: nowrap; }
+  .stack-side .idx { font-size: 7px; }
+  .stack-side .caps { margin-top: 14px; white-space: nowrap; }
+  /* the hovered cover's name, in its top right corner, 12px smaller than the page title */
+  .sc-t { position: absolute; top: 16px; right: 14px; z-index: 1; color: #fff; font-size: calc(clamp(28px, calc(3.2vw - 2px), 44px) - 12px); font-weight: 400; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+  .sc-t .idx { font-size: 7px; color: #fff; }
+  .sc.hov .sc-t { opacity: 1; }
+  @media (max-width: 760px) {
+    .stack-side.l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* phones: no room for the title (kept for screen readers) */
+  }
 
   /* ---------- collection cards: 16:9 on desktop, 3:4 on phones ---------- */
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); padding: 0 var(--gap); }
@@ -444,12 +469,11 @@
 
 <!-- ============ ALL COLLECTIONS (#collections) ============ -->
 <main id="collections" hidden>
-  <header class="split-head first">
-    <p class="caps">Film Random<br>Access Memory</p>
+  <div class="cstack" id="stack" data-lenis-prevent><div class="stack-world"></div></div>
+  <div class="stack-side l">
     <h1>All Collections<span class="idx">[1]</span></h1>
-    <div class="theme" role="group" aria-label="Colour theme"><button type="button" data-set-theme="dark" aria-pressed="true">Dark</button><button type="button" data-set-theme="light" aria-pressed="false">Bright</button></div>
-  </header>
-  <div class="cards" id="allCards"></div>
+    <p class="caps">Film Random Access Memory</p>
+  </div>
 </main>
 
 <!-- ============ PRINTS ============ -->
@@ -613,7 +637,6 @@
     return `<a class="card${shade}" href="#c/${slug(name)}">${img}<span class="label"><span>${esc(name)}${swapIdx(n)}</span></span></a>`;
   }
 
-  document.getElementById('allCards').innerHTML = COLLECTIONS.map(card).join('');
 
   /* ---------- home reel: full-screen covers + their sticky text bands ---------- */
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // a reload starts from the first cover
@@ -626,6 +649,116 @@
       + `<span class="reel-col c"><span class="t">${esc(name)}${swapIdx(i + 1)}</span></span><span class="reel-col r"><span class="caps dk">${esc(toneOf(name))}</span><span class="caps ph">${esc(toneOf(name))} collection</span></span></span></span>`;
     reel.insertAdjacentHTML('beforeend', `<a class="slide" href="#c/${slug(name)}" aria-label="${esc(name)}, collection ${i + 1}">${src ? `<img src="${encodeURI(src)}" alt="" ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">` : ''}${text}</a>`);
   });
+
+  /* ---------- all collections: the cover stack ----------
+     Scene in world units, the screen scaled so the camera sees the same thing at any window size: the covers stand
+     upright in a row along the depth axis; the camera sits CAM away from the middle of the row, raised by ANGLE degrees
+     and looking down at it, with a FOV-degree lens. Collection 1 starts nearest, the numbers grow into the distance
+     and loop round. Runs only while the page is shown (route() switches it). */
+  const stack = (() => {
+    const stage = document.getElementById('stack'), world = stage.firstElementChild;
+    const P = {
+      FOV: 45, CAM: 900, ANGLE: 40,
+      W: 400, H: 300,       // cover size
+      GAP: 100,             // distance between covers
+      FAR: -1700, NEAR: 500,// where covers enter (just above the top of the screen) and leave (just below the bottom)
+      WHEEL: -0.55,         // units per wheel pixel (negative: wheel down sends the covers away)
+      DAMP: 0.05,           // share of the way to the target covered each 60fps frame
+      SPREAD: 130,          // room made behind the hovered cover...
+      SPREAD_FRONT: 330,    // ...and in front of it, so it has clear space below
+      HOVER: 7,             // how quickly the hovered cover turns and the stack spreads (per second)
+    };
+    const count = Math.round((P.NEAR - P.FAR) / P.GAP), LEN = count * P.GAP, N = COLLECTIONS.length;
+    let k = 1, pos = 0, target = 0, last = 0, raf = 0, on = false, shown;
+    let mx = -1, my = -1, inside = false, drag = null;
+    const cards = [];
+    if (N) for (let i = 0; i < count; i++) {
+      const el = document.createElement('a');
+      el.className = 'sc'; el.draggable = false;
+      const img = new Image(); img.alt = ''; img.decoding = 'async';
+      const t = document.createElement('span'); t.className = 'sc-t'; t.setAttribute('aria-hidden', 'true');
+      el.append(img, t); world.appendChild(el);
+      cards.push({ el, img, t, index: i, name: null, m: null, lap: null, turn: 0, off: 0, u: 0 });
+    }
+    function setName(c, name) {
+      c.name = name;
+      c.el.classList.remove('ready');
+      c.el.href = '#c/' + slug(name);
+      c.el.setAttribute('aria-label', `${name}, collection ${COLLECTIONS.indexOf(name) + 1}`);
+      c.t.innerHTML = `${esc(name)}<span class="idx">[${COLLECTIONS.indexOf(name) + 1}]</span>`;
+      c.img.src = coverSrc(name);
+      c.img.decode().catch(() => {}).then(() => { if (c.name === name) c.el.classList.add('ready'); });
+    }
+    function layout() {
+      const persp = (innerHeight / 2) / Math.tan(P.FOV * Math.PI / 360);
+      k = persp / P.CAM;                                          // px per world unit at the middle of the stack
+      const fit = Math.min(1, (innerWidth * (matchMedia("(max-width: 760px)").matches ? 0.6 : 0.88)) / (P.W * k));   // narrow screens: shrink the stack (phones: well inside the width)
+      stage.style.perspective = persp + 'px';
+      world.style.transform = `scale3d(${fit},${fit},${fit}) rotateX(${-P.ANGLE}deg)`;
+      cards.forEach(c => Object.assign(c.el.style, { width: P.W * k + 'px', height: P.H * k + 'px', marginLeft: -P.W * k / 2 + 'px', marginTop: -P.H * k / 2 + 'px' }));
+    }
+    const cardAt = (x, y) => { const hit = document.elementFromPoint(x, y), el = hit && hit.closest('.sc'); return el ? cards.find(c => c.el === el) : null; };
+
+    stage.addEventListener('pointermove', e => {
+      mx = e.clientX; my = e.clientY; inside = true;
+      if (!drag) return;
+      const dy = e.clientY - drag.y; drag.y = e.clientY; drag.moved += Math.abs(dy);
+      if (drag.moved > 6) stage.classList.add('dragging');
+      target -= dy * 1.6 / k;
+    });
+    stage.addEventListener('pointerleave', () => { inside = false; });
+    stage.addEventListener('wheel', e => { e.preventDefault(); target += e.deltaY * P.WHEEL; }, { passive: false });
+    stage.addEventListener('pointerdown', e => { if (e.button) return; drag = { y: e.clientY, moved: 0 }; stage.setPointerCapture(e.pointerId); });
+    stage.addEventListener('pointerup', e => {
+      stage.classList.remove('dragging');
+      const d = drag; drag = null;
+      if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+      if (d && d.moved < 6) { const c = cardAt(e.clientX, e.clientY); if (c) location.hash = c.el.getAttribute('href'); }
+    });
+    stage.addEventListener('pointercancel', () => { drag = null; stage.classList.remove('dragging'); });
+    // pointer clicks are handled above (a drag must not open a cover); the keyboard still follows the links
+    world.addEventListener('click', e => { if (e.detail) e.preventDefault(); });
+    addEventListener('resize', () => { if (on) layout(); });
+
+    function showHover(c) {
+      if (c === shown) return;
+      if (shown) shown.el.classList.remove('hov');
+      shown = c;
+      if (c) c.el.classList.add('hov');
+    }
+
+    function frame(now) {
+      if (!on) return;
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      pos += (target - pos) * (1 - Math.pow(1 - P.DAMP, dt * 60));
+      const hovered = inside && !drag ? cardAt(mx, my) : null;
+      const ease = 1 - Math.exp(-P.HOVER * dt);
+      for (const c of cards) {                       // each cover's place in the endless row
+        const raw = c.index * P.GAP + pos, lap = Math.floor(raw / LEN), m = c.index - lap * count;
+        c.u = raw - lap * LEN;                       // 0 = far end, LEN = near end
+        if (m !== c.m) { setName(c, COLLECTIONS[(((count - 1 - m) % N) + N) % N]); if (c.lap !== null) { c.turn = 0; c.off = 0; } }   // wrapped round, out of sight
+        c.lap = lap; c.m = m;
+      }
+      for (const c of cards) {
+        const want = !hovered || c === hovered ? 0 : c.u > hovered.u ? P.SPREAD_FRONT : -P.SPREAD;
+        c.off += (want - c.off) * ease;
+        c.turn += ((c === hovered ? 1 : 0) - c.turn) * ease;
+        // the hovered cover turns by the camera angle, so it faces the viewer
+        c.el.style.transform = `translate3d(0, 0, ${((P.FAR + c.u + c.off) * k).toFixed(1)}px) rotateX(${(P.ANGLE * c.turn).toFixed(2)}deg)`;
+        c.el.style.opacity = Math.min(1, c.u / (P.GAP * 2)).toFixed(3);   // fade in at the far end
+      }
+      showHover(hovered);
+      raf = requestAnimationFrame(frame);
+    }
+    return {
+      active(v) {
+        if (v === on || !cards.length) return;
+        on = v;
+        if (on) { layout(); last = performance.now(); raf = requestAnimationFrame(frame); }
+        else { cancelAnimationFrame(raf); inside = false; drag = null; showHover(null); }
+      },
+    };
+  })();
 
   /* ---------- collection page: every photo of the collection ---------- */
   /* horizontal pair → horizontal full width → vertical pair, repeating */
@@ -788,6 +921,7 @@
     const proj = h.startsWith('w/') && WORK.find(w => w.slug === h.slice(2) && workPhotos(w).length);
     if (proj) view = 'project';
     body.dataset.view = view;
+    stack.active(view === 'collections');
     renderTheme();
     ['home', 'collection', 'project', 'prints', ...PAGES].forEach(id => document.getElementById(id).hidden = id !== view);
     if (view === 'collection') showCollection(bySlug[h.slice(2)]);    // after un-hiding, so the photos load straight away
