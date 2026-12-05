@@ -196,8 +196,8 @@
   /* ---------- all collections: the collection covers as a 3D stack seen from above, endless, still until the wheel
      or a drag moves it; the hovered cover turns to face the viewer and the stack makes room around it (more below).
      Page title on the left, centred on the screen's height; the hovered cover shows its name in its top right corner ---------- */
-  body[data-view="collections"] .foot { display: none; }   /* the stack is the whole page */
-  #collections { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
+  body[data-view="collections"]:not([data-cmode="gallery"]) .foot { display: none; }   /* the stack is the whole page */
+  #collections { --st: clamp(28px, calc(3.2vw - 2px), 44px); position: relative; height: 100vh; height: 100svh; overflow: hidden; }
   .cstack { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
   .stack-world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
   .sc { position: absolute; left: 0; top: 0; display: block; background: var(--empty); backface-visibility: hidden; overflow: hidden; visibility: hidden; cursor: default; }
@@ -205,7 +205,7 @@
   .sc img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none; }
   .cstack.dragging, .cstack.dragging .sc { cursor: grabbing; }
   /* both titles sit exactly on the screen's middle line; the small texts hang below them */
-  .stack-side { --st: clamp(28px, calc(3.2vw - 2px), 44px); position: absolute; z-index: 2; top: calc(50% - var(--st) / 2); pointer-events: none; }
+  .stack-side { position: absolute; z-index: 2; top: calc(50% - var(--st) / 2); pointer-events: none; }
   .stack-side.l { left: var(--pad-l); }
   .stack-side h1 { display: block; font-size: var(--st); font-weight: 400; letter-spacing: -0.01em; line-height: 1; margin: 0; white-space: nowrap; }
   .stack-side .idx { font-size: 7px; }
@@ -214,7 +214,26 @@
   .sc-t { position: absolute; top: 16px; right: 14px; z-index: 1; color: #fff; font-size: calc(clamp(28px, calc(3.2vw - 2px), 44px) - 12px); font-weight: 400; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
   .sc-t .idx { font-size: 7px; color: #fff; }
   .sc.hov .sc-t { opacity: 1; }
+  /* Folders / Gallery switch: on the right, on the same middle line as the title (desktop); at the bottom of the
+     screen on phones */
+  .stack-side.r { right: var(--pad-r); height: var(--st); display: flex; align-items: center; gap: 24px; pointer-events: auto; }
+  .cview button { font-family: var(--mono); font-size: var(--side-fs); text-transform: uppercase; letter-spacing: .01em; line-height: 1; color: var(--muted); transition: color .2s ease; }
+  .cview button:hover, .cview button[aria-pressed="true"] { color: var(--ink); }
+  /* gallery: the collection cards in one column, the page scrolls as usual; the first card's top sits on the title's
+     top line (the middle of the screen) and the title and the switch stay on that line while the cards go by */
+  .cgal { display: none; flex-direction: column; align-items: center; gap: var(--gap); padding: calc(50svh - var(--st) / 2) var(--gap) 0; }
+  .cgal .card { width: min(38vw, 640px); }
+  #collections[data-mode="gallery"] { height: auto; overflow: visible; }
+  #collections[data-mode="gallery"] .cstack { display: none; }
+  #collections[data-mode="gallery"] .cgal { display: flex; }
+  #collections[data-mode="gallery"] .stack-side { position: sticky; top: calc(50svh - var(--st) / 2); left: auto; right: auto; width: max-content; }
+  #collections[data-mode="gallery"] .stack-side.l { height: 0; margin-left: var(--pad-l); }
+  #collections[data-mode="gallery"] .stack-side.r { margin: 0 var(--pad-r) calc(-1 * var(--st)) auto; }   /* takes no room in the column */
   @media (max-width: 760px) {
+    #collections .stack-side.r, #collections[data-mode="gallery"] .stack-side.r { position: fixed; z-index: 31; top: auto; right: auto; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); height: auto; margin: 0;
+      transform: translateX(-50%); padding: 11px 18px; gap: 22px;
+      background: color-mix(in srgb, var(--paper) 85%, transparent); -webkit-backdrop-filter: blur(12px) saturate(130%); backdrop-filter: blur(12px) saturate(130%); }
+    .cgal .card { width: 100%; }
     .stack-side.l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* phones: no room for the title (kept for screen readers) */
   }
 
@@ -474,6 +493,8 @@
     <h1>All Collections<span class="idx">[1]</span></h1>
     <p class="caps">Film Random Access Memory</p>
   </div>
+  <div class="stack-side r cview" role="group" aria-label="Collections view"><button type="button" data-cmode="folders" aria-pressed="true">Folders</button><button type="button" data-cmode="gallery" aria-pressed="false">Gallery</button></div>
+  <div class="cgal" id="cgal"></div>
 </main>
 
 <!-- ============ PRINTS ============ -->
@@ -671,6 +692,7 @@
     const count = Math.round((P.NEAR - P.FAR) / P.GAP), LEN = count * P.GAP, N = COLLECTIONS.length;
     let k = 1, pos = 0, target = 0, last = 0, raf = 0, on = false, shown;
     let mx = -1, my = -1, inside = false, drag = null;
+    let picked = null;   // touch screens (no hover): the tapped cover turns like a hovered one; a second tap opens it
     const cards = [];
     if (N) for (let i = 0; i < count; i++) {
       const el = document.createElement('a');
@@ -697,13 +719,14 @@
       world.style.transform = `scale3d(${fit},${fit},${fit}) rotateX(${-P.ANGLE}deg)`;
       cards.forEach(c => Object.assign(c.el.style, { width: P.W * k + 'px', height: P.H * k + 'px', marginLeft: -P.W * k / 2 + 'px', marginTop: -P.H * k / 2 + 'px' }));
     }
+    const touchOnly = !matchMedia('(hover: hover)').matches;
     const cardAt = (x, y) => { const hit = document.elementFromPoint(x, y), el = hit && hit.closest('.sc'); return el ? cards.find(c => c.el === el) : null; };
 
     stage.addEventListener('pointermove', e => {
       mx = e.clientX; my = e.clientY; inside = true;
       if (!drag) return;
       const dy = e.clientY - drag.y; drag.y = e.clientY; drag.moved += Math.abs(dy);
-      if (drag.moved > 6) stage.classList.add('dragging');
+      if (drag.moved > 6) { stage.classList.add('dragging'); picked = null; }
       target -= dy * 1.6 / k;
     });
     stage.addEventListener('pointerleave', () => { inside = false; });
@@ -713,7 +736,11 @@
       stage.classList.remove('dragging');
       const d = drag; drag = null;
       if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
-      if (d && d.moved < 6) { const c = cardAt(e.clientX, e.clientY); if (c) location.hash = c.el.getAttribute('href'); }
+      if (d && d.moved < 6) {
+        const c = cardAt(e.clientX, e.clientY);
+        if (e.pointerType === 'mouse' || (c && c === picked)) { if (c) location.hash = c.el.getAttribute('href'); }
+        else picked = c;   // first tap: open the cover out of the stack (a tap beside the covers closes it again)
+      }
     });
     stage.addEventListener('pointercancel', () => { drag = null; stage.classList.remove('dragging'); });
     // pointer clicks are handled above (a drag must not open a cover); the keyboard still follows the links
@@ -731,11 +758,12 @@
       if (!on) return;
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       pos += (target - pos) * (1 - Math.pow(1 - P.DAMP, dt * 60));
-      const hovered = inside && !drag ? cardAt(mx, my) : null;
+      const hovered = picked || (inside && !drag && !touchOnly ? cardAt(mx, my) : null);
       const ease = 1 - Math.exp(-P.HOVER * dt);
       for (const c of cards) {                       // each cover's place in the endless row
         const raw = c.index * P.GAP + pos, lap = Math.floor(raw / LEN), m = c.index - lap * count;
         c.u = raw - lap * LEN;                       // 0 = far end, LEN = near end
+        if (m !== c.m && c === picked) picked = null;
         if (m !== c.m) { setName(c, COLLECTIONS[(((count - 1 - m) % N) + N) % N]); if (c.lap !== null) { c.turn = 0; c.off = 0; } }   // wrapped round, out of sight
         c.lap = lap; c.m = m;
       }
@@ -755,10 +783,31 @@
         if (v === on || !cards.length) return;
         on = v;
         if (on) { layout(); last = performance.now(); raf = requestAnimationFrame(frame); }
-        else { cancelAnimationFrame(raf); inside = false; drag = null; showHover(null); }
+        else { cancelAnimationFrame(raf); inside = false; drag = null; picked = null; showHover(null); }
       },
     };
   })();
+
+  /* ---------- all collections: Folders (the cover stack) or Gallery (the collection cards, one column) ---------- */
+  const collMain = document.getElementById('collections'), cgal = document.getElementById('cgal');
+  let cmode = 'folders';
+  try { if (sessionStorage.getItem('cmode') === 'gallery') cmode = 'gallery'; } catch (_) {}
+  function buildGallery() {
+    if (cgal.childElementCount) return;
+    cgal.innerHTML = COLLECTIONS.map(card).join('');   // the same cards as under a collection page: cover, title, number
+  }
+  function applyCmode() {
+    collMain.dataset.mode = cmode; document.body.dataset.cmode = cmode;
+    document.querySelectorAll('.cview [data-cmode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cmode === cmode));
+    if (cmode === 'gallery') buildGallery();
+    stack.active(document.body.dataset.view === 'collections' && cmode === 'folders');
+  }
+  document.querySelector('.cview').addEventListener('click', e => {
+    const b = e.target.closest('[data-cmode]'); if (!b || b.dataset.cmode === cmode) return;
+    cmode = b.dataset.cmode;
+    try { sessionStorage.setItem('cmode', cmode); } catch (_) {}
+    applyCmode(); smooth.top();
+  });
 
   /* ---------- collection page: every photo of the collection ---------- */
   /* horizontal pair → horizontal full width → vertical pair, repeating */
@@ -921,7 +970,7 @@
     const proj = h.startsWith('w/') && WORK.find(w => w.slug === h.slice(2) && workPhotos(w).length);
     if (proj) view = 'project';
     body.dataset.view = view;
-    stack.active(view === 'collections');
+    applyCmode();
     renderTheme();
     ['home', 'collection', 'project', 'prints', ...PAGES].forEach(id => document.getElementById(id).hidden = id !== view);
     if (view === 'collection') showCollection(bySlug[h.slice(2)]);    // after un-hiding, so the photos load straight away
@@ -1001,7 +1050,7 @@
 
   /* ---------- smooth scrolling: a recreation of Framer's "Next Smooth Scroll" component (Lenis), without its progress
      bar. Same settings and the same behaviour as the component:
-     · duration = intensity ÷ 10 seconds, with the chosen easing; wheel and trackpad glide, touch stays native
+     · duration = intensity ÷ 10 seconds, with the chosen easing; wheel, trackpad and touch all glide
      · native scrolling below DISABLE_BELOW px, under "reduce motion" (followed live), or if Lenis failed to load
      · inner scroll boxes (the lightbox strip) and anything matching NATIVE_AREAS keep their own scrolling
      · the glide pauses while the page is locked (lightbox open, opening sequence, menu open: overflow hidden on <html>)
@@ -1011,7 +1060,9 @@
     easing: 'default',         // default · gentle · linear · snappy
     wheelMultiplier: 1,
     touchMultiplier: 1,
-    smoothTouch: false,        // true = touch screens glide too
+    smoothTouch: true,         // true = touch screens glide too (phones, tablets)
+    touchLerp: 0.075,          // touch glide: lower = longer, softer follow (Lenis default 0.075)
+    touchInertia: 1.7,         // how far a flick carries after the finger lifts (Lenis default 1.7)
     DISABLE_BELOW: 0,          // px; 0 = never
     NATIVE_AREAS: '.lb, .nav', // CSS selectors that keep the browser's own scrolling
   };
@@ -1044,6 +1095,7 @@
           easing: EASINGS[SMOOTH.easing] || EASINGS.default,
           orientation: 'vertical', gestureOrientation: 'vertical',
           smoothWheel: true, syncTouch: SMOOTH.smoothTouch,
+          syncTouchLerp: SMOOTH.touchLerp, touchInertiaExponent: SMOOTH.touchInertia,
           wheelMultiplier: SMOOTH.wheelMultiplier, touchMultiplier: SMOOTH.touchMultiplier,
           allowNestedScroll: true,     // a scrollable box under the pointer scrolls itself
           prevent: preventInside,
