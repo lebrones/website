@@ -161,7 +161,9 @@
   .slide-track { position: absolute; z-index: 2; left: 0; right: 0; top: -100vh; bottom: -100vh; top: -100lvh; bottom: -100lvh; pointer-events: none; }
   .slide-text { position: sticky; top: 0; height: 100vh; height: 100svh;
     display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-content: center; align-items: start; column-gap: 32px;
-    padding: 0 var(--pad-r) 0 var(--pad-l); color: #fff; }
+    padding: 0 var(--pad-r) 0 var(--pad-l); color: #fff;
+    transform: translateZ(0); will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; }   /* own layer: Safari keeps the
+       pinned band in step with the page while the smooth (touch) scrolling moves it, instead of dropping it for a frame at a cover's edge */
   .reel-col { min-width: 0; white-space: nowrap; }
   /* the three texts line up along the top of their capital letters (the [n] counter is not counted) */
   .reel-col, .reel-col .caps { text-box: trim-both cap alphabetic; }
