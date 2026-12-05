@@ -127,14 +127,17 @@
     display: flex !important; flex-direction: column; align-items: flex-end;
     position: fixed; top: var(--top-h, 64px); left: 0; width: 100vw;
     height: calc(100svh - var(--top-h, 64px)); z-index: 29;
-    background: #fff; padding: 24px var(--pad-r); gap: 18px;
+    background: rgb(255 255 255 / 85%); padding: 24px var(--pad-r); gap: 18px;
+    -webkit-backdrop-filter: blur(12px) saturate(130%); backdrop-filter: blur(12px) saturate(130%);   /* the top bar's frosted white */
   }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .nav.open { background: #fff; } }
   .nav.open a { font-size: 24px; }
   .nav .idx { display: none; }   /* the [n] counters in the phone menu only */
   .nav.open .idx { display: inline; }
   .nav.open .idx { margin-left: .9em; color: #8a8a8a; }
-  /* the phone menu is always white, whatever the theme; the top bar above it turns white with it */
-  .top:has(.nav.open) { background: #fff; color: #111; }
+  /* the phone menu is always frosted white, whatever the theme; the top bar above it turns frosted white with it */
+  .top:has(.nav.open) { color: #111; }
+  .top:has(.nav.open)::before { display: block !important; background: rgb(255 255 255 / 85%); }
   .top:has(.nav.open) :is(.brand, .nav-toggle) { color: #bbb; }   /* logo and menu icon go light grey while the menu is open */
   .nav.open a:hover { color: #111 !important; }
 
@@ -230,9 +233,14 @@
   #collections[data-mode="gallery"] .stack-side.l { height: 0; margin-left: var(--pad-l); }
   #collections[data-mode="gallery"] .stack-side.r { margin: 0 var(--pad-r) calc(-1 * var(--st)) auto; }   /* takes no room in the column */
   @media (max-width: 760px) {
-    #collections .stack-side.r, #collections[data-mode="gallery"] .stack-side.r { position: fixed; z-index: 31; top: auto; right: auto; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); height: auto; margin: 0;
-      transform: translateX(-50%); padding: 11px 18px; gap: 22px;
-      background: color-mix(in srgb, var(--paper) 85%, transparent); -webkit-backdrop-filter: blur(12px) saturate(130%); backdrop-filter: blur(12px) saturate(130%); }
+    /* phones: the switch is a full-width bar at the bottom with the top bar's frosted background (spaced like the top
+       bar, mirrored); on this page the top bar itself has no background */
+    #collections .stack-side.r, #collections[data-mode="gallery"] .stack-side.r { position: fixed; z-index: 31; top: auto; left: 0; right: 0; bottom: 0; width: auto; height: auto; margin: 0;
+      justify-content: center; gap: 22px; padding: var(--nav-pad) var(--pad-r) max(var(--nav-pad), env(safe-area-inset-bottom, 0px)) var(--pad-l);
+      background: color-mix(in srgb, var(--paper) 85%, transparent); -webkit-backdrop-filter: blur(12px) saturate(130%); backdrop-filter: blur(12px) saturate(130%);
+      transition: background-color .35s ease; }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #collections .stack-side.r { background: var(--paper); } }
+    body[data-view="collections"] .top::before { display: none; }
     .cgal .card { width: 100%; }
     .stack-side.l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* phones: no room for the title (kept for screen readers) */
   }
@@ -683,7 +691,7 @@
       W: 400, H: 300,       // cover size
       GAP: 100,             // distance between covers
       FAR: -1700, NEAR: 500,// where covers enter (just above the top of the screen) and leave (just below the bottom)
-      WHEEL: -0.55,         // units per wheel pixel (negative: wheel down sends the covers away)
+      WHEEL: 0.55,          // units per wheel pixel (positive: wheel down brings the covers closer)
       DAMP: 0.05,           // share of the way to the target covered each 60fps frame
       SPREAD: 130,          // room made behind the hovered cover...
       SPREAD_FRONT: 330,    // ...and in front of it, so it has clear space below
@@ -727,7 +735,7 @@
       if (!drag) return;
       const dy = e.clientY - drag.y; drag.y = e.clientY; drag.moved += Math.abs(dy);
       if (drag.moved > 6) { stage.classList.add('dragging'); picked = null; }
-      target -= dy * 1.6 / k;
+      target += dy * 1.6 / k;   // the covers follow the finger: dragging down brings them closer
     });
     stage.addEventListener('pointerleave', () => { inside = false; });
     stage.addEventListener('wheel', e => { e.preventDefault(); target += e.deltaY * P.WHEEL; }, { passive: false });
