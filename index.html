@@ -140,6 +140,13 @@
   .top:has(.nav.open)::before { display: block !important; background: rgb(255 255 255 / 85%); }
   .top:has(.nav.open) :is(.brand, .nav-toggle) { color: #bbb; }   /* logo and menu icon go light grey while the menu is open */
   .nav.open a:hover { color: #111 !important; }
+  /* home page: the same, in frosted black */
+  body[data-view="home"] .nav.open { background: rgb(0 0 0 / 85%); color: #f2f2f2; }
+  body[data-view="home"] .top:has(.nav.open) { color: #f2f2f2; }
+  body[data-view="home"] .top:has(.nav.open)::before { background: rgb(0 0 0 / 85%); }
+  body[data-view="home"] .top:has(.nav.open) :is(.brand, .nav-toggle) { color: #555; }
+  body[data-view="home"] .nav.open a:hover { color: #fff !important; }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { body[data-view="home"] .nav.open { background: #000; } }
 
   /* ---------- home: every collection cover full screen, one under the other, native scrolling (as on the reference
      site). Each cover carries its own text band (caption · title · film), pinned to the screen with position: sticky
@@ -220,7 +227,7 @@
   /* Folders / Gallery switch: on the right, on the same middle line as the title (desktop); at the bottom of the
      screen on phones */
   .stack-side.r { right: var(--pad-r); height: var(--st); display: flex; align-items: center; gap: 24px; pointer-events: auto; }
-  .cview button { font-family: var(--mono); font-size: var(--side-fs); text-transform: uppercase; letter-spacing: .01em; line-height: 1; color: var(--muted); transition: color .2s ease; }
+  .cview button { font-family: var(--mono); font-size: calc(var(--side-fs) - 2px); text-transform: uppercase; letter-spacing: .01em; line-height: 1; color: var(--muted); transition: color .2s ease; }
   .cview button:hover, .cview button[aria-pressed="true"] { color: var(--ink); }
   /* gallery: the collection cards in one column, the page scrolls as usual; the first card's top sits on the title's
      top line (the middle of the screen) and the title and the switch stay on that line while the cards go by */
@@ -260,7 +267,7 @@
   .cards.dense, .panels.dense { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .cards.dense .card .label { font-size: clamp(16px, 1.3vw, 22px); }
   .photos.dense .row > figure { flex: var(--r) 1 0 !important; width: auto !important; }
-  .card .label { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; font-size: clamp(20px, 2vw, 30px); font-weight: 400; letter-spacing: -0.01em; line-height: 1; }
+  .card .label { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; font-size: clamp(22px, calc(2vw + 2px), 32px); font-weight: 400; letter-spacing: -0.01em; line-height: 1; }
   .card .label > span { display: inline-block; position: relative; }
   /* centre the name itself; the ( n ) counter hangs off its right edge */
   .card .label .idx { position: absolute; left: 100%; top: -.15em; margin-left: .7em; }
@@ -412,7 +419,7 @@
     .reel-col.c .idx { position: static; display: inline-block; line-height: 1; margin-left: .6em; vertical-align: calc(var(--tfs) * .711 - 8.5px); }   /* raised so the top of its brackets meets the top of the title's capitals */
     .cards, .panels { grid-template-columns: 1fr; }
     .card { aspect-ratio: 3 / 4; }
-    .card .label { font-size: 22px; }
+    .card .label { font-size: 24px; }
     .cards.dense, .panels.dense { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cards.dense .card .label { font-size: 17px; }
     .photos.dense .row { flex-direction: row; }
