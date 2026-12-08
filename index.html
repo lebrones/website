@@ -453,30 +453,26 @@
   .foot-links a:hover svg { transform: translate(3px, -3px); }
   .foot-links a:hover .t { color: var(--muted); }
   /* bottom band of every page, always white with black text whatever the theme: the wordmark, then the info block */
-  .foot-band { --paper: #fff; --ink: #111; --muted: #6f6f6f; --line: #dcdcdc; --wordmark: #d4d4d4;
-    background: var(--paper); color: var(--ink); padding: clamp(24px, 3vw, 48px) 0 max(24px, env(safe-area-inset-bottom, 0px)); }
+  .foot-band { --paper: #fff; --ink: #111; --muted: #6f6f6f; --line: #dcdcdc; --wordmark: #e6e6e6;
+    background: var(--paper); color: var(--ink); padding: clamp(56px, 7vw, 120px) 0 max(24px, env(safe-area-inset-bottom, 0px)); }
   /* on the home page (always the dark theme) the band is black, the wordmark as faint on black as it is on white */
   body[data-view="home"] .foot-band { --paper: #000; --ink: #f2f2f2; --muted: #8a8a8a; --line: #2e2e2e; --wordmark: #2a2a2a; }
   /* info block under the wordmark: the same grid as the link rows above (and the same edges), so the link columns
      start exactly where the row titles start */
-  .foot-info { max-width: var(--maxw); margin: clamp(48px, 5vw, 80px) auto 0; padding: 0 var(--edge-r) 0 var(--edge-l);
+  .foot-info { max-width: var(--maxw); margin: clamp(16px, 2vw, 32px) auto 0; padding: 0 var(--edge-r) 0 var(--edge-l);
     display: grid; grid-template-columns: 1fr 1fr 13px; column-gap: 16px; row-gap: 40px; align-items: start; }
   .fi-title p { margin: 0; }
   .fi-title p + p { margin-top: 8px; }
-  .fi-cols { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 16px; }
-  .fi-col > .caps { margin-bottom: 18px; }
-  .fi-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
   .foot-info a { font-family: var(--mono); font-size: 14px; text-transform: uppercase; letter-spacing: .02em; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: color .2s ease; }
   .foot-info a svg { transition: transform .25s ease; }
   .foot-info a:hover { color: var(--muted); }
   .foot-info a:hover svg { transform: translate(2px, -2px); }
-  .fi-base { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; margin-top: clamp(16px, 3vw, 48px); }
+  .fi-base { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; }
   .fi-base a { font-size: inherit; color: var(--muted); }
   .fi-base a:hover { color: var(--ink); }
   @media (max-width: 760px) {
     /* phones: the row titles sit at the left edge, so everything here does too */
     .foot-info { grid-template-columns: 1fr; }
-    .fi-cols { grid-column: 1; grid-template-columns: repeat(3, auto); justify-content: space-between; }
     .foot-info a { font-size: 13px; }
   }
   /* the full logo (assets/logo/logo-full.svg) as a stencil across the page width: grey, or the photos showing through */
@@ -736,37 +732,17 @@
     -->
     <li><a href="#work"><span class="caps">Work work work</span><span class="t">Work<span class="idx">[2]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
     <li><a href="#contact"><span class="caps">Reach out</span><span class="t">Contact<span class="idx">[3]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+    <li><a href="https://www.instagram.com/bonniroll/" target="_blank" rel="noopener"><span class="caps">Follow along</span><span class="t">Instagram<span class="idx">[4]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
   </ul>
   <div class="foot-band">
   <div class="wordmark" aria-hidden="true"></div>
   <div class="foot-info">
+    <!-- hidden for now:
     <div class="fi-title caps">
       <p>Alberto Bonino<br>Photography Archive</p>
       <p>Berlin Based</p>
     </div>
-    <div class="fi-cols">
-      <div class="fi-col">
-        <p class="caps">[Pages]</p>
-        <ul>
-          <li><a href="#collections">Collections<svg width="8" height="8" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
-          <li><a href="#work">Work<svg width="8" height="8" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
-          <li><a href="#contact">Contact<svg width="8" height="8" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
-        </ul>
-      </div>
-      <div class="fi-col">
-        <p class="caps">[Social]</p>
-        <ul>
-          <li><a href="https://www.instagram.com/bonniroll/" target="_blank" rel="noopener">Instagram<svg width="8" height="8" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
-        </ul>
-      </div>
-      <div class="fi-col">
-        <p class="caps">[Contact me]</p>
-        <ul>
-          <li><a href="mailto:a.albertobonino@gmail.com">Email<svg width="8" height="8" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
-          <li><a href="#contact">Commissions<svg width="8" height="8" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
-        </ul>
-      </div>
-    </div>
+    -->
     <div class="fi-base caps">
       <span>&copy; 2026 Alberto Bonino</span>
       <a href="#top" data-top>Back to top<svg width="8" height="8" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a>
