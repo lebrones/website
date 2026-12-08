@@ -212,8 +212,13 @@
   #collections { --st: clamp(28px, calc(3.2vw - 2px), 44px); position: relative; height: 100vh; height: 100svh; overflow: hidden; }
   .cstack { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
   .stack-world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
-  .sc { position: absolute; left: 0; top: 0; display: block; background: var(--empty); backface-visibility: hidden; overflow: hidden; visibility: hidden; cursor: default; }
+  /* each cover is a folder: one sheet cut with a tab along its top edge, the cover photo filling all of it (tab
+     included), the collection's name in the tab. --th / --tw: the tab's height and width (set by the script, the width
+     to fit the name); --o: its fade at the far end */
+  .sc { position: absolute; left: 0; top: 0; display: block; visibility: hidden; cursor: default; --th: 24px; --tw: 120px; --o: 1; }
   .sc.ready { visibility: visible; }   /* once its cover is decoded */
+  .sc-f { position: absolute; left: 0; right: 0; bottom: 0; top: calc(-1 * var(--th)); display: block; background: var(--empty); overflow: hidden; opacity: var(--o);
+    clip-path: polygon(0 3px, 3px 0, var(--tw) 0, calc(var(--tw) + var(--th) * .7) var(--th), calc(100% - 3px) var(--th), 100% calc(var(--th) + 3px), 100% 100%, 0 100%); }
   .sc img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none; }
   .cstack.dragging, .cstack.dragging .sc { cursor: grabbing; }
   /* both titles sit exactly on the screen's middle line; the small texts hang below them */
@@ -223,35 +228,129 @@
   .stack-side .idx { font-size: 7px; }
   .stack-side .caps { margin-top: 14px; white-space: nowrap; }
   /* the hovered cover's name, in its top right corner, 12px smaller than the page title */
-  .sc-t { position: absolute; top: 16px; right: 14px; z-index: 1; color: #fff; font-size: calc(clamp(28px, calc(3.2vw - 2px), 44px) - 12px); font-weight: 400; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
-  .sc-t .idx { font-size: 7px; color: #fff; }
-  .sc.hov .sc-t { opacity: 1; }
+  .sc-t { position: absolute; top: 0; left: calc(var(--th) * .45); height: var(--th); display: flex; align-items: center; z-index: 1; color: #fff; font-size: var(--tfs, 13px); font-weight: 400; letter-spacing: -0.005em; line-height: 1; white-space: nowrap; pointer-events: none; text-shadow: 0 0 10px rgb(0 0 0 / 35%); }
+  .sc-t .idx { font-size: 7px; color: #fff; margin-left: 2px; align-self: flex-start; margin-top: calc(var(--th) * .28); }
   /* Folders / Gallery switch: on the right, on the same middle line as the title (desktop); at the bottom of the
      screen on phones */
   .stack-side.r { right: var(--pad-r); height: var(--st); display: flex; align-items: center; gap: 24px; pointer-events: auto; }
   .cview button { font-family: var(--mono); font-size: calc(var(--side-fs) - 2px); text-transform: uppercase; letter-spacing: .01em; line-height: 1; color: var(--muted); transition: color .2s ease; }
   .cview button:hover, .cview button[aria-pressed="true"] { color: var(--ink); }
+  /* shelf: the collections standing side by side like records on a curved shelf, only their spines showing; moving
+     the shelf (wheel, trackpad or drag) leans them over so their covers show, faster = further. The hovered (or
+     tapped) one is pulled out and turned to face the viewer. Spine colour = the cover's average colour; every book
+     has the same size and spine. The covers carry the same type as the gallery's. Title and switch sit above the shelf here. */
+  .cshelf { position: absolute; inset: 0; overflow: hidden; touch-action: none; display: none; cursor: grab; }
+  .cshelf.dragging, .cshelf.dragging .sh { cursor: grabbing; }
+  .shelf-world { position: absolute; left: 50%; top: calc(50% + var(--shelf-dy, 0px)); width: 0; height: 0; transform-style: preserve-3d; }
+  .sh { position: absolute; left: 0; top: 0; transform-style: preserve-3d; display: block; color: inherit; text-decoration: none; cursor: pointer; }
+  .sh > span { position: absolute; top: 0; left: 0; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+  .sh-sp { display: flex !important; flex-direction: column; align-items: center; justify-content: space-between; padding: 12px 0 10px; box-sizing: border-box; background: var(--c, #ddd); color: var(--ink, var(--tc, #111));
+    box-shadow: inset 1px 0 0 rgb(255 255 255 / 12%), inset -1px 0 0 rgb(0 0 0 / 14%); }
+  .sh-sp b { writing-mode: vertical-rl; font-weight: 500; font-size: var(--sh-fs, 13px); letter-spacing: -0.005em; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 72%; }
+  .sh-sp b, .gb-sp b { color: #fff; }   /* spine title: white, as the cover's title */
+  .sh-sp b .idx, .gb-sp b .idx { font-size: 7px; color: inherit; margin-left: 0; top: 0; }   /* spine: the number and small text in the title's colour, two spaces after the title (in the markup) */
+  .sh-sp i { writing-mode: vertical-rl; font-style: normal; font-family: var(--mono); font-size: 8px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+  .sh-fc { background: var(--c, #ddd); }
+  /* the cover photo carried round onto the spine: mirrored at the corner, so the spine continues the edge it meets */
+  .sh-wr { position: absolute; top: 0; left: 0; height: 100%; background: center / cover no-repeat; transform: scaleX(-1); pointer-events: none; }
+  .sh-sp b, .sh-sp i { position: relative; }
+  /* book textures (generated in the script): a cloth weave on the spine, a paper grain on the covers, and a soft hinge
+     shadow where the cover meets the spine */
+  .sh-tx { position: absolute; inset: 0; pointer-events: none; }
+  .sh-sp .sh-tx { background-image: var(--sh-cloth); background-size: 48px; mix-blend-mode: soft-light; opacity: .85; }
+  .sh-fc .sh-tx { background-image: var(--sh-grain); background-size: 160px; mix-blend-mode: overlay; opacity: .45; }
+  .sh-fc .sh-tx::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%), inset 0 1px 0 rgb(255 255 255 / 18%); }
+  .sh-fc.r .sh-tx::before, .sh-fc.l .sh-tx::before { content: ""; position: absolute; top: 0; bottom: 0; width: 7%; mix-blend-mode: multiply; }
+  .sh-fc.r .sh-tx::before { left: 0; background: linear-gradient(to right, rgb(0 0 0 / 22%), rgb(255 255 255 / 10%) 45%, transparent); }
+  .sh-fc.l .sh-tx::before { right: 0; background: linear-gradient(to left, rgb(0 0 0 / 22%), rgb(255 255 255 / 10%) 45%, transparent); }
+  .sh > .sh-gr { background: radial-gradient(closest-side, rgb(0 0 0 / 22%), rgb(0 0 0 / 8%) 60%, transparent); backface-visibility: visible; -webkit-backface-visibility: visible; pointer-events: none; }
+  .cshelf.hot, .cshelf.hot .sh { cursor: pointer; }
+  .sh-view { position: absolute; left: 0; top: 0; z-index: 5000; pointer-events: none; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .02em;
+    white-space: nowrap; color: #fff; line-height: 1; opacity: 0; transition: opacity .2s ease; will-change: transform; }
+  .cshelf.hot .sh-view { opacity: 1; }
+  /* the books either side of the middle: covers a little dimmer, so the eye goes to the middle one */
+  .sh-fc img { filter: brightness(.84); transition: filter .35s ease; }
+  .sh.mid .sh-fc img { filter: none; }
+  .sh-fc img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+  .sh-sh { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }   /* shading as a side turns away from the light */
+  #collections[data-mode="shelf"] .cstack { display: none; }
+  #collections[data-mode="shelf"] .cshelf { display: block; }
+  #collections[data-mode="shelf"] .stack-side { top: calc(50% + var(--shelf-dy, 0px) - var(--shelf-h, 60vh) / 2 - var(--st) - clamp(48px, 7vh, 80px)); }
+  /* shelf, on wider screens: the Shelf / Gallery switch sits centred below the books, the page title above them, its
+     left edge in line with the switch's (--cv-l, measured by the script) */
+  @media (min-width: 761px) {
+    #collections[data-mode="shelf"] .stack-side.l { left: var(--cv-l, 50%); }
+    #collections[data-mode="shelf"] .stack-side.r { right: auto; left: 50%; transform: translateX(-50%);
+      top: calc(50% + var(--shelf-dy, 0px) + var(--shelf-h, 60vh) / 2 + clamp(32px, 5vh, 56px)); }
+  }
   /* gallery: the collection cards in one column, the page scrolls as usual; the first card's top sits on the title's
      top line (the middle of the screen) and the title and the switch stay on that line while the cards go by */
   .cgal { display: none; flex-direction: column; align-items: center; gap: var(--gap); padding: calc(50svh - var(--st) / 2) var(--gap) 0; }
   .cgal .card { width: min(38vw, 640px); }
+  /* gallery as books: one column of the shelf's books, each turned mostly to its spine, swinging open towards the
+     viewer as it comes up to the middle of the screen (angles set by the script) */
+  .gb { position: relative; display: block; width: var(--gw); height: var(--gh); perspective: calc(var(--gw) * 4); color: inherit; text-decoration: none; }
+  .gb-box { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+  .gb-box > span { position: absolute; top: 0; display: block; height: 100%; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .gb-cv { left: 0; width: 100%; background: var(--c, #ddd); transform: translateZ(calc(var(--gt) / 2)); }
+  .gb-cv img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .gb-cv .sh-tx { background-image: var(--sh-grain); background-size: 160px; mix-blend-mode: overlay; opacity: .45; }
+  /* hinge: a soft shade along the spine and the pressed groove a little in from it, as on a cased hardback */
+  .gb-cv .sh-tx::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 7%; mix-blend-mode: multiply;
+    background: linear-gradient(to right, rgb(0 0 0 / 22%), rgb(255 255 255 / 10%) 30%, transparent 46%, rgb(0 0 0 / 30%) 50%, rgb(255 255 255 / 25%) 56%, transparent 64%); }
+  /* the cover's type (gallery and shelf books alike), laid out as on the 3D books (book3d.html), in shares of the
+     cover's height --ch: the studio top left and the collection number top right, small; the collection's name near
+     the foot with its tone and photo count under it; white, over a soft shade at the top and the foot */
+  .gb-cv { --ch: var(--gh); }
+  .sh-fc { --ch: var(--sh-h, 400px); }
+  .sh-fc :is(.cv, .cv-veil) { opacity: 0; transition: opacity .3s ease; }   /* shelf: only the middle book shows its cover type */
+  .sh.mid .sh-fc :is(.cv, .cv-veil) { opacity: 1; }
+  .cv-veil { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to top, rgb(0 0 0 / 34%), transparent 45%), linear-gradient(to bottom, rgb(0 0 0 / 20%), transparent 22%); }
+  .cv-ty { position: absolute; left: 8%; right: 6%; bottom: 9.4%; color: #fff; pointer-events: none; }
+  .cv-ty b { display: block; font-weight: 500; font-size: calc(var(--ch) * .085); letter-spacing: 0; line-height: 1; white-space: nowrap; }
+  .cv-ty i, .cv-by, .cv-no { font-style: normal; font-weight: 400; font-family: var(--mono); font-size: max(6px, calc(var(--ch) * .023)); text-transform: uppercase; letter-spacing: 0; line-height: 1; opacity: .88; }
+  .cv-ty i { display: block; margin-top: calc(var(--ch) * .012); }
+  .cv-by, .cv-no { position: absolute; top: 7.5%; color: #fff; pointer-events: none; white-space: nowrap; }
+  .cv-by { left: 8%; }
+  .cv-no { right: 6%; }
+  .gb-cv .sh-tx::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%), inset 0 1px 0 rgb(255 255 255 / 18%); }
+  .gb-sp { left: 50%; width: var(--gt); margin-left: calc(var(--gt) / -2); background: var(--c, #ddd); color: var(--ink, var(--tc, #111));
+    display: flex !important; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px 0 12px; box-sizing: border-box;
+    transform: translateX(calc(var(--gw) / -2)) rotateY(-90deg); }
+  .gb-sp .sh-wr { width: var(--gw); left: calc(var(--gt) - var(--gw)); }
+  .gb-cv :is(.cv-ty, .cv-by, .cv-no) { z-index: 1; }
+  .gb-sp .sh-tx { background-image: var(--sh-cloth); background-size: 48px; mix-blend-mode: soft-light; opacity: .85; }
+  .gb-sp b { position: relative; writing-mode: vertical-rl; font-weight: 500; font-size: var(--sh-fs, 13px); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 72%; }
+  .gb-sp i { position: relative; writing-mode: vertical-rl; font-style: normal; font-family: var(--mono); font-size: 8px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+  .gb-sp .gb-shade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+  .cgal { --gw: min(46vw, 620px); --gh: calc(var(--gw) * .76); --gt: calc(var(--gh) * .062); }   /* books a little wider than tall */
+  /* the first book starts in the middle of the screen, the last can reach it */
+  #collections[data-mode="gallery"] .cgal { gap: calc(var(--gh) * .25); padding-top: max(calc(var(--gh) * .25), calc(50svh - var(--gh) * 1.75)); padding-bottom: calc(50svh - var(--gh) / 2); }
   #collections[data-mode="gallery"] { height: auto; overflow: visible; }
-  #collections[data-mode="gallery"] .cstack { display: none; }
+  #collections[data-mode="gallery"] .cstack, #collections[data-mode="shelf"] .cstack { display: none; }
   #collections[data-mode="gallery"] .cgal { display: flex; }
   #collections[data-mode="gallery"] .stack-side { position: sticky; top: calc(50svh - var(--st) / 2); left: auto; right: auto; width: max-content; }
   #collections[data-mode="gallery"] .stack-side.l { height: 0; margin-left: var(--pad-l); }
   #collections[data-mode="gallery"] .stack-side.r { margin: 0 var(--pad-r) calc(-1 * var(--st)) auto; }   /* takes no room in the column */
   @media (max-width: 760px) {
     /* phones: the switch is a full-width bar at the bottom with the top bar's frosted background (spaced like the top
-       bar, mirrored); on this page the top bar itself has no background */
+       bar, mirrored) */
     #collections .stack-side.r, #collections[data-mode="gallery"] .stack-side.r { position: fixed; z-index: 31; top: auto; left: 0; right: 0; bottom: 0; width: auto; height: auto; margin: 0;
       justify-content: center; gap: 22px; padding: var(--nav-pad) var(--pad-r) max(var(--nav-pad), env(safe-area-inset-bottom, 0px)) var(--pad-l);
       background: color-mix(in srgb, var(--paper) 85%, transparent); -webkit-backdrop-filter: blur(12px) saturate(130%); backdrop-filter: blur(12px) saturate(130%);
       transition: background-color .35s ease; }
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #collections .stack-side.r { background: var(--paper); } }
-    body[data-view="collections"] .top::before { display: none; }
     .cgal .card { width: 100%; }
+    .cgal { --gw: 86vw; }
     .stack-side.l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* phones: no room for the title (kept for screen readers) */
+    /* phones, shelf: the title back, centred, halfway between the top bar (--nav-b, measured by the script) and the
+       books' top; the Shelf / Gallery switch halfway between the books' foot and the bottom of the screen, no bar behind it */
+    #collections[data-mode="shelf"] .stack-side.l { width: auto; height: auto; overflow: visible; clip-path: none; left: 0; right: 0; text-align: center;
+      top: calc((var(--nav-b, 60px) + 50% + var(--shelf-dy, 0px) - var(--shelf-h, 50vh) / 2) / 2); transform: translateY(-50%); }
+    #collections[data-mode="shelf"] .stack-side.l .caps { font-size: 10px; }   /* 3px smaller than elsewhere */
+    #collections[data-mode="shelf"] .stack-side.r { position: absolute; top: calc((50% + var(--shelf-dy, 0px) + var(--shelf-h, 50vh) / 2 + 100%) / 2); bottom: auto;
+      transform: translateY(-50%); padding: 0 var(--pad-r) 0 var(--pad-l); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
 
   /* ---------- collection cards: 16:9 on desktop, 3:4 on phones ---------- */
@@ -355,8 +454,35 @@
   .foot-links svg { justify-self: end; transition: transform .25s ease; }
   .foot-links a:hover svg { transform: translate(3px, -3px); }
   .foot-links a:hover .t { color: var(--muted); }
+  /* bottom band of every page, always white with black text whatever the theme: the wordmark, then the info block */
+  .foot-band { --paper: #fff; --ink: #111; --muted: #6f6f6f; --line: #dcdcdc; --wordmark: #d4d4d4;
+    background: var(--paper); color: var(--ink); padding: clamp(24px, 3vw, 48px) 0 max(24px, env(safe-area-inset-bottom, 0px)); }
+  /* on the home page (always the dark theme) the band is black, the wordmark as faint on black as it is on white */
+  body[data-view="home"] .foot-band { --paper: #000; --ink: #f2f2f2; --muted: #8a8a8a; --line: #2e2e2e; --wordmark: #2a2a2a; }
+  /* info block under the wordmark: the same grid as the link rows above (and the same edges), so the link columns
+     start exactly where the row titles start */
+  .foot-info { max-width: var(--maxw); margin: clamp(48px, 5vw, 80px) auto 0; padding: 0 var(--edge-r) 0 var(--edge-l);
+    display: grid; grid-template-columns: 1fr 1fr 13px; column-gap: 16px; row-gap: 40px; align-items: start; }
+  .fi-title p { margin: 0; }
+  .fi-title p + p { margin-top: 8px; }
+  .fi-cols { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 16px; }
+  .fi-col > .caps { margin-bottom: 18px; }
+  .fi-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .foot-info a { font-family: var(--mono); font-size: 14px; text-transform: uppercase; letter-spacing: .02em; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: color .2s ease; }
+  .foot-info a svg { transition: transform .25s ease; }
+  .foot-info a:hover { color: var(--muted); }
+  .foot-info a:hover svg { transform: translate(2px, -2px); }
+  .fi-base { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; margin-top: clamp(16px, 3vw, 48px); }
+  .fi-base a { font-size: inherit; color: var(--muted); }
+  .fi-base a:hover { color: var(--ink); }
+  @media (max-width: 760px) {
+    /* phones: the row titles sit at the left edge, so everything here does too */
+    .foot-info { grid-template-columns: 1fr; }
+    .fi-cols { grid-column: 1; grid-template-columns: repeat(3, auto); justify-content: space-between; }
+    .foot-info a { font-size: 13px; }
+  }
   /* the full logo (assets/logo/logo-full.svg) as a stencil across the page width: grey, or the photos showing through */
-  .wordmark { width: calc(100% - 2 * var(--gap)); max-width: calc(var(--maxw) - 2 * var(--gap)); aspect-ratio: 907.75 / 159.43; margin: clamp(80px, 9vw, 140px) auto var(--gap);
+  .wordmark { width: calc(100% - 2 * var(--gap)); max-width: calc(var(--maxw) - 2 * var(--gap)); aspect-ratio: 907.75 / 159.43; margin: 0 auto;
     background: var(--wordmark) center / cover no-repeat; transition: background-color .35s ease; user-select: none;
     -webkit-mask: url("assets/logo/logo-full.svg") no-repeat left center / 98.4% auto; mask: url("assets/logo/logo-full.svg") no-repeat left center / 98.4% auto; }
   /* optical balance: the A only touches the left edge with its foot (its slant leaves white above it) while the round
@@ -506,11 +632,12 @@
 <!-- ============ ALL COLLECTIONS (#collections) ============ -->
 <main id="collections" hidden>
   <div class="cstack" id="stack" data-lenis-prevent><div class="stack-world"></div></div>
+  <div class="cshelf" id="shelf" data-lenis-prevent><div class="shelf-world"></div></div>
   <div class="stack-side l">
     <h1>All Collections<span class="idx">[1]</span></h1>
     <p class="caps">Film Random Access Memory</p>
   </div>
-  <div class="stack-side r cview" role="group" aria-label="Collections view"><button type="button" data-cmode="folders" aria-pressed="true">Folders</button><button type="button" data-cmode="gallery" aria-pressed="false">Gallery</button></div>
+  <div class="stack-side r cview" role="group" aria-label="Collections view"><button type="button" data-cmode="shelf" aria-pressed="true">Shelf</button><button type="button" data-cmode="gallery" aria-pressed="false">Gallery</button></div>
   <div class="cgal" id="cgal"></div>
 </main>
 
@@ -612,7 +739,42 @@
     <li><a href="#work"><span class="caps">Work work work</span><span class="t">Work<span class="idx">[2]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
     <li><a href="#contact"><span class="caps">Reach out</span><span class="t">Contact<span class="idx">[3]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
   </ul>
+  <div class="foot-band">
   <div class="wordmark" aria-hidden="true"></div>
+  <div class="foot-info">
+    <div class="fi-title caps">
+      <p>Alberto Bonino<br>Photography Archive</p>
+      <p>Berlin Based</p>
+    </div>
+    <div class="fi-cols">
+      <div class="fi-col">
+        <p class="caps">[Pages]</p>
+        <ul>
+          <li><a href="#collections">Collections<svg width="8" height="8" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+          <li><a href="#work">Work<svg width="8" height="8" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+          <li><a href="#contact">Contact<svg width="8" height="8" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+        </ul>
+      </div>
+      <div class="fi-col">
+        <p class="caps">[Social]</p>
+        <ul>
+          <li><a href="https://www.instagram.com/bonniroll/" target="_blank" rel="noopener">Instagram<svg width="8" height="8" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+        </ul>
+      </div>
+      <div class="fi-col">
+        <p class="caps">[Contact me]</p>
+        <ul>
+          <li><a href="mailto:a.albertobonino@gmail.com">Email<svg width="8" height="8" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+          <li><a href="#contact">Commissions<svg width="8" height="8" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fi-base caps">
+      <span>&copy; 2026 Alberto Bonino</span>
+      <a href="#top" data-top>Back to top<svg width="8" height="8" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a>
+    </div>
+  </div>
+  </div>
 </footer>
 
 <script>
@@ -680,6 +842,9 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // a reload starts from the first cover
   const reel = document.getElementById('reel');
   const toneOf = name => { const p = photosOf(name)[0]; return (p && p.tone === 'color' ? 'Colour ' : 'B&W ') + (DIGITAL.has(name) ? 'digital' : 'film'); };
+  // the type printed on a book's cover (shelf and gallery): studio, collection number, name, tone and photo count
+  const coverType = it => `<span class="cv-by">AB Studio</span><span class="cv-no">${String(it.i + 1).padStart(2, '0')}</span>`
+    + `<span class="cv-ty"><b>${esc(it.name)}</b><i>${esc(toneOf(it.name).split(' ')[0])} · ${it.n} photographs</i></span>`;
   COLLECTIONS.forEach((name, i) => {
     const src = coverSrc(name);
     // desktop: caption · title · film type; phones: title on the left · film type + "collection" on the right
@@ -705,6 +870,9 @@
       SPREAD: 130,          // room made behind the hovered cover...
       SPREAD_FRONT: 330,    // ...and in front of it, so it has clear space below
       HOVER: 7,             // how quickly the hovered cover turns and the stack spreads (per second)
+      WHEEL_STEP: 12,       // wheel pixels that move the focus to the next folder
+      WHEEL_GAP: 220,       // ms of wheel silence that ends a scroll gesture
+      TAB: 26,              // height of the folder's tab
     };
     const count = Math.round((P.NEAR - P.FAR) / P.GAP), LEN = count * P.GAP, N = COLLECTIONS.length;
     let k = 1, pos = 0, target = 0, last = 0, raf = 0, on = false, shown;
@@ -716,8 +884,17 @@
       el.className = 'sc'; el.draggable = false;
       const img = new Image(); img.alt = ''; img.decoding = 'async';
       const t = document.createElement('span'); t.className = 'sc-t'; t.setAttribute('aria-hidden', 'true');
-      el.append(img, t); world.appendChild(el);
+      const f = document.createElement('span'); f.className = 'sc-f';
+      f.append(img, t); el.appendChild(f); world.appendChild(el);
       cards.push({ el, img, t, index: i, name: null, m: null, lap: null, turn: 0, off: 0, u: 0 });
+    }
+    // the tab is cut to fit the name: measured in the tab's type at the current size
+    const meas = document.createElement('canvas').getContext('2d');
+    let tabH = 24, tabFs = 13, cardW = 400;
+    function fitTab(c) {
+      meas.font = `400 ${tabFs}px ${getComputedStyle(document.body).fontFamily}`;
+      const w = meas.measureText(c.name).width + tabFs * 1.4 + tabH * 0.45 + 10;   // name, its [n], padding
+      c.el.style.setProperty('--tw', Math.min(cardW * 0.8, Math.max(cardW * 0.18, w)).toFixed(1) + 'px');
     }
     function setName(c, name) {
       c.name = name;
@@ -726,7 +903,10 @@
       c.el.setAttribute('aria-label', `${name}, collection ${COLLECTIONS.indexOf(name) + 1}`);
       c.t.innerHTML = `${esc(name)}<span class="idx">[${COLLECTIONS.indexOf(name) + 1}]</span>`;
       c.img.src = coverSrc(name);
-      c.img.decode().catch(() => {}).then(() => { if (c.name === name) c.el.classList.add('ready'); });
+      fitTab(c);
+      c.img.decode().catch(() => {}).then(() => {
+        if (c.name === name) c.el.classList.add('ready');
+      });
     }
     function layout() {
       const persp = (innerHeight / 2) / Math.tan(P.FOV * Math.PI / 360);
@@ -734,20 +914,49 @@
       const fit = Math.min(1, (innerWidth * (matchMedia("(max-width: 760px)").matches ? 0.6 : 0.88)) / (P.W * k));   // narrow screens: shrink the stack (phones: well inside the width)
       stage.style.perspective = persp + 'px';
       world.style.transform = `scale3d(${fit},${fit},${fit}) rotateX(${-P.ANGLE}deg)`;
-      cards.forEach(c => Object.assign(c.el.style, { width: P.W * k + 'px', height: P.H * k + 'px', marginLeft: -P.W * k / 2 + 'px', marginTop: -P.H * k / 2 + 'px' }));
+      cardW = P.W * k; tabH = Math.round(P.TAB * k); tabFs = Math.max(11, Math.round(tabH * 0.5));
+      cards.forEach(c => {
+        Object.assign(c.el.style, { width: P.W * k + 'px', height: P.H * k + 'px', marginLeft: -P.W * k / 2 + 'px', marginTop: -P.H * k / 2 + 'px' });
+        c.el.style.setProperty('--th', tabH + 'px'); c.el.style.setProperty('--tfs', tabFs + 'px');
+        if (c.name) fitTab(c);
+      });
     }
     const touchOnly = !matchMedia('(hover: hover)').matches;
     const cardAt = (x, y) => { const hit = document.elementFromPoint(x, y), el = hit && hit.closest('.sc'); return el ? cards.find(c => c.el === el) : null; };
 
+    // focus: the folder that stands turned to the viewer. Moving the pointer onto a folder focuses it; scrolling while one
+    // is focused moves the focus one folder per scroll (the stack itself stays put); moving off the folders lets go,
+    // and the stack closes up again. A pointer that hasn't moved keeps the focus, even if the folders shift under it.
+    let focus = null;
     stage.addEventListener('pointermove', e => {
+      const moved = e.clientX !== mx || e.clientY !== my;
       mx = e.clientX; my = e.clientY; inside = true;
-      if (!drag) return;
+      if (!drag) { if (moved && !touchOnly) focus = cardAt(mx, my); return; }
       const dy = e.clientY - drag.y; drag.y = e.clientY; drag.moved += Math.abs(dy);
       if (drag.moved > 6) { stage.classList.add('dragging'); picked = null; }
       target += dy * 1.6 / k;   // the covers follow the finger: dragging down brings them closer
     });
-    stage.addEventListener('pointerleave', () => { inside = false; });
-    stage.addEventListener('wheel', e => { e.preventDefault(); target += e.deltaY * P.WHEEL; }, { passive: false });
+    stage.addEventListener('pointerleave', () => { inside = false; focus = null; });
+    // one folder per scroll while focused: a gesture is a run of wheel events with no pause longer than WHEEL_GAP
+    let wheelAcc = 0, wheelDone = false, lastWheel = 0;
+    stage.addEventListener('wheel', e => {
+      e.preventDefault();
+      const now = performance.now(), fresh = now - lastWheel > P.WHEEL_GAP; lastWheel = now;
+      if (!focus || drag) { target += e.deltaY * P.WHEEL; return; }
+      if (fresh) { wheelAcc = 0; wheelDone = false; }
+      if (wheelDone) return;
+      wheelAcc += e.deltaY;
+      if (Math.abs(wheelAcc) < P.WHEEL_STEP) return;
+      wheelDone = true;
+      // wheel down: the folder behind comes forward; wheel up: the one in front (only folders already in view)
+      const dir = Math.sign(wheelAcc), seen = cards.filter(c => c.name && c.u > P.GAP * 1.5 && c.u < LEN - P.GAP * 0.5);
+      let best = null;
+      for (const c of seen) {
+        const du = (focus.u - c.u) * dir;
+        if (du > 1 && (!best || du < (focus.u - best.u) * dir)) best = c;
+      }
+      if (best) focus = best;
+    }, { passive: false });
     stage.addEventListener('pointerdown', e => { if (e.button) return; drag = { y: e.clientY, moved: 0 }; stage.setPointerCapture(e.pointerId); });
     stage.addEventListener('pointerup', e => {
       stage.classList.remove('dragging');
@@ -775,12 +984,13 @@
       if (!on) return;
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       pos += (target - pos) * (1 - Math.pow(1 - P.DAMP, dt * 60));
-      const hovered = picked || (inside && !drag && !touchOnly ? cardAt(mx, my) : null);
+      const hovered = picked || (inside && !drag && !touchOnly ? focus : null);
       const ease = 1 - Math.exp(-P.HOVER * dt);
       for (const c of cards) {                       // each cover's place in the endless row
         const raw = c.index * P.GAP + pos, lap = Math.floor(raw / LEN), m = c.index - lap * count;
         c.u = raw - lap * LEN;                       // 0 = far end, LEN = near end
         if (m !== c.m && c === picked) picked = null;
+        if (m !== c.m && c === focus) focus = null;
         if (m !== c.m) { setName(c, COLLECTIONS[(((count - 1 - m) % N) + N) % N]); if (c.lap !== null) { c.turn = 0; c.off = 0; } }   // wrapped round, out of sight
         c.lap = lap; c.m = m;
       }
@@ -790,7 +1000,7 @@
         c.turn += ((c === hovered ? 1 : 0) - c.turn) * ease;
         // the hovered cover turns by the camera angle, so it faces the viewer
         c.el.style.transform = `translate3d(0, 0, ${((P.FAR + c.u + c.off) * k).toFixed(1)}px) rotateX(${(P.ANGLE * c.turn).toFixed(2)}deg)`;
-        c.el.style.opacity = Math.min(1, c.u / (P.GAP * 2)).toFixed(3);   // fade in at the far end
+        c.el.style.setProperty('--o', Math.min(1, c.u / (P.GAP * 2)).toFixed(3));   // fade in at the far end
       }
       showHover(hovered);
       raf = requestAnimationFrame(frame);
@@ -800,30 +1010,476 @@
         if (v === on || !cards.length) return;
         on = v;
         if (on) { layout(); last = performance.now(); raf = requestAnimationFrame(frame); }
-        else { cancelAnimationFrame(raf); inside = false; drag = null; picked = null; showHover(null); }
+        else { cancelAnimationFrame(raf); inside = false; drag = null; picked = null; focus = null; showHover(null); }
       },
     };
   })();
 
-  /* ---------- all collections: Folders (the cover stack) or Gallery (the collection cards, one column) ---------- */
-  const collMain = document.getElementById('collections'), cgal = document.getElementById('cgal');
-  let cmode = 'folders';
-  try { if (sessionStorage.getItem('cmode') === 'gallery') cmode = 'gallery'; } catch (_) {}
-  function buildGallery() {
-    if (cgal.childElementCount) return;
-    cgal.innerHTML = COLLECTIONS.map(card).join('');   // the same cards as under a collection page: cover, title, number
+  /* one step per scroll gesture (shelf and gallery): returns -1 / 1 when a gesture has travelled STEP pixels, else 0.
+     A trackpad's glide after the fingers lift fades (with some jitter). A new gesture starts after a pause of GAP ms,
+     when the direction turns round, or when a new push shows: once the deltas have clearly faded (below half the
+     peak since the last step), three events in a row well clear of the lowest they reached (more than 2.5 times it plus 8px,
+     at least 450ms after the step). On a Mac a new swipe also cuts the glide off and starts small, which this catches;
+     the swipe that made the step, still building or jittering near its peak, doesn't count again. */
+  function wheelStepper(STEP, GAP) {
+    let acc = 0, done = false, last = -1e9, prevDir = 0, peak = 0, low = Infinity, high = 0, stepAt = -1e9;
+    const reset = () => { acc = 0; done = false; peak = 0; low = Infinity; high = 0; };
+    return e => {
+      const now = performance.now(), d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, a = Math.abs(d), dir = Math.sign(d);
+      if (now - last > GAP || (dir && prevDir && dir !== prevDir)) reset();
+      else if (done) {
+        peak = Math.max(peak, a);
+        if (low === Infinity) { if (a < peak * 0.5) low = a; }        // the glide has clearly faded
+        else if (a > low * 2.5 + 8) high++;                        // well clear of its low: a new push
+        else { high = 0; low = Math.min(low, a); }
+        if (high >= 3 && now - stepAt > 450) reset();             // never two steps from one swipe's glide
+      }
+      last = now; if (dir) prevDir = dir;
+      if (done) return 0;
+      acc += d;
+      if (Math.abs(acc) < STEP) return 0;
+      done = true; stepAt = now; peak = a; low = Infinity; high = 0; return Math.sign(acc);
+    };
   }
+
+
+
+
+  /* ---------- all collections: the shelf ----------
+     The collections stand in an endless row, each a box: the spine faces the viewer, the cover runs back into the
+     depth on both sides (so it shows whichever way the row leans). The row bulges towards the viewer, so its ends sit
+     further back and look shorter. Scroll position u counts in items; the item at u sits in the middle. Each item's
+     lean comes from the row's speed (and from hover), and its width along the row is what it shows: spine*cos + cover*sin,
+     so leaning items make room for themselves. Runs only while the page is shown. */
+  const shelf = (() => {
+    const stage = document.getElementById('shelf'), world = stage.firstElementChild;
+    const N = COLLECTIONS.length;
+    const P = {
+      LEAN: 48,            // degrees the row leans at full speed
+      VFULL: 9,            // items per second that count as full speed
+      HOVER_LEAN: 48,      // lean of the hovered / tapped item (no further than a full-speed lean)
+      PULL: 0.06,          // how far the hovered item comes forward (share of its height)
+      CURVE: 0.7,          // how strongly the row bulges towards the viewer (ends further back = shorter)
+      DAMP: 0.085,         // share of the way to the target covered each 60fps frame
+      WHEEL_STEP: 12,      // wheel pixels that turn to the next item
+      STEP_MS: 650,        // how long the row takes to turn by one item (ms)
+      WHEEL_GAP: 140,      // ms of wheel silence that ends a scroll gesture
+      EASE: 6,             // how fast the lean follows (per second)
+      GAP: 0.06,           // space between neighbouring items (share of their height)
+      FAN: 11,             // resting turn of the items either side of the middle (degrees)
+      FAN_RAMP: 1.4,       // how quickly the turn builds up away from the middle (per item)
+      TILT: 6,             // how far the hovered middle book tilts towards the pointer (degrees, at its edges)
+      TILT_EASE: 6,        // how quickly the tilt follows the pointer (per second)
+      OPEN: 52,            // turn of the item in the middle: nearly flat to the viewer, its spine still in sight
+    };
+    const maxCount = Math.max(1, ...COLLECTIONS.map(n => photosOf(n).length)), minCount = Math.min(...COLLECTIONS.map(n => photosOf(n).length));
+    const onThumb = [];                     // others told when a collection's small cover copy is ready (the gallery)
+    const info = COLLECTIONS.map((name, i) => ({ name, i, n: photosOf(name).length, t: (photosOf(name).length - minCount) / Math.max(1, maxCount - minCount), color: '#d8d8d8', tc: '#111' }));
+    // spine colour: the cover's average colour (a little muted), text black or white to suit
+    info.forEach(it => {
+      const src = coverSrc(it.name); if (!src) return;
+      const im = new Image(); im.decoding = 'async'; im.src = src;
+      im.decode().then(() => {
+        const cv = document.createElement('canvas'); cv.width = cv.height = 12;
+        const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, 12, 12);
+        const d = g.getImageData(0, 0, 12, 12).data; let r = 0, gg = 0, b = 0;
+        for (let q = 0; q < d.length; q += 4) { r += d[q]; gg += d[q + 1]; b += d[q + 2]; }
+        const px = d.length / 4; r /= px; gg /= px; b /= px;
+        const L = 0.2126 * r + 0.7152 * gg + 0.0722 * b;
+        const sat = 1.25; r = L + (r - L) * sat; gg = L + (gg - L) * sat; b = L + (b - L) * sat;   // a touch more colour than the plain average
+        const cl = v => Math.max(0, Math.min(255, Math.round(v)));
+        it.color = `rgb(${cl(r)} ${cl(gg)} ${cl(b)})`; it.tc = L > 140 ? '#111' : '#f4f4f4';
+        // spine type: the spine's own colour, a shade darker (a shade lighter on very dark spines, where darker would vanish)
+        it.ink = L > 60 ? `color-mix(in srgb, ${it.color} 55%, #000)` : `color-mix(in srgb, ${it.color} 62%, #fff)`;
+        // a small square copy of the cover for the box faces: dozens of 1800px covers on 3D layers is more than
+        // some GPUs keep, and they then paint black
+        const S = 640, sq = Math.min(im.naturalWidth, im.naturalHeight), tc = document.createElement('canvas'); tc.width = tc.height = S;
+        tc.getContext('2d').drawImage(im, (im.naturalWidth - sq) / 2, (im.naturalHeight - sq) / 2, sq, sq, 0, 0, S, S);
+        // a coarse brightness map of the cover, so the (View) label can turn black over light parts and white over dark
+        const LG = 24, lc = document.createElement('canvas'); lc.width = lc.height = LG;
+        const lg = lc.getContext('2d', { willReadFrequently: true }); lg.drawImage(tc, 0, 0, LG, LG);
+        const ld = lg.getImageData(0, 0, LG, LG).data; it.lum = new Float32Array(LG * LG);
+        for (let q = 0; q < LG * LG; q++) it.lum[q] = 0.2126 * ld[q * 4] + 0.7152 * ld[q * 4 + 1] + 0.0722 * ld[q * 4 + 2];
+        tc.toBlob(bl => { if (!bl) return; it.thumb = URL.createObjectURL(bl); pool.forEach(el => { if (el.it === it) setFaces(el); }); onThumb.forEach(f => f(it)); }, 'image/jpeg', 0.86);
+        pool.forEach(el => { if (el.it === it) paint(el); });
+      }).catch(() => {});
+    });
+    // generated textures (no image files): a paper grain and a cloth weave, like a bound book
+    const texture = (size, fn) => {
+      const c = document.createElement('canvas'); c.width = c.height = size;
+      const g = c.getContext('2d'), d = g.createImageData(size, size);
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const v = fn(x, y), k = (y * size + x) * 4; d.data[k] = d.data[k + 1] = d.data[k + 2] = v; d.data[k + 3] = 255; }
+      g.putImageData(d, 0, 0); return `url(${c.toDataURL()})`;
+    };
+    document.documentElement.style.setProperty('--sh-grain', texture(160, () => 128 + (Math.random() - .5) * 70));
+    const rowJ = Array.from({ length: 96 }, () => (Math.random() - .5) * 26), colJ = Array.from({ length: 96 }, () => (Math.random() - .5) * 26);
+    document.documentElement.style.setProperty('--sh-cloth', texture(96, (x, y) => {
+      const over = ((x >> 1) + (y >> 1)) & 1;            // 2px threads, over / under
+      const along = over ? Math.sin((y % 2) * Math.PI / 2) : Math.sin((x % 2) * Math.PI / 2);
+      return 128 + (over ? rowJ[y] : colJ[x]) + (along - .5) * 40 + (Math.random() - .5) * 24;
+    }));
+    const viewTag = document.createElement('span'); viewTag.className = 'sh-view'; viewTag.textContent = '(View)'; stage.appendChild(viewTag);
+    let anim = null;                        // the current glide of the row: { from, to, t0, dur, out }
+    let H = 400, D = 1500, cx = 0, cy = 0, on = false, raf = 0, last = 0, u = 0, target = 0, vel = 0, lean = 0;
+    let mx = -1, my = -1, inside = false, drag = null, picked = null, hovered = null;
+    const pool = [];                        // reusable DOM items; el.j = the row index it currently shows
+    const W = () => H;                      // covers are square, like records
+    const T = () => H * 0.05;                // spine thickness: the same for every book (Stills' spine)
+    const itemOf = j => info[((j % N) + N) % N];
+    function setFaces(el) { const src = el.it.thumb || coverSrc(el.it.name); el.fl.firstChild.src = src; el.fr.firstChild.src = src; el.wr.style.backgroundImage = `url("${src}")`; }
+    function paint(el) { el.style.setProperty('--c', el.it.color); el.style.setProperty('--tc', el.it.tc); if (el.it.ink) el.style.setProperty('--ink', el.it.ink); }
+    function make() {
+      const el = document.createElement('a'); el.className = 'sh'; el.draggable = false;
+      el.innerHTML = '<span class="sh-gr"></span><span class="sh-fc l"><img alt="" decoding="async"><span class="cv-veil"></span><span class="sh-tx"></span><span class="cv"></span><span class="sh-sh"></span></span><span class="sh-fc r"><img alt="" decoding="async"><span class="cv-veil"></span><span class="sh-tx"></span><span class="cv"></span><span class="sh-sh"></span></span><span class="sh-sp"><span class="sh-wr"></span><span class="sh-tx"></span><b></b><i></i><span class="sh-sh"></span></span>';
+      el.sp = el.querySelector('.sh-sp'); el.wr = el.querySelector('.sh-wr'); el.gr = el.querySelector('.sh-gr'); el.fl = el.querySelector('.sh-fc.l'); el.fr = el.querySelector('.sh-fc.r');
+      el.shSp = el.sp.querySelector('.sh-sh'); el.shL = el.fl.querySelector('.sh-sh'); el.shR = el.fr.querySelector('.sh-sh');
+      el.j = null; el.lean = 0; el.pull = 0; el.tx = 0; el.ty = 0;
+      world.appendChild(el); pool.push(el); return el;
+    }
+    function assign(el, j) {
+      el.j = j; const it = itemOf(j);
+      if (el.it === it) return;
+      el.it = it; el.lean = lean; el.pull = 0;
+      el.href = '#c/' + slug(it.name);
+      el.setAttribute('aria-label', `${it.name}, collection ${it.i + 1}`);
+      el.sp.querySelector('b').innerHTML = `${esc(it.name)}&nbsp;&nbsp;<span class="idx">[${it.i + 1}]</span>`;
+      el.sp.querySelector('i').textContent = `AB–${String(it.i + 1).padStart(2, '0')} · ${toneOf(it.name)}`;
+      el.fl.querySelector('.cv').innerHTML = el.fr.querySelector('.cv').innerHTML = coverType(it);
+      setFaces(el); paint(el); size(el);
+    }
+    function size(el) {
+      const t = T(el.it), w = W();
+      // the box is built round its own centre: spine at the front (z = +w/2), covers on both sides running back
+      Object.assign(el.sp.style, { width: t + 'px', height: H + 'px', transform: `translate3d(${-t / 2}px, ${-H / 2}px, ${w / 2}px)` });
+      el.wr.style.width = w + 'px'; el.side = null;   // re-place the spine photo for the new size
+      // a soft contact shadow on the ground under the box, a little larger than its footprint
+      const gw = t + H * 0.1, gd = w + H * 0.1;
+      Object.assign(el.gr.style, { width: gw + 'px', height: gd + 'px', transform: `translate3d(${-gw / 2}px, ${H / 2 - gd / 2}px, 0) rotateX(90deg)` });
+      Object.assign(el.fl.style, { width: w + 'px', height: H + 'px', transform: `translate3d(${-t / 2 - w / 2}px, ${-H / 2}px, 0) rotateY(-90deg)` });
+      Object.assign(el.fr.style, { width: w + 'px', height: H + 'px', transform: `translate3d(${t / 2 - w / 2}px, ${-H / 2}px, 0) rotateY(90deg)` });
+    }
+    function layout() {
+      const phone = matchMedia('(max-width: 760px)').matches;
+      H = Math.round(Math.min(innerHeight * (phone ? 0.5 : 0.56), innerWidth * (phone ? 0.95 : 0.42)));
+      D = Math.max(innerWidth, innerHeight) * 1.25;
+      stage.style.perspective = D + 'px';
+      stage.style.perspectiveOrigin = `50% calc(50% + ${phone ? 0 : 3}vh)`;
+      const dy = phone ? -innerHeight * 0.03 : innerHeight * 0.04;
+      cx = innerWidth / 2; cy = innerHeight / 2 + dy;
+      collMain.style.setProperty('--shelf-dy', dy + 'px'); collMain.style.setProperty('--shelf-h', H + 'px');
+      document.documentElement.style.setProperty('--sh-fs', Math.max(10, Math.round(H * 0.03)) + 'px');
+      document.documentElement.style.setProperty('--sh-h', H + 'px');   // cover height, for the cover type
+      pool.forEach(el => { if (el.it) size(el); });
+    }
+    // hit test from the layout itself (Safari's elementFromPoint is unreliable inside 3D transforms): each item fills
+    // its slot along the row, [X - pitch/2, X + pitch/2], scaled by the perspective at its depth
+    const hitItem = (x, y) => {
+      let best = null;
+      for (const el of pool) {
+        if (el.j === null || el.sx === undefined) continue;
+        if (Math.abs(x - (cx + el.sx)) <= el.hw && Math.abs(y - cy) <= el.hh && (!best || el.pull > best.pull)) best = el;
+      }
+      return best;
+    };
+    const touchOnly = !matchMedia('(hover: hover)').matches;
+
+    stage.addEventListener('pointermove', e => {
+      mx = e.clientX; my = e.clientY; inside = true;
+      if (!drag) return;
+      const dx = e.clientX - drag.x; drag.x = e.clientX; drag.moved += Math.abs(dx);
+      if (drag.moved > 6) { stage.classList.add('dragging'); picked = null; }
+      target = Math.max(drag.start - 1, Math.min(drag.start + 1, target - dx / (H * 0.09)));   // the row follows the finger, one item at most
+    });
+    stage.addEventListener('pointerleave', () => { inside = false; });
+    let lastInput = 0;                      // when the wheel last moved the row: once it rests, the row settles on the nearest item
+    // one item per scroll: a gesture (wheel events with no pause longer than WHEEL_GAP, trackpad glide included) moves
+    // the row by one item, once it has travelled WHEEL_STEP pixels
+    const wheelStep = wheelStepper(P.WHEEL_STEP, P.WHEEL_GAP);
+    stage.addEventListener('wheel', e => {
+      e.preventDefault();
+      lastInput = performance.now();
+      const dir = wheelStep(e);
+      if (dir) target = Math.round(target) + dir;
+    }, { passive: false });
+    stage.addEventListener('pointerdown', e => { if (e.button) return; drag = { x: e.clientX, moved: 0, start: Math.round(target) }; stage.setPointerCapture(e.pointerId); });
+    stage.addEventListener('pointerup', e => {
+      stage.classList.remove('dragging');
+      const d = drag; drag = null;
+      if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+      if (d && d.moved < 6) {
+        // a click on the middle item opens it; on any other item, turns the row to bring it to the middle
+        const el = hitItem(e.clientX, e.clientY);
+        if (el) { if (el.j === Math.round(u)) location.hash = el.getAttribute('href'); else { target = el.j; lastInput = performance.now(); } }
+      } else if (d) {
+        const m = target - d.start; target = d.start + (Math.abs(m) > 0.15 ? Math.sign(m) : 0);   // a swipe turns to the next item
+      }
+    });
+    stage.addEventListener('pointercancel', () => { drag = null; stage.classList.remove('dragging'); });
+    world.addEventListener('click', e => { if (e.detail) e.preventDefault(); });
+    addEventListener('resize', () => { if (on) layout(); });
+
+    function frame(now) {
+      if (!on) return;
+      const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+      const prev = u;
+      if (!drag && now - lastInput > 160) target = Math.round(target);   // always come to rest with one item in the middle
+      if (drag) { anim = null; u += (target - u) * (1 - Math.pow(1 - P.DAMP, dt * 60)); }   // a drag follows the finger
+      else {
+        // otherwise each move is a timed glide: eased in and out from rest (no jolt as it starts), or eased out when it
+        // takes over a row that is still moving
+        if (!anim || anim.to !== target) {
+          const dist = Math.abs(target - u);
+          anim = { from: u, to: target, t0: now, out: Math.abs(vel) > 0.5, dur: P.STEP_MS * (dist < 1 ? 0.45 + 0.55 * dist : Math.sqrt(dist)) };
+        }
+        const p = Math.min(1, (now - anim.t0) / anim.dur);
+        const e = anim.out ? 1 - Math.pow(1 - p, 3) : p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        u = anim.from + (anim.to - anim.from) * e;   // ends exactly on the item, so the middle one doesn't flicker
+      }
+      const v = (u - prev) / dt; vel += (v - vel) * Math.min(1, dt * 10);
+      const ease = 1 - Math.exp(-P.EASE * dt);
+      lean += (Math.max(-1, Math.min(1, vel / P.VFULL)) - lean) * ease;   // signed: the row leans with the motion, then settles back into the fan
+      // hover: only the item in the middle answers, with a small (View) by the pointer; the others stay as they are
+      if (inside && !drag && !touchOnly && Math.abs(target - u) < 0.05) {
+        const el = hitItem(mx, my);
+        hovered = el && el.j === Math.round(u) ? el : null;
+      } else hovered = null;
+      stage.classList.toggle('hot', !!hovered);
+      if (hovered) {
+        viewTag.style.transform = `translate3d(${mx + 14}px, ${my + 14}px, 0)`;
+        // brightness of the cover under the label (its place across the face's screen box is close enough)
+        const it = hovered.it, face = hovered.side < 0 ? hovered.fl : hovered.fr;
+        if (it.lum) {
+          const r = face.getBoundingClientRect(), LG = 24;
+          const gx = Math.max(0, Math.min(LG - 1, Math.floor((mx + 30 - r.left) / r.width * LG)));
+          const gy = Math.max(0, Math.min(LG - 1, Math.floor((my + 20 - r.top) / r.height * LG)));
+          viewTag.style.color = it.lum[gy * LG + gx] > 140 ? '#111' : '#fff';
+        } else viewTag.style.color = it.tc === '#111' ? '#111' : '#fff';
+      }
+
+      // the row bulges towards the viewer: depth falls off with the square of the distance from the middle, so the
+      // ends sit further back and look shorter. Walk out from the middle until the items are past the screen edges.
+      const Zof = x => -P.CURVE * x * x / innerWidth;
+      // the item in the middle turns its cover nearly flat to the viewer; the rest fan out from it, those to the left showing a
+      // little of their right-hand cover, those to the right of their left-hand one. Scrolling only moves the row round,
+      // so each item opens as it reaches the middle and closes as it leaves.
+      const angle = (el, j) => {
+        const d = j - u, fan = -P.FAN * Math.tanh(d * P.FAN_RAMP);
+        const k = Math.max(0, 1 - Math.abs(d)), open = k * k * (3 - 2 * k);   // 1 in the middle, 0 a whole item away
+        const base = fan * (1 - open) + P.OPEN * open;   // the middle one always settles the same way round: spine on the left
+        const p = el ? el.pull : 0;
+        return base * (1 - p) + p * (Math.sign(base) || 1) * Math.max(P.HOVER_LEAN, Math.abs(base));
+      };   // signed degrees
+      const byJ = new Map(pool.filter(el => el.j !== null).map(el => [el.j, el]));
+      const pitchOf = j => { const aa = Math.abs(angle(byJ.get(j), j)) * Math.PI / 180; return T(itemOf(j)) * Math.cos(aa) + W() * Math.sin(aa) + H * P.GAP; };
+      // on screen while its projection is inside the width (the projection of a bulging row peaks, so stop there too)
+      const proj = x => x * D / (D - Zof(x)), lim = innerWidth / 2 + H * 0.08;   // signed screen offset from the middle
+      const c = Math.floor(u), f = u - c;
+      const want = new Map();
+      const pc = pitchOf(c), pc1 = pitchOf(c + 1);
+      let x = -f * (pc + pc1) / 2; want.set(c, x);
+      let xr = x, pr = pc, qr = -Infinity; for (let j = c + 1, k = 0; proj(xr) <= lim && proj(xr) >= qr && k < 160; j++, k++) { qr = proj(xr); const p = pitchOf(j); xr += (pr + p) / 2; pr = p; want.set(j, xr); }
+      let xl = x, pl = pc, ql = Infinity; for (let j = c - 1, k = 0; proj(xl) >= -lim && proj(xl) <= ql && k < 160; j--, k++) { ql = proj(xl); const p = pitchOf(j); xl -= (pl + p) / 2; pl = p; want.set(j, xl); }
+      // recycle items that left, then give the free ones the new indices
+      const free = pool.filter(el => el.j === null || !want.has(el.j));
+      free.forEach(el => { el.j = null; });
+      for (const j of want.keys()) if (!byJ.has(j) || byJ.get(j).j !== j) { const el = free.pop() || make(); assign(el, j); }
+      for (const el of pool) {
+        if (el.j === null) { el.style.visibility = 'hidden'; el.sx = undefined; continue; }
+        el.style.visibility = '';
+        el.pull = 0;
+        el.lean += (lean - el.lean) * ease;
+        const X = want.get(el.j), Z = Zof(X) + el.pull * H * P.PULL;
+        const aDeg = angle(el, el.j), a = -aDeg;   // positive: shows the right-hand cover
+        // the hovered middle book tilts a little towards the pointer: the part under it presses back (TILT degrees at the edges)
+        let wx = 0, wy = 0;
+        if (el === hovered && el.hw) {
+          wy = Math.max(-1, Math.min(1, (mx - cx - el.sx) / el.hw)) * P.TILT;
+          wx = -Math.max(-1, Math.min(1, (my - cy) / el.hh)) * P.TILT * 0.8;
+        }
+        const te = 1 - Math.exp(-P.TILT_EASE * dt);
+        el.tx += (wx - el.tx) * te; el.ty += (wy - el.ty) * te;
+        el.style.transform = `translate3d(${X.toFixed(1)}px, 0, ${(Z - W() / 2).toFixed(1)}px) rotateX(${el.tx.toFixed(2)}deg) rotateY(${(-Math.atan2(X, D - Z) * 180 / Math.PI + a + el.ty).toFixed(2)}deg)`;
+        el.style.zIndex = Math.round(1000 - Math.abs(X) + el.pull * 500);
+        el.classList.toggle('mid', el.j === Math.round(u));   // the cover type shows on the middle book only
+        const sc = D / (D - Z), pitch = pitchOf(el.j);
+        el.sx = X * sc; el.hw = pitch / 2 * sc; el.hh = H / 2 * sc;
+        // only the cover on the side it leans to is drawn, and none while it stands straight
+        const side = Math.abs(aDeg) < 0.4 ? 0 : aDeg > 0 ? 1 : -1;
+        if (side !== el.side) {
+          el.side = side; el.fr.style.display = side > 0 ? '' : 'none'; el.fl.style.display = side < 0 ? '' : 'none';
+          // spine photo: the right-hand cover meets the spine with the photo's left edge, the left-hand cover with its right
+          if (side) el.wr.style.left = (side > 0 ? T(el.it) - W() : 0) + 'px';
+        }
+        const s = Math.abs(Math.sin(aDeg * Math.PI / 180));
+        el.shSp.style.opacity = (s * 0.35).toFixed(3);
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    return {
+      info, onThumb,
+      active(v) {
+        if (v === on || !N) return;
+        on = v;
+        if (on) { layout(); last = performance.now(); raf = requestAnimationFrame(frame); }
+        else { cancelAnimationFrame(raf); inside = false; drag = null; picked = null; }
+      },
+      // the collection (index) in the middle, and straight to collection i in the middle (the shortest way round)
+      current() { return ((Math.round(target) % N) + N) % N; },
+      goTo(i) {
+        let k = ((i - this.current()) % N + N) % N; if (k > N / 2) k -= N;
+        target = u = Math.round(target) + k; anim = null; vel = 0; lean = 0;
+      },
+    };
+  })();
+
+  /* ---------- all collections: the gallery as books ----------
+     The shelf's books in one column down the page, which scrolls as usual. Each book turns about its upright axis by
+     how far it is from the middle of the screen: away from it a book shows mostly its spine; coming up to the middle it
+     swings open until its cover nearly faces the viewer (the spine still in sight). Runs only while it is shown. */
+  const gallery = (() => {
+    const P = {
+      OPEN: 24,      // turn of the book in the middle (degrees; 0 would be flat to the viewer)
+      TILT: 6,       // how far the hovered middle book tilts towards the pointer (degrees, at its edges), as on the shelf
+      TILT_EASE: 6,  // how quickly the tilt follows the pointer (per second)
+      CLOSED: 74,    // turn of the books away from the middle
+      REACH: 0.9,    // how far from the middle (in books) a book is fully turned back to its spine
+      EASE: 10,      // how quickly the books follow the scroll (per second)
+      SETTLE: 180,   // ms after the scroll stops before the nearest book is brought to the middle
+      WHEEL_STEP: 12,// wheel pixels that move on to the next book
+      WHEEL_GAP: 140,// ms of wheel silence that ends a scroll gesture
+    };
+    const books = [];
+    let on = false, raf = 0, last = 0, lastScroll = 0, settled = true, touching = false;
+    // when the scroll comes to rest, the nearest book glides up to the middle of the screen (and opens)
+    addEventListener('scroll', () => { lastScroll = performance.now(); settled = false; }, { passive: true });
+    addEventListener('touchstart', () => { touching = true; }, { passive: true });
+    addEventListener('touchend', () => { touching = false; lastScroll = performance.now(); }, { passive: true });
+    // the mouse pointer, for the hover tilt (touch screens have no hover)
+    let px = -1, py = -1;
+    addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { px = e.clientX; py = e.clientY; } }, { passive: true });
+    document.addEventListener('pointerleave', () => { px = py = -1; });
+    // the book nearest the middle of the screen, and how far its middle is from the screen's (px, + = below)
+    function nearest() {
+      const mid = innerHeight / 2; let best = -1, bd = Infinity;
+      books.forEach((b, i) => { const r = b.el.getBoundingClientRect(), d = r.top + r.height / 2 - mid; if (Math.abs(d) < Math.abs(bd)) { bd = d; best = i; } });
+      return { i: best, d: bd };
+    }
+    // one book per scroll, as on the shelf: the wheel (taken before the smooth scroll sees it) moves on by one book per
+    // gesture; past the last book it goes on to the foot of the page, and back
+    const wheelStep = wheelStepper(P.WHEEL_STEP, P.WHEEL_GAP);
+    function step(dir) {
+      const n = nearest(); if (n.i < 0) return;
+      let i = n.i + dir;
+      if ((dir < 0 && n.d < -10) || (dir > 0 && n.d > 10)) i = n.i;   // not yet on it: first come to the nearest one
+      const maxY = document.documentElement.scrollHeight - innerHeight;
+      if (i >= books.length) { smooth.to(maxY); return; }
+      if (i < 0) { smooth.to(0); return; }
+      const r = books[i].el.getBoundingClientRect();
+      smooth.to(Math.max(0, Math.min(maxY, scrollY + r.top + r.height / 2 - innerHeight / 2)));
+    }
+    addEventListener('wheel', e => {
+      if (!on || e.ctrlKey || document.body.dataset.view !== 'collections') return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      const dir = wheelStep(e);
+      if (dir) step(dir);
+    }, { capture: true, passive: false });
+    function face(b) {
+      const it = b.it, src = it.thumb || coverSrc(it.name);
+      b.img.src = src; b.wr.style.backgroundImage = `url("${src}")`;
+      b.el.style.setProperty('--c', it.color); b.el.style.setProperty('--tc', it.tc); if (it.ink) b.el.style.setProperty('--ink', it.ink);
+    }
+    function build() {
+      if (books.length) return;
+      cgal.innerHTML = '';
+      // the last collection comes again above the first, as on the endless shelf
+      const list = shelf.info.length > 1 ? [shelf.info[shelf.info.length - 1], ...shelf.info] : shelf.info;
+      list.forEach(it => {
+        const el = document.createElement('a'); el.className = 'gb'; el.href = '#c/' + slug(it.name);
+        el.setAttribute('aria-label', `${it.name}, collection ${it.i + 1}`);
+        el.innerHTML = `<span class="gb-box"><span class="gb-sp"><span class="sh-wr"></span><span class="sh-tx"></span><b>${esc(it.name)}&nbsp;&nbsp;<span class="idx">[${it.i + 1}]</span></b><i>AB–${String(it.i + 1).padStart(2, '0')} · ${esc(toneOf(it.name))}</i><span class="gb-shade"></span></span>`
+          + `<span class="gb-cv"><img alt="" decoding="async" loading="lazy"><span class="cv-veil"></span><span class="sh-tx"></span>${coverType(it)}</span></span>`;
+        cgal.appendChild(el);
+        const b = { el, it, box: el.firstChild, img: el.querySelector('img'), wr: el.querySelector('.sh-wr'), shade: el.querySelector('.gb-shade'), a: P.CLOSED, tx: 0, ty: 0 };
+        face(b); books.push(b);
+      });
+      shelf.onThumb.push(it => books.forEach(b => { if (b.it === it) face(b); }));
+    }
+    function frame(now) {
+      if (!on) return;
+      const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+      const ease = 1 - Math.exp(-P.EASE * dt), mid = innerHeight / 2;
+      for (const b of books) {
+        const r = b.el.getBoundingClientRect();
+        if (r.bottom < -innerHeight * 0.5 || r.top > innerHeight * 1.5) continue;
+        const d = Math.min(1, Math.abs(r.top + r.height / 2 - mid) / (r.height * P.REACH));
+        const k = d * d * (3 - 2 * d), want = P.OPEN + (P.CLOSED - P.OPEN) * k;
+        b.a += (want - b.a) * ease;
+        // the middle book, while the pointer is on it, tilts a little towards it: the part under it presses back
+        let wx = 0, wy = 0;
+        if (d < 0.15 && px >= r.left && px <= r.right && py >= r.top && py <= r.bottom) {
+          wy = ((px - r.left) / r.width * 2 - 1) * P.TILT;
+          wx = -((py - r.top) / r.height * 2 - 1) * P.TILT * 0.8;
+        }
+        const te = 1 - Math.exp(-P.TILT_EASE * dt);
+        b.tx += (wx - b.tx) * te; b.ty += (wy - b.ty) * te;
+        b.box.style.transform = `rotateX(${b.tx.toFixed(2)}deg) rotateY(${(b.a + b.ty).toFixed(2)}deg)`;
+        b.shade.style.opacity = ((1 - Math.sin(b.a * Math.PI / 180)) * 0.3).toFixed(3);   // the spine darkens as it turns away
+      }
+      if (!settled && !touching && now - lastScroll > P.SETTLE) {
+        settled = true;
+        let best = null, bd = Infinity;
+        for (const b of books) { const r = b.el.getBoundingClientRect(), d = r.top + r.height / 2 - mid; if (Math.abs(d) < Math.abs(bd)) { bd = d; best = b; } }
+        if (best && Math.abs(bd) > 2 && Math.abs(bd) < best.el.offsetHeight * 0.8) smooth.to(scrollY + bd);
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    return {
+      active(v) {
+        if (v === on) return;
+        on = v;
+        if (on) { build(); last = performance.now(); raf = requestAnimationFrame(frame); }
+        else cancelAnimationFrame(raf);
+      },
+      // the collection (index) whose book is in the middle of the screen
+      current() { const n = nearest(); return n.i < 0 ? 0 : books[n.i].it.i; },
+      // straight to collection i's book in the middle (its own place, not the copy above the first)
+      goTo(i) {
+        const b = books.find((b, k) => b.it.i === i && (k > 0 || books.length === 1)); if (!b) return;
+        const r = b.el.getBoundingClientRect();
+        smooth.jump(Math.max(0, scrollY + r.top + r.height / 2 - innerHeight / 2));
+      },
+    };
+  })();
+
+  /* ---------- all collections: Shelf or Gallery (the books in one column) ---------- */
+  const collMain = document.getElementById('collections'), cgal = document.getElementById('cgal');
+  // Folders (the cover stack) is switched off for now: the switch offers Shelf and Gallery, Shelf first
+  let cmode = 'shelf';
+  try { const m = sessionStorage.getItem('cmode'); if (m === 'gallery') cmode = m; } catch (_) {}
   function applyCmode() {
     collMain.dataset.mode = cmode; document.body.dataset.cmode = cmode;
     document.querySelectorAll('.cview [data-cmode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cmode === cmode));
-    if (cmode === 'gallery') buildGallery();
-    stack.active(document.body.dataset.view === 'collections' && cmode === 'folders');
+    stack.active(false);
+    shelf.active(document.body.dataset.view === 'collections' && cmode === 'shelf');
+    gallery.active(document.body.dataset.view === 'collections' && cmode === 'gallery');
+    requestAnimationFrame(alignTitle);
   }
+  // shelf: the title's left edge in line with the centred Shelf / Gallery switch
+  const cviewEl = document.querySelector('.cview');
+  const cTopBar = document.querySelector('header.top');
+  function alignTitle() {
+    const r = cviewEl.getBoundingClientRect(); if (r.width) collMain.style.setProperty('--cv-l', Math.round(r.left) + 'px');
+    collMain.style.setProperty('--nav-b', Math.round(cTopBar.getBoundingClientRect().bottom) + 'px');   // phones: the title sits below the top bar
+  }
+  addEventListener('resize', alignTitle);
+  document.fonts.ready.then(alignTitle);
   document.querySelector('.cview').addEventListener('click', e => {
     const b = e.target.closest('[data-cmode]'); if (!b || b.dataset.cmode === cmode) return;
+    const cur = cmode === 'gallery' ? gallery.current() : shelf.current();   // the book in the middle stays in the middle
     cmode = b.dataset.cmode;
     try { sessionStorage.setItem('cmode', cmode); } catch (_) {}
     applyCmode(); smooth.top();
+    if (cmode === 'gallery') gallery.goTo(cur); else shelf.goTo(cur);
   });
 
   /* ---------- collection page: every photo of the collection ---------- */
@@ -999,6 +1655,7 @@
     closeNav();
     fitHeads();
     smooth.top();
+    if (view === 'collections' && cmode === 'gallery') gallery.goTo(0);
   }
   window.addEventListener('hashchange', route);
 
@@ -1129,8 +1786,13 @@
     return {
       // page change: straight to the top, no glide (route() calls this)
       top() { if (lenis) lenis.scrollTo(0, { immediate: true, force: true }); window.scrollTo(0, 0); },
+      jump(y) { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); window.scrollTo(0, y); },
+      to(y) { if (lenis) lenis.scrollTo(y); else window.scrollTo({ top: y, behavior: reduceMQ.matches ? 'auto' : 'smooth' }); },
+      // footer "Back to top": a glide up to the top of the same page
+      glideTop() { if (lenis) lenis.scrollTo(0); else window.scrollTo({ top: 0, behavior: reduceMQ.matches ? 'auto' : 'smooth' }); },
     };
   })();
+  document.querySelector('.foot [data-top]').addEventListener('click', e => { e.preventDefault(); smooth.glideTop(); });
 
   /* ---------- contact ---------- */
   document.getElementById('copyBtn').addEventListener('click', e => {
@@ -1156,7 +1818,8 @@
      plays inside the letters and stops on the Stills cover, which then stays for the rest of the visit ---------- */
   (function wordmarkFlash() {
     const mark = document.querySelector('.foot .wordmark');
-    if (!mark || reduceMotionMQ.matches) return;
+    const ENABLED = false;                  // photo run switched off for now: the wordmark stays plain grey
+    if (!ENABLED || !mark || reduceMotionMQ.matches) return;
     const srcs = COLLECTIONS.map(n => COVERS[n]).filter(Boolean);
     if (!srcs.length) return;
     const FINAL = COVERS['Stills'] || srcs[srcs.length - 1];   // the photo the run always ends on
