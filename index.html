@@ -272,7 +272,7 @@
   .sh > span { position: absolute; top: 0; left: 0; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
   .sh-sp { display: flex !important; flex-direction: column; align-items: center; justify-content: space-between; padding: 12px 0 10px; box-sizing: border-box; background: var(--c, #ddd); color: var(--ink, var(--tc, #111));
     box-shadow: inset 1px 0 0 rgb(255 255 255 / 12%), inset -1px 0 0 rgb(0 0 0 / 14%); }
-  .sh-sp b { writing-mode: vertical-rl; font-weight: 500; font-size: calc(var(--sh-fs, 13px) - 2px); letter-spacing: -0.005em; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 72%; }
+  .sh-sp b { writing-mode: vertical-rl; font-weight: 500; font-size: calc(var(--sh-fs, 13px) - 4px); letter-spacing: -0.005em; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 72%; }
   .sh-sp b { color: var(--tc, #111); }   /* spine title: black or white, whichever reads on the spine's colour */
   .sh-sp b .idx { font-size: 7px; color: inherit; margin-left: 0; top: 0; }   /* spine: the number and small text in the title's colour, two spaces after the title (in the markup) */
   .sh-sp i { writing-mode: vertical-rl; font-style: normal; font-family: var(--mono); font-size: 8px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
@@ -315,14 +315,12 @@
      type turned back upright inside the face) */
   .cshelf.vert .shelf-world { transform: rotate(-90deg); }
   .cshelf.vert .sh > .sh-gr { display: none; }
-  /* the stack fades out above and below the band kept for it (--shelf-h), clear of the title and the switch */
-  .cshelf.vert { --b0: calc(50% + var(--shelf-dy, 0px) - var(--shelf-h, 50vh) / 2); --b1: calc(50% + var(--shelf-dy, 0px) + var(--shelf-h, 50vh) / 2);
-    -webkit-mask-image: linear-gradient(to bottom, transparent var(--b0), #000 calc(var(--b0) + 44px), #000 calc(var(--b1) - 44px), transparent var(--b1));
-    mask-image: linear-gradient(to bottom, transparent var(--b0), #000 calc(var(--b0) + 44px), #000 calc(var(--b1) - 44px), transparent var(--b1)); }
+  /* phones: no fade at the ends of the stack; the books run under the frosted top bar and switch bar instead */
   /* desktop and tablets: the row fades out the same way towards the left and right edges of the screen */
   .cshelf:not(.vert) { --fade: clamp(56px, 8vw, 150px);
     -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
     mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
+  /* phones: the covers are a tall 3:4 (the book is as wide as --sh-h and 4/3 of that tall on screen) */
   .cshelf.vert .sh-fc { --ch: calc(var(--sh-h, 400px) * 4 / 3); }
   .cshelf.vert .sh-fc > :is(img, .cv-veil, .cv) { position: absolute; inset: auto; left: 50%; top: 50%; width: var(--sh-h, 400px); height: calc(var(--sh-h, 400px) * 4 / 3);
     transform: translate(-50%, -50%) rotate(90deg); }
@@ -402,15 +400,14 @@
       transition: background-color .35s ease; }
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #collections .stack-side.r { background: var(--paper); } }
     .stack-side.l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* phones: no room for the title (kept for screen readers) */
-    /* phones, shelf: the title back, centred, halfway between the top bar (--nav-b, measured by the script) and the
-       books' top; the Shelf / Gallery switch halfway between the books' foot and the bottom of the screen, no bar behind it */
-    #collections:is([data-mode="shelf"], [data-mode="gallery"]) .stack-side.l { width: auto; height: auto; overflow: visible; clip-path: none; left: 0; right: 0; text-align: center;
-      top: calc((var(--nav-b, 60px) + 50% + var(--shelf-dy, 0px) - var(--shelf-h, 50vh) / 2) / 2); transform: translateY(-50%); }
-    /* the title centres on its words alone: the [1] counter hangs off its right edge */
-    #collections:is([data-mode="shelf"], [data-mode="gallery"]) .stack-side.l h1 { display: inline-block; position: relative; }
-    #collections:is([data-mode="shelf"], [data-mode="gallery"]) .stack-side.l h1 .idx { position: absolute; left: 100%; top: 0; margin-left: .9em; }
-    #collections:is([data-mode="shelf"], [data-mode="gallery"]) .stack-side.r { position: absolute; top: calc((50% + var(--shelf-dy, 0px) + var(--shelf-h, 50vh) / 2 + 100%) / 2); bottom: auto;
-      transform: translateY(-50%); padding: 0 var(--pad-r) 0 var(--pad-l); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    /* phones, shelf and gallery: no page title (it stays for screen readers), all the room goes to the books; the
+       Shelf / Gallery switch is a low bar at the very bottom with the top bar's frosted background, the books
+       running under both */
+    #collections:is([data-mode="shelf"], [data-mode="gallery"]) .stack-side.r { position: absolute; top: auto; bottom: 0; transform: none;
+      padding: 12px var(--pad-r) max(12px, env(safe-area-inset-bottom, 0px)) var(--pad-l); }
+    /* the spines: the small text 4px smaller and bold, the [n] by the title 2px under the title */
+    .cshelf.vert .sh-sp i { font-size: 4px; font-weight: 700; }
+    .cshelf.vert .sh-sp b .idx { font-size: calc(var(--sh-fs, 12px) - 6px); }
   }
 
   /* ---------- collection cards: 16:9 on desktop, 3:4 on phones ---------- */
@@ -1128,6 +1125,7 @@
       GAP: 0.025,          // space between neighbouring items (share of their height)
       MID_GAP: 0.14,       // extra room either side of the open middle book (share of its height, half on each side)
       FRONT: 0.14,         // how far the open middle book comes forward, towards the viewer (share of its height)
+      V_FRONT: 0.7,        // phones: the same, further, so the open cover's face is about level with the spines and the books stay narrower than the screen
       FAN: 11,             // resting turn of the items either side of the middle (degrees)
       FAN_RAMP: 1.4,       // how quickly the turn builds up away from the middle (per item)
       FAN_FALL: 0.72,      // phones, shelved: each book further out keeps this share of the turn of the one before it
@@ -1248,8 +1246,10 @@
     const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
     const open = () => { if (opened) return; opened = true; openT0 = performance.now(); stage.classList.remove('shut'); };
     const pool = [];                        // reusable DOM items; el.j = the row index it currently shows
-    const W = () => H * 4 / 3;              // covers are landscape, 4:3 (wider than tall)
-    const T = () => H * (vert ? 0.08 : 0.05);   // spine thickness: the same for every book (thicker on phones, where the books are smaller)
+    // covers are 4:3: landscape across (H is the cover's height); down (phones) the row is turned a quarter, so H is
+    // the cover's width on screen and it runs 4/3 of that down the screen: a tall 3:4
+    const W = () => H * 4 / 3;
+    const T = () => H * 0.05;               // spine thickness: the same for every book
     // stood on end the row's own axis points up the screen, so the numbers run the other way round to read downwards
     const itemOf = j => { const k = vert ? -j : j; return info[((k % N) + N) % N]; };
     const sgn = () => vert ? -1 : 1;
@@ -1306,18 +1306,26 @@
         target = -target; u = -u; anim = null; vel = 0; lean = 0;
         pool.forEach(el => { el.j = null; el.it = null; });
       }
-      // across: the open cover (4:3) no wider than 56% of the screen; down (phones): the tall cover (3:4) 70% of the
-      // screen wide at most, and no taller than 42% of it, leaving room for the stack above and below
-      H = Math.round(vert ? Math.min(innerWidth * 0.7, innerHeight * 0.42 * 3 / 4) : Math.min(innerHeight * 0.56, innerWidth * 0.56 * 3 / 4));
+      // across: the open cover (4:3) no wider than 56% of the screen. Down (phones): the open cover (a tall 3:4) as wide
+      // on screen as the collection pages' photos (the screen less --gap each side), no taller than 80% of the room
+      // between the top bar and the switch. It comes forward (FRONT) and its face sits W/2 - T/2 behind the book's
+      // centre, so the perspective scales it by D / (D - z): H is solved so that, scaled, it is exactly that wide
+      const room = vert ? phoneRoom() : null;
       D = Math.max(innerWidth, innerHeight) * 1.25;
+      if (vert) {
+        const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gap')) || 4;
+        const want = Math.min(innerWidth - 2 * gap, (room ? room.h : innerHeight * 0.8) * 0.8 * 3 / 4);   // on-screen width
+        const k = P.V_FRONT - 2 / 3 + 0.025;                                                                // face depth, in H
+        H = Math.round(want * D / (D + want * k));
+      } else H = Math.round(Math.min(innerHeight * 0.56, innerWidth * 0.56 * 3 / 4));
       stage.style.perspective = D + 'px';
       stage.style.perspectiveOrigin = '50% 50%';
-      collMain.style.setProperty('--shelf-h', (vert ? innerHeight * 0.64 : H) + 'px');   // down: the open cover and a few books either side (leaving room for the title and the switch)
+      collMain.style.setProperty('--shelf-h', (vert ? (room ? room.h : innerHeight * 0.75) : H) + 'px');   // down: the room between the top bar and the switch
       let dy = rowDy(phone);   // title, books and switch centred together in the space below the top bar
       if (dy === null) { dy = 0; requestAnimationFrame(() => { if (on) layout(); }); }
       cx = innerWidth / 2; cy = innerHeight / 2 + dy;
       collMain.style.setProperty('--shelf-dy', dy + 'px');
-      document.documentElement.style.setProperty('--sh-fs', (vert ? Math.max(12, Math.round(H * 0.045)) : Math.max(10, Math.round(H * 0.03))) + 'px');
+      document.documentElement.style.setProperty('--sh-fs', (vert ? 12 : Math.max(10, Math.round(H * 0.03))) + 'px');   // phones: spine type stays the size it was
       document.documentElement.style.setProperty('--sh-h', H + 'px');   // cover height, for the cover type
       pool.forEach(el => { if (el.it) size(el); });
     }
@@ -1464,7 +1472,7 @@
         el.pull = 0;
         el.lean += (lean - el.lean) * ease;
         const km = Math.max(0, 1 - Math.abs(el.j - u)), front = km * km * (3 - 2 * km) * openK;   // 1 for the open middle book
-        const X = want.get(el.j), Z = Zof(X) + el.pull * H * P.PULL + front * H * P.FRONT;
+        const X = want.get(el.j), Z = Zof(X) + el.pull * H * P.PULL + front * H * (vert ? P.V_FRONT : P.FRONT);
         const aDeg = angle(el, el.j), a = -aDeg;   // positive: shows the right-hand cover
         // the hovered middle book tilts a little towards the pointer: the part under it presses back (TILT degrees at the edges)
         let wx = 0, wy = 0;
@@ -1680,10 +1688,16 @@
   /* All Collections, shelf or gallery: how far to move the row (and the title above it, the switch below it) down so
      the whole group sits in the middle of the space under the top bar, not of the screen. Desktop: from the top of the
      title to the foot of the switch. Phones (title and switch placed round the row by the CSS): the row alone. */
+  // phones: the room for the books, from the top bar's foot to the Shelf / Gallery switch at the bottom (no title)
+  function phoneRoom() {
+    const nb = cTopBar.getBoundingClientRect().bottom, s = collMain.querySelector('.cview').getBoundingClientRect();
+    if (!s.height) return null;
+    return { top: nb, bottom: s.top, h: s.top - nb, mid: (nb + s.top) / 2 };
+  }
   function rowDy(phone) {
     const nb = cTopBar.getBoundingClientRect().bottom;
     collMain.style.setProperty('--shelf-dy', '0px');
-    if (phone) return Math.round(nb / 2);
+    if (phone) { const r = phoneRoom(); return r ? Math.round(r.mid - innerHeight / 2) : null; }   // phones: centred between the top bar and the switch
     const t = collMain.querySelector('.stack-side.l h1').getBoundingClientRect(), s = collMain.querySelector('.cview button').getBoundingClientRect();
     if (!t.height || !s.height) return null;   // not on screen yet: the caller measures again next frame
     return Math.round((nb + innerHeight) / 2 - (t.top + s.bottom) / 2);
