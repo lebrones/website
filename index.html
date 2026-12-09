@@ -329,14 +329,14 @@
   .cgal.dragging, .cgal.dragging .cg { cursor: grabbing; }
   .cg-track { position: absolute; left: 0; top: 50%; display: flex; align-items: flex-start; gap: var(--cg-gap, 24px); padding: 0 var(--pad-l) 0 var(--pad-l); will-change: transform; transform: translate3d(0, -50%, 0); }
   .cg { flex: none; display: block; color: inherit; text-decoration: none; }
-  .cg-img { display: block; height: var(--cg-h, 50vh); aspect-ratio: var(--r, 1.5); overflow: hidden; background: var(--empty); }
+  .cg-img { display: block; height: var(--cg-h, 50vh); aspect-ratio: 16 / 9; overflow: hidden; background: var(--empty); }
   .cg-img img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
   @media (hover: hover) { .cgal:not(.dragging) .cg:hover .cg-img img { transform: scale(1.025); } }
   .cg-cap { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 12px; line-height: 1; white-space: nowrap; }
   .cg-cap .t { font-size: 15px; letter-spacing: -0.005em; }
   .cg-cap .caps { font-size: 11px; }
   #collections[data-mode="gallery"] .cgal { display: block; }
-  @media (max-width: 760px) { .cg-img { aspect-ratio: 3 / 4; } }   /* phones: every cover cut to the same tall 3:4, as on the shelf */
+  @media (max-width: 760px) { .cg-img { aspect-ratio: 3 / 4; } }   /* every cover cut to the same shape: 16:9 across, on phones a tall 3:4 as on the shelf */
   /* the cover's type (gallery and shelf books alike), laid out as on the 3D books (book3d.html), in shares of the
      cover's height --ch: the studio top left and the collection number top right, small; the collection's name near
      the foot with its tone and photo count under it; white, over a soft shade at the top and the foot */
