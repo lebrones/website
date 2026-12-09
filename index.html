@@ -8,9 +8,6 @@
 <link rel="icon" href="assets/logo/favicon.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="assets/logo/favicon-32.png?v=3" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png?v=3">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <!-- Lenis smooth scrolling (the engine of Framer's Next Smooth Scroll component, same version as the reference site) -->
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.25/dist/lenis.min.js" integrity="sha384-ClD7pCgIUz5M81HT8aZmMxCsWmfsycmBiwL5gy1pUbdWHvICIbea22N9sTtAFotA" crossorigin="anonymous"></script>
 <script>
@@ -35,7 +32,7 @@
     --wordmark: #d4d4d4;
     --accent: #e10600;
     --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;   /* SF Pro on Apple devices (it cannot be served as a web font); the system sans elsewhere */
-    --mono: "IBM Plex Mono", ui-monospace, monospace;   /* every capitalised text and the [n] counters */
+    --mono: var(--font);   /* every capitalised text and the [n] counters: the main font too (was IBM Plex Mono) */
     --side-fs: 15px;   /* side texts of the home cover band, also the navbar links */
     /* content is full width on every screen (no upper limit) */
     --maxw: 100vw;
@@ -102,6 +99,7 @@
   .brand svg { display: block; height: var(--lh); width: auto; }
   .brand svg { fill: currentColor; overflow: visible; }   /* the "o" of Studio touches the edge of its box: let it draw past it, so rounding on phones never cuts it */
   .brand { padding-right: 2px; }
+  .brand .ab { font-family: var(--font); font-size: calc(var(--lh) * 1.35); font-weight: 500; letter-spacing: -0.01em; line-height: 1; }   /* the logo: AB in plain text */
   /* small caption under the logo: [Alberto Bonino] [Photography Studio] [Berlin Based], slides down into view on hover
      (mouse), on keyboard focus, and briefly on a tap on phones (.open, see the script) */
   .brand .tag { position: absolute; left: 0; top: calc(100% + 10px); display: flex; flex-direction: column; gap: 3px;
@@ -249,12 +247,13 @@
   .sh-sp { display: flex !important; flex-direction: column; align-items: center; justify-content: space-between; padding: 12px 0 10px; box-sizing: border-box; background: var(--c, #ddd); color: var(--ink, var(--tc, #111));
     box-shadow: inset 1px 0 0 rgb(255 255 255 / 12%), inset -1px 0 0 rgb(0 0 0 / 14%); }
   .sh-sp b { writing-mode: vertical-rl; font-weight: 500; font-size: var(--sh-fs, 13px); letter-spacing: -0.005em; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 72%; }
-  .sh-sp b, .gb-sp b { color: #fff; }   /* spine title: white, as the cover's title */
+  .sh-sp b, .gb-sp b { color: var(--tc, #111); }   /* spine title: black or white, whichever reads on the spine's colour */
   .sh-sp b .idx, .gb-sp b .idx { font-size: 7px; color: inherit; margin-left: 0; top: 0; }   /* spine: the number and small text in the title's colour, two spaces after the title (in the markup) */
   .sh-sp i { writing-mode: vertical-rl; font-style: normal; font-family: var(--mono); font-size: 8px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
   .sh-fc { background: var(--c, #ddd); }
   /* the cover photo carried round onto the spine: mirrored at the corner, so the spine continues the edge it meets */
   .sh-wr { position: absolute; top: 0; left: 0; height: 100%; background: center / cover no-repeat; transform: scaleX(-1); pointer-events: none; }
+  .sh-sp .sh-wr, .gb-sp .sh-wr { display: none; }   /* spines in one plain colour (the cover's average), no photo wrapped round */
   .sh-sp b, .sh-sp i { position: relative; }
   /* book textures (generated in the script): a cloth weave on the spine, a paper grain on the covers, and a soft hinge
      shadow where the cover meets the spine */
@@ -266,7 +265,7 @@
   .sh-fc.r .sh-tx::before { left: 0; background: linear-gradient(to right, rgb(0 0 0 / 22%), rgb(255 255 255 / 10%) 45%, transparent); }
   .sh-fc.l .sh-tx::before { right: 0; background: linear-gradient(to left, rgb(0 0 0 / 22%), rgb(255 255 255 / 10%) 45%, transparent); }
   .sh > .sh-gr { background: radial-gradient(closest-side, rgb(0 0 0 / 22%), rgb(0 0 0 / 8%) 60%, transparent); backface-visibility: visible; -webkit-backface-visibility: visible; pointer-events: none; }
-  .cshelf.hot, .cshelf.hot .sh { cursor: pointer; }
+  .cshelf.hot, .cshelf.hot .sh, .cshelf.shut, .cshelf.shut .sh { cursor: pointer; }
   .sh-view { position: absolute; left: 0; top: 0; z-index: 5000; pointer-events: none; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .02em;
     white-space: nowrap; color: #fff; line-height: 1; opacity: 0; transition: opacity .2s ease; will-change: transform; }
   .cshelf.hot .sh-view { opacity: 1; }
@@ -588,7 +587,7 @@
 </script>
 
 <header class="top">
-  <a class="brand" href="#" aria-label="Alberto Bonino Studio, home"><svg class="lg-ab" viewBox="0 0 280.7 159.43" aria-hidden="true"><path d="M117.09,105.73h-53.49q-19.76,26.85-39.52,53.7H0Q58.55,79.72,117.09,0h20.13v159.43h-20.88Q116.71,132.58,117.09,105.73ZM78.24,85.85h38.85v-52.79Q97.66,59.46,78.24,85.85Z"/><path d="M156.46,159.43V0h60.44c27.29,0,45.74,15.91,45.74,39.78,0,16.57-12.16,32.04-27.51,34.8v.88c21.65,2.76,35.57,18.01,35.57,39.22,0,28.06-20.11,44.75-54.02,44.75H156.46ZM176.35,68.72h29.83c23.53,0,36.35-9.39,36.35-26.62,0-15.8-10.83-24.53-30.16-24.53h-36.02V68.72ZM213.69,141.86c23.98,0,36.57-9.72,36.57-28.17s-13.03-27.84-38.45-27.84h-35.46v56.01H213.69Z"/></svg><svg class="lg-st" viewBox="280.7 0 627.05 159.43" aria-hidden="true"><path d="M347.79,114.41c1.82,16.68,17.64,27.69,39.67,27.69,20.85,0,36.03-11.01,36.03-26.19,0-13.05-9.09-21.07-29.83-26.41l-19.78-5.13c-28.44-7.27-41.06-19.78-41.06-40.74C332.82,17.97,355.28,0,387.35,0s52.93,18.18,53.79,44.06h-19.25c-1.71-16.58-15.08-26.73-35.18-26.73s-33.89,10.37-33.89,25.44c0,11.66,8.55,18.61,29.51,24.06l16.14,4.28c31.97,8.02,44.91,20.31,44.91,42.45,0,28.22-22.24,45.87-57.74,45.87-32.72,0-55.38-17.75-57.2-45.02H347.79Z"/><path d="M487.54,18.82v26.84h21.6v15.29h-21.6v66.08c0,10.16,4.28,14.75,13.79,14.75,2.14,0,6.42-.32,7.7-.53v15.61c-2.24.53-7.38.86-11.76.86-20.42,0-28.33-8.34-28.33-29.73V60.95h-16.58v-15.29h16.58v-26.84H487.54Z"/><path d="M620.23,156.86h-17.64v-18.07h-.43c-6.63,12.83-18.18,19.99-35.28,19.99-24.27,0-38.5-15.71-38.5-40.95V45.66h18.61v68.86c0,18.07,8.45,27.8,25.66,27.8,18.07,0,28.98-12.4,28.98-31.33V45.66h18.6V156.86Z"/><path d="M638.84,101.26c0-34.86,19.14-57.52,47.15-57.52,15.93,0,28.76,7.8,35.39,19.99h.43V2.57h18.6v154.29h-17.75v-18.82h-.32c-7.16,12.83-19.88,20.74-35.92,20.74C658.08,158.78,638.84,136.12,638.84,101.26ZM657.87,101.26c0,25.23,12.4,41.17,32.08,41.17s31.97-16.26,31.97-41.17-12.84-41.17-31.97-41.17S657.87,76.13,657.87,101.26Z"/><path d="M764.26,15.4c0-6.41,5.24-11.55,11.54-11.55s11.66,5.14,11.66,11.55-5.24,11.55-11.66,11.55S764.26,21.71,764.26,15.4ZM766.5,45.66h18.61v111.2h-18.61V45.66Z"/><path d="M804.78,101.26c0-35.5,20.74-57.52,51.54-57.52s51.43,22.02,51.43,57.52-20.75,57.52-51.43,57.52S804.78,136.65,804.78,101.26ZM888.82,101.26c0-26.2-12.83-41.17-32.5-41.17s-32.61,14.97-32.61,41.17,12.93,41.17,32.61,41.17S888.82,127.46,888.82,101.26Z"/></svg><span class="tag" aria-hidden="true"><span>[Alberto Bonino]</span><span>[Photography Studio]</span><span>[Berlin Based]</span></span></a>
+  <a class="brand" href="#" aria-label="Alberto Bonino Studio, home"><span class="ab">AB Studio</span><span class="tag" aria-hidden="true"><span>[Alberto Bonino]</span><span>[Photography Studio]</span><span>[Berlin Based]</span></span></a>
   <div class="right">
     <nav class="nav" id="mainNav" aria-label="Main">
       <a href="#collections"><span class="all">All </span>Collections<span class="idx">[1]</span></a>
@@ -1044,12 +1043,17 @@
       STEP_MS: 650,        // how long the row takes to turn by one item (ms)
       WHEEL_GAP: 140,      // ms of wheel silence that ends a scroll gesture
       EASE: 6,             // how fast the lean follows (per second)
-      GAP: 0.06,           // space between neighbouring items (share of their height)
+      GAP: 0.025,          // space between neighbouring items (share of their height)
+      MID_GAP: 0.14,       // extra room either side of the open middle book (share of its height, half on each side)
+      FRONT: 0.14,         // how far the open middle book comes forward, towards the viewer (share of its height)
       FAN: 11,             // resting turn of the items either side of the middle (degrees)
       FAN_RAMP: 1.4,       // how quickly the turn builds up away from the middle (per item)
       TILT: 6,             // how far the hovered middle book tilts towards the pointer (degrees, at its edges)
       TILT_EASE: 6,        // how quickly the tilt follows the pointer (per second)
-      OPEN: 52,            // turn of the item in the middle: nearly flat to the viewer, its spine still in sight
+      OPEN: 90,            // turn of the item in the middle: its cover flat, facing the viewer
+      OPEN_MS: 1100,       // how long the shelved row takes to open (the middle book turning to its cover) on the first click
+      RISE_MS: 1150,       // entry: how long each book takes to rise into place from below the screen
+      RISE_STAGGER: 70,    // entry: delay per book away from the middle (ms), so they come up from the middle outwards
     };
     const maxCount = Math.max(1, ...COLLECTIONS.map(n => photosOf(n).length)), minCount = Math.min(...COLLECTIONS.map(n => photosOf(n).length));
     const onThumb = [];                     // others told when a collection's small cover copy is ready (the gallery)
@@ -1101,6 +1105,12 @@
     let anim = null;                        // the current glide of the row: { from, to, t0, dur, out }
     let H = 400, D = 1500, cx = 0, cy = 0, on = false, raf = 0, last = 0, u = 0, target = 0, vel = 0, lean = 0;
     let mx = -1, my = -1, inside = false, drag = null, picked = null, hovered = null;
+    // landing: every book stands shelved, spine on (no middle book), having risen in from below; the first click (or
+    // swipe / scroll) opens the middle one into place, and only then does the row scroll
+    let pxItem = 100;
+    let opened = false, openK = 0, openT0 = 0, enterT0 = -1e9, enterC = 0;
+    const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+    const open = () => { if (opened) return; opened = true; openT0 = performance.now(); stage.classList.remove('shut'); };
     const pool = [];                        // reusable DOM items; el.j = the row index it currently shows
     const W = () => H;                      // covers are square, like records
     const T = () => H * 0.05;                // spine thickness: the same for every book (Stills' spine)
@@ -1167,6 +1177,11 @@
       if (!drag) return;
       const dx = e.clientX - drag.x; drag.x = e.clientX; drag.moved += Math.abs(dx);
       if (drag.moved > 6) { stage.classList.add('dragging'); picked = null; }
+      if (!opened) {   // shelved: the row follows the finger freely, any distance
+        target -= dx / pxItem;
+        const t = performance.now(); drag.v = drag.v * 0.6 + 0.4 * (-dx / pxItem) / Math.max(0.008, (t - drag.t) / 1000); drag.t = t;
+        return;
+      }
       target = Math.max(drag.start - 1, Math.min(drag.start + 1, target - dx / (H * 0.09)));   // the row follows the finger, one item at most
     });
     stage.addEventListener('pointerleave', () => { inside = false; });
@@ -1177,14 +1192,25 @@
     stage.addEventListener('wheel', e => {
       e.preventDefault();
       lastInput = performance.now();
+      if (!opened) {   // shelved: a plain smooth scroll, no one-book steps
+        const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        target += d * (e.deltaMode === 1 ? 16 : 1) / pxItem;
+        wheelStep(e);   // keeps track of the gesture, so its glide doesn't also step a book once the row opens
+        return;
+      }
       const dir = wheelStep(e);
       if (dir) target = Math.round(target) + dir;
     }, { passive: false });
-    stage.addEventListener('pointerdown', e => { if (e.button) return; drag = { x: e.clientX, moved: 0, start: Math.round(target) }; stage.setPointerCapture(e.pointerId); });
+    stage.addEventListener('pointerdown', e => { if (e.button) return; drag = { x: e.clientX, moved: 0, start: Math.round(target), v: 0, t: performance.now() }; stage.setPointerCapture(e.pointerId); });
     stage.addEventListener('pointerup', e => {
       stage.classList.remove('dragging');
       const d = drag; drag = null;
       if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+      if (d && !opened) {   // shelved: a click anywhere opens the book nearest the middle; a swipe glides on a little
+        if (d.moved < 6) { open(); target = Math.round(u); lastInput = 0; }
+        else if (performance.now() - d.t < 80) target += Math.max(-6, Math.min(6, d.v * 0.25));
+        return;
+      }
       if (d && d.moved < 6) {
         // a click on the middle item opens it; on any other item, turns the row to bring it to the middle
         const el = hitItem(e.clientX, e.clientY);
@@ -1201,8 +1227,9 @@
       if (!on) return;
       const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
       const prev = u;
-      if (!drag && now - lastInput > 160) target = Math.round(target);   // always come to rest with one item in the middle
-      if (drag) { anim = null; u += (target - u) * (1 - Math.pow(1 - P.DAMP, dt * 60)); }   // a drag follows the finger
+      if (opened && !drag && now - lastInput > 160) target = Math.round(target);   // open: always come to rest with one item in the middle
+      if (!opened) { anim = null; u += (target - u) * (1 - Math.pow(1 - 0.12, dt * 60)); }   // shelved: a free, smooth scroll
+      else if (drag) { anim = null; u += (target - u) * (1 - Math.pow(1 - P.DAMP, dt * 60)); }   // a drag follows the finger
       else {
         // otherwise each move is a timed glide: eased in and out from rest (no jolt as it starts), or eased out when it
         // takes over a row that is still moving
@@ -1217,12 +1244,17 @@
       const v = (u - prev) / dt; vel += (v - vel) * Math.min(1, dt * 10);
       const ease = 1 - Math.exp(-P.EASE * dt);
       lean += (Math.max(-1, Math.min(1, vel / P.VFULL)) - lean) * ease;   // signed: the row leans with the motion, then settles back into the fan
+      if (opened && openK < 1) { const p = Math.min(1, (now - openT0) / P.OPEN_MS); openK = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
       // hover: only the item in the middle answers, with a small (View) by the pointer; the others stay as they are
-      if (inside && !drag && !touchOnly && Math.abs(target - u) < 0.05) {
+      if (inside && !drag && !touchOnly && openK >= 1 && Math.abs(target - u) < 0.05) {
         const el = hitItem(mx, my);
         hovered = el && el.j === Math.round(u) ? el : null;
       } else hovered = null;
-      stage.classList.toggle('hot', !!hovered);
+      // shelved: an (Open) label by the pointer, over the books
+      const shutHit = !opened && inside && !touchOnly ? hitItem(mx, my) : null;
+      stage.classList.toggle('hot', !!hovered || !!shutHit);
+      viewTag.textContent = opened ? '(View)' : '(Open)';
+      if (shutHit) { viewTag.style.transform = `translate3d(${mx + 14}px, ${my + 14}px, 0)`; viewTag.style.color = shutHit.it.tc === '#111' ? '#111' : '#fff'; }
       if (hovered) {
         viewTag.style.transform = `translate3d(${mx + 14}px, ${my + 14}px, 0)`;
         // brightness of the cover under the label (its place across the face's screen box is close enough)
@@ -1244,17 +1276,18 @@
       const angle = (el, j) => {
         const d = j - u, fan = -P.FAN * Math.tanh(d * P.FAN_RAMP);
         const k = Math.max(0, 1 - Math.abs(d)), open = k * k * (3 - 2 * k);   // 1 in the middle, 0 a whole item away
-        const base = fan * (1 - open) + P.OPEN * open;   // the middle one always settles the same way round: spine on the left
+        const o = open * openK, base = fan * (1 - o) + P.OPEN * o;   // the middle one always settles the same way round: spine on the left; shelved (openK 0) the row keeps its fan but the middle one stays shut, spine on
         const p = el ? el.pull : 0;
         return base * (1 - p) + p * (Math.sign(base) || 1) * Math.max(P.HOVER_LEAN, Math.abs(base));
       };   // signed degrees
       const byJ = new Map(pool.filter(el => el.j !== null).map(el => [el.j, el]));
-      const pitchOf = j => { const aa = Math.abs(angle(byJ.get(j), j)) * Math.PI / 180; return T(itemOf(j)) * Math.cos(aa) + W() * Math.sin(aa) + H * P.GAP; };
+      const pitchOf = j => { const aa = Math.abs(angle(byJ.get(j), j)) * Math.PI / 180, km = Math.max(0, 1 - Math.abs(j - u)); return T(itemOf(j)) * Math.cos(aa) + W() * Math.sin(aa) + H * P.GAP + H * P.MID_GAP * km * km * (3 - 2 * km) * openK; };
       // on screen while its projection is inside the width (the projection of a bulging row peaks, so stop there too)
       const proj = x => x * D / (D - Zof(x)), lim = innerWidth / 2 + H * 0.08;   // signed screen offset from the middle
       const c = Math.floor(u), f = u - c;
       const want = new Map();
       const pc = pitchOf(c), pc1 = pitchOf(c + 1);
+      pxItem = Math.max(20, pitchOf(c + 3));   // pixels per item (a book away from the middle), for the free scroll while shelved
       let x = -f * (pc + pc1) / 2; want.set(c, x);
       let xr = x, pr = pc, qr = -Infinity; for (let j = c + 1, k = 0; proj(xr) <= lim && proj(xr) >= qr && k < 160; j++, k++) { qr = proj(xr); const p = pitchOf(j); xr += (pr + p) / 2; pr = p; want.set(j, xr); }
       let xl = x, pl = pc, ql = Infinity; for (let j = c - 1, k = 0; proj(xl) >= -lim && proj(xl) <= ql && k < 160; j--, k++) { ql = proj(xl); const p = pitchOf(j); xl -= (pl + p) / 2; pl = p; want.set(j, xl); }
@@ -1267,7 +1300,8 @@
         el.style.visibility = '';
         el.pull = 0;
         el.lean += (lean - el.lean) * ease;
-        const X = want.get(el.j), Z = Zof(X) + el.pull * H * P.PULL;
+        const km = Math.max(0, 1 - Math.abs(el.j - u)), front = km * km * (3 - 2 * km) * openK;   // 1 for the open middle book
+        const X = want.get(el.j), Z = Zof(X) + el.pull * H * P.PULL + front * H * P.FRONT;
         const aDeg = angle(el, el.j), a = -aDeg;   // positive: shows the right-hand cover
         // the hovered middle book tilts a little towards the pointer: the part under it presses back (TILT degrees at the edges)
         let wx = 0, wy = 0;
@@ -1277,9 +1311,17 @@
         }
         const te = 1 - Math.exp(-P.TILT_EASE * dt);
         el.tx += (wx - el.tx) * te; el.ty += (wy - el.ty) * te;
-        el.style.transform = `translate3d(${X.toFixed(1)}px, 0, ${(Z - W() / 2).toFixed(1)}px) rotateX(${el.tx.toFixed(2)}deg) rotateY(${(-Math.atan2(X, D - Z) * 180 / Math.PI + a + el.ty).toFixed(2)}deg)`;
+        // entry: each book rises from below the screen into place, the middle one first, then outwards
+        let rise = 0;
+        const re = now - enterT0 - Math.abs(el.j - enterC) * P.RISE_STAGGER;
+        if (re < P.RISE_MS) {
+          const p = Math.max(0, re / P.RISE_MS), e = 1 - Math.pow(1 - p, 4);
+          rise = (1 - e) * (innerHeight / 2 + H);
+          el.style.opacity = Math.min(1, p * 2.5).toFixed(3);
+        } else if (el.style.opacity) el.style.opacity = '';
+        el.style.transform = `translate3d(${X.toFixed(1)}px, ${rise.toFixed(1)}px, ${(Z - W() / 2).toFixed(1)}px) rotateX(${el.tx.toFixed(2)}deg) rotateY(${(-Math.atan2(X, D - Z) * 180 / Math.PI + a + el.ty).toFixed(2)}deg)`;
         el.style.zIndex = Math.round(1000 - Math.abs(X) + el.pull * 500);
-        el.classList.toggle('mid', el.j === Math.round(u));   // the cover type shows on the middle book only
+        el.classList.toggle('mid', opened && el.j === Math.round(u));   // the cover type shows on the middle book only
         const sc = D / (D - Z), pitch = pitchOf(el.j);
         el.sx = X * sc; el.hw = pitch / 2 * sc; el.hh = H / 2 * sc;
         // only the cover on the side it leans to is drawn, and none while it stands straight
@@ -1299,7 +1341,12 @@
       active(v) {
         if (v === on || !N) return;
         on = v;
-        if (on) { layout(); last = performance.now(); raf = requestAnimationFrame(frame); }
+        if (on) {
+          // every landing starts shelved, the books rising in from below
+          opened = false; openK = 0; stage.classList.add('shut'); viewTag.textContent = '(Open)';
+          enterT0 = reduceMQ.matches ? -1e9 : performance.now(); enterC = Math.round(target);
+          layout(); last = performance.now(); raf = requestAnimationFrame(frame);
+        }
         else { cancelAnimationFrame(raf); inside = false; drag = null; picked = null; }
       },
       // the collection (index) in the middle, and straight to collection i in the middle (the shortest way round)
@@ -1307,6 +1354,7 @@
       goTo(i) {
         let k = ((i - this.current()) % N + N) % N; if (k > N / 2) k -= N;
         target = u = Math.round(target) + k; anim = null; vel = 0; lean = 0;
+        opened = true; openK = 1; enterC = Math.round(target); stage.classList.remove('shut');   // coming from the gallery: the book stays open in the middle
       },
     };
   })();
