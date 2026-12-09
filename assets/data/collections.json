@@ -15,7 +15,7 @@
     "Blurry",
     "Ranch Nadine",
     "Portugal",
-    "Gibraltar",
+    "Look Up",
     "Lost"
   ],
   "covers": {
@@ -28,7 +28,8 @@
     "Philharmonie de Paris": "R1-06987-0026-2.webp",
     "Shadows": "IMG_6492.webp",
     "Blurry": "4--4630alberto931.webp",
-    "Lost": "Untitled (582).webp"
+    "Lost": "Untitled (582).webp",
+    "Look Up": "R1-06986-0019.webp"
   },
   "hidden": [
     "Portugal",
@@ -73,7 +74,7 @@
     }
   },
   "label_shadow": [
-    "Gibraltar",
+    "Look Up",
     "Peaks",
     "Philharmonie de Paris",
     "Etna",

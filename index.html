@@ -23,7 +23,7 @@
     if (location.hash === '#collections') document.documentElement.classList.add('boot');
   })();
 </script>
-<script src="assets/data/photos.js?v=1796317760"></script>
+<script src="assets/data/photos.js?v=1796829380"></script>
 <style>
   :root {
     --paper: #ffffff;
@@ -35,7 +35,10 @@
     --accent: #e10600;
     --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;   /* SF Pro on Apple devices (it cannot be served as a web font); the system sans elsewhere */
     --mono: var(--font);   /* every capitalised text and the [n] counters: the main font too (was IBM Plex Mono) */
-    --side-fs: 15px;   /* side texts of the home cover band, also the navbar links */
+    --side-fs: 15px;   /* side texts of the home cover band (desktop) */
+    --label: 13px;   /* every small uppercase text: subtitles, the Shelf / Gallery switch, footer labels, the logo caption (11px on phones) */
+    --label-ls: .02em;
+    --mid: clamp(20px, 1.9vw, 28px);   /* medium headlines: footer and menu rows, Contact links, Work captions */
     /* content is full width on every screen (no upper limit) */
     --maxw: 100vw;
     --side: max(0px, (100vw - var(--maxw)) / 2);
@@ -60,7 +63,7 @@
             --pic-l: max(var(--gap), env(safe-area-inset-left, 0px)); --pic-r: max(var(--gap), env(safe-area-inset-right, 0px)); }
   }
   @media (min-width: 900px) { :root { --nav-pad: 20px; } }
-  @media (max-width: 760px) { :root { --gap: 4px; } }
+  @media (max-width: 760px) { :root { --gap: 4px; --label: 11px; } }
 
   *, *::before, *::after { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -79,7 +82,7 @@
 
   /* small monospace counter: [1] */
   .idx { font-family: var(--mono); font-size: 9px; letter-spacing: .12em; vertical-align: top; position: relative; top: -.2em; margin-left: 1.4em; white-space: nowrap; font-weight: 500; color: var(--muted); }
-  .caps { font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); line-height: 1.35; margin: 0; }
+  .caps { font-family: var(--mono); font-size: var(--label); text-transform: uppercase; letter-spacing: var(--label-ls); color: var(--muted); line-height: 1.35; margin: 0; }
 
   /* ---------- top bar: brand · links ---------- */
   .top {
@@ -97,17 +100,18 @@
     transition: background-color .35s ease; }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .top::before { background: var(--paper); } }
   /* logo (assets/logo/logo-full.svg), in the text colour. --lh is the logo's height (cap height). */
-  .brand { --lh: 16px; position: relative; justify-self: start; display: inline-flex; align-items: baseline; text-decoration: none; white-space: nowrap; line-height: 1; }
+  .brand { --lh: 14px; position: relative; justify-self: start; display: inline-flex; align-items: baseline; text-decoration: none; white-space: nowrap; line-height: 1; }
   .brand svg { display: block; height: var(--lh); width: auto; }
   .brand svg { fill: currentColor; overflow: visible; }   /* the "o" of Studio touches the edge of its box: let it draw past it, so rounding on phones never cuts it */
   .brand { padding-right: 2px; }
-  /* the logo (assets/logo/logo-bold.svg) as a stencil in the text colour, so it follows the theme and the open menu */
+  /* the logo (assets/logo/logo-full.svg, the regular weight, to match the page's regular type) as a stencil in the
+     text colour, so it follows the theme and the open menu */
   .brand .ab { display: block; height: var(--lh); aspect-ratio: 907.75 / 159.43; background: currentColor;
-    -webkit-mask: url("assets/logo/logo-bold.svg") no-repeat center / contain; mask: url("assets/logo/logo-bold.svg") no-repeat center / contain; }
+    -webkit-mask: url("assets/logo/logo-full.svg") no-repeat center / contain; mask: url("assets/logo/logo-full.svg") no-repeat center / contain; }
   /* small caption under the logo: [Alberto Bonino] [Photography Studio] [Berlin Based], slides down into view on hover
      (mouse), on keyboard focus, and briefly on a tap on phones (.open, see the script) */
   .brand .tag { position: absolute; left: 0; top: calc(100% + 10px); display: flex; flex-direction: column; gap: 3px;
-    font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; line-height: 1.2; color: currentColor;   /* same colour as the logo: white over photos, black on white */
+    font-family: var(--mono); font-size: var(--label); letter-spacing: var(--label-ls); text-transform: uppercase; font-weight: 400; line-height: 1.2; color: currentColor;   /* same colour as the logo: white over photos, black on white */
     clip-path: inset(0 0 100% 0); transform: translateY(-8px); opacity: 0; pointer-events: none;
     transition: clip-path .5s cubic-bezier(.65,0,.25,1), transform .5s cubic-bezier(.65,0,.25,1), opacity .35s ease; }
   @media (hover: hover) { .brand:hover .tag { clip-path: inset(0 0 -2px 0); transform: none; opacity: 1; transition: none; } }   /* appears at once, slides away on leave */
@@ -116,14 +120,14 @@
 
   .right { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 20px; }
   .nav { display: flex; gap: 30px; }
-  .nav a { font-family: var(--mono); text-decoration: none; text-transform: uppercase; font-size: var(--side-fs); letter-spacing: .01em; }
+  .nav a { font-family: var(--mono); text-decoration: none; text-transform: uppercase; font-size: var(--label); letter-spacing: var(--label-ls); }
   .nav:has(a[aria-current]) a:not([aria-current]) { color: var(--muted); }
   .nav a { transition: color .2s ease; }
   .nav a:hover { color: var(--ink) !important; opacity: .7; }
   .nav-toggle { display: none; padding: 4px; }
   /* menu button: two short horizontal lines in the text colour, crossing into an X while the menu is open (the button keeps a larger tap area) */
   .nav-toggle { width: 34px; height: 34px; place-items: center; }
-  .nav-toggle .bars { position: relative; display: block; width: 20px; height: 7px; }
+  .nav-toggle .bars { position: relative; display: block; width: 18px; height: 6px; }
   .nav-toggle .bars::before, .nav-toggle .bars::after { content: ""; position: absolute; left: 0; width: 100%; height: 1.5px; background: currentColor; transition: transform .3s cubic-bezier(.2,.7,.2,1), top .3s cubic-bezier(.2,.7,.2,1); }
   .nav-toggle .bars::before { top: 0; }
   .nav-toggle .bars::after { top: calc(100% - 1.5px); }
@@ -144,7 +148,7 @@
   .nav.open { align-items: stretch; }
   .nav.open a { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 16px; padding: 18px calc(var(--edge-r) - var(--gap)) 8px calc(var(--edge-l) - var(--gap));
     border-bottom: 1px solid rgb(0 0 0 / 12%); font-family: var(--font); text-transform: none; letter-spacing: 0; }
-  .nav.open .t { font-size: clamp(20px, 1.9vw, 28px); line-height: 1; justify-self: start; }
+  .nav.open .t { font-size: var(--mid); line-height: 1; justify-self: start; }
   .nav.open .caps { display: block; padding-bottom: 2px; color: #6f6f6f; }
   .nav.open .idx { display: inline; color: #6f6f6f; }
   .nav.open a > svg { display: block; justify-self: end; transition: transform .25s ease; }
@@ -192,7 +196,7 @@
   .reel-col .caps.ph { display: none; }   /* phone-only texts (see the phones block) */
   .reel-col.c { font-size: clamp(28px, calc(3.2vw - 2px), 44px); font-weight: 400; letter-spacing: -0.01em; text-align: center; }   /* same as the collection page title */
   .reel-col.c .t { position: relative; line-height: 1; }
-  .reel-col.c .idx { position: absolute; left: 100%; top: -.1em; margin-left: .7em; font-size: 10px; }   /* the counter hangs off the name, which stays centred */
+  .reel-col.c .idx { position: absolute; left: 100%; top: -.1em; margin-left: .7em; font-size: 9px; }   /* the counter hangs off the name, which stays centred */
   /* home page: the top bar has no background, white text straight on the covers */
   body[data-view="home"] .top:not(:has(.nav.open)) { background: transparent; color: #fff; }
   body[data-view="home"] .top:not(:has(.nav.open))::before { display: none; }   /* no frosted bar over the covers */
@@ -214,13 +218,12 @@
   /* DARK / BRIGHT in the page header's right corner, in the caption's type: the mode in use in full colour, the other grey
      (every page but home, which is always dark) */
   .split-head .theme { justify-self: end; display: flex; gap: 14px; margin: 0 calc(var(--edge-r) - var(--gap)) 0 0; }
-  .theme button { font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: .02em; line-height: 1.35; color: var(--muted); transition: color .2s ease; }
+  .theme button { font-family: var(--mono); font-size: var(--label); text-transform: uppercase; letter-spacing: var(--label-ls); line-height: 1.35; color: var(--muted); transition: color .2s ease; }
   .theme button:hover { color: var(--ink); }
   .theme button[aria-pressed="true"] { color: var(--ink); }
   /* first header of every page but home: its bar (caption · title · buttons) sits in the vertical middle of the screen;
      fitHeads() sets the exact top padding and height, this is the fallback */
   .split-head.first { align-content: start; padding-top: calc(50svh - 24px); padding-bottom: 28px; }
-  .split-head :is(h1, h2) .idx { font-size: 7px; }   /* page titles: a smaller counter */
   /* counters over photos (home covers, collection cards) stay white */
   :is(.slide-text, .card .label) .idx { color: inherit; }
   :is(#work, #project) .split-head { align-items: center; }   /* work and project pages: caption, title and button share one centre line */   /* min-height set by fitHeads() so the first row ends at the bottom of the screen */
@@ -245,7 +248,6 @@
   .stack-side { position: absolute; z-index: 2; top: calc(50% - var(--st) / 2); pointer-events: none; }
   .stack-side.l { left: var(--pad-l); }
   .stack-side h1 { display: block; font-size: var(--st); font-weight: 400; letter-spacing: -0.01em; line-height: 1; margin: 0; white-space: nowrap; }
-  .stack-side .idx { font-size: 7px; }
   .stack-side .caps { margin-top: 6px; white-space: nowrap; }
   /* the hovered cover's name, in its top right corner, 12px smaller than the page title */
   .sc-t { position: absolute; top: 0; left: calc(var(--th) * .45); height: var(--th); display: flex; align-items: center; z-index: 1; color: #fff; font-size: var(--tfs, 13px); font-weight: 400; letter-spacing: -0.005em; line-height: 1; white-space: nowrap; pointer-events: none; text-shadow: 0 0 10px rgb(0 0 0 / 35%); }
@@ -253,7 +255,7 @@
   /* Folders / Gallery switch: on the right, on the same middle line as the title (desktop); at the bottom of the
      screen on phones */
   .stack-side.r { right: var(--pad-r); height: var(--st); display: flex; align-items: center; gap: 24px; pointer-events: auto; }
-  .cview button { font-family: var(--mono); font-size: calc(var(--side-fs) - 2px); text-transform: uppercase; letter-spacing: .01em; line-height: 1; color: var(--muted); transition: color .2s ease; }
+  .cview button { font-family: var(--mono); font-size: var(--label); text-transform: uppercase; letter-spacing: var(--label-ls); line-height: 1; color: var(--muted); transition: color .2s ease; }
   .cview button:hover, .cview button[aria-pressed="true"] { color: var(--ink); }
   /* shelf: the collections standing side by side like records on a curved shelf, only their spines showing; moving
      the shelf (wheel, trackpad or drag) leans them over so their covers show, faster = further. The hovered (or
@@ -332,8 +334,10 @@
   .cg-img { display: block; height: var(--cg-h, 50vh); aspect-ratio: 16 / 9; overflow: hidden; background: var(--empty); }
   .cg-img img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
   @media (hover: hover) { .cgal:not(.dragging) .cg:hover .cg-img img { transform: scale(1.025); } }
-  .cg-cap { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 12px; line-height: 1; white-space: nowrap; }
-  .cg-cap .t { font-size: 15px; letter-spacing: -0.005em; }
+  /* the name and the details line up along the top of their capital letters */
+  .cg-cap { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-top: 14px; line-height: 1; white-space: nowrap; }
+  .cg-cap > :is(.t, .caps) { text-box: trim-both cap alphabetic; }
+  .cg-cap .t { font-size: calc(var(--st, 32px) - 8px); letter-spacing: 0; }   /* 4px under the name on the shelf's covers */
   .cg-cap .caps { font-size: 11px; }
   #collections[data-mode="gallery"] .cgal { display: block; }
   @media (max-width: 760px) { .cg-img { aspect-ratio: 3 / 4; } }   /* every cover cut to the same shape: 16:9 across, on phones a tall 3:4 as on the shelf */
@@ -369,7 +373,6 @@
        books' top; the Shelf / Gallery switch halfway between the books' foot and the bottom of the screen, no bar behind it */
     #collections:is([data-mode="shelf"], [data-mode="gallery"]) .stack-side.l { width: auto; height: auto; overflow: visible; clip-path: none; left: 0; right: 0; text-align: center;
       top: calc((var(--nav-b, 60px) + 50% + var(--shelf-dy, 0px) - var(--shelf-h, 50vh) / 2) / 2); transform: translateY(-50%); }
-    #collections:is([data-mode="shelf"], [data-mode="gallery"]) .stack-side.l .caps { font-size: 10px; }   /* 3px smaller than elsewhere */
     /* the title centres on its words alone: the [1] counter hangs off its right edge */
     #collections:is([data-mode="shelf"], [data-mode="gallery"]) .stack-side.l h1 { display: inline-block; position: relative; }
     #collections:is([data-mode="shelf"], [data-mode="gallery"]) .stack-side.l h1 .idx { position: absolute; left: 100%; top: 0; margin-left: .9em; }
@@ -427,7 +430,7 @@
   .logo-card.maria-cacciacuori { background: #e31b23; }
   .work-item h3 { font: inherit; margin: 0; }
   .work-item figcaption p { font-size: clamp(13px, calc(1.1vw - 2px), 16px); line-height: 1.3; color: var(--muted); margin: 8px 0 0; max-width: 36em; }
-  .print-item figcaption { padding: 14px calc(var(--edge-l) - var(--gap)) 30px; font-size: clamp(20px, 2.133vw, 30.7px); line-height: 1; }   /* 2/3 of the page title */
+  .print-item figcaption { padding: 14px calc(var(--edge-l) - var(--gap)) 30px; font-size: var(--mid); line-height: 1; }
   .panels.dense .print-item figcaption { font-size: clamp(15px, 1.2vw, 20px); padding-bottom: 20px; }
   .panel.print { display: grid; place-items: center; container-type: size; }
   .panel.print .frame { display: block; background: #28221d; padding: clamp(5px, .75cqw, 10px); box-shadow: 0 12px 30px rgba(0,0,0,.18), inset 0 0 0 1px rgba(0,0,0,.35); transition: background-color .3s ease; }
@@ -452,7 +455,7 @@
   .facts { margin: 8px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 28px; font-size: 14px; }
   .facts dt { color: var(--muted); }
   .facts dd { margin: 0; }
-  .mail { display: block; width: fit-content; text-decoration: none; font-size: clamp(20px, 2.2vw, 30px); word-break: break-all; margin-bottom: 4px; }
+  .mail { display: block; width: fit-content; text-decoration: none; font-size: var(--mid); word-break: break-all; margin-bottom: 4px; }
   .copy { font-size: 14px; color: var(--muted); }
   .copy:hover { color: var(--ink); }
   a.mail:hover { opacity: .7; }
@@ -473,7 +476,7 @@
   .foot { padding-top: clamp(120px, 14vw, 220px); overflow: hidden; }
   .foot-links { list-style: none; margin: 0 auto; padding: 0 var(--gap); max-width: var(--maxw); }   /* lines run from picture edge to picture edge */
   .foot-links a { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 16px; padding: 18px calc(var(--edge-r) - var(--gap)) 8px calc(var(--edge-l) - var(--gap)); border-bottom: 1px solid var(--line); text-decoration: none; }
-  .foot-links .t { font-size: clamp(20px, 1.9vw, 28px); line-height: 1; justify-self: start; }
+  .foot-links .t { font-size: var(--mid); line-height: 1; justify-self: start; }
   .foot-links .caps { padding-bottom: 2px; }
   .foot-links svg { justify-self: end; transition: transform .25s ease; }
   .foot-links a:hover svg { transform: translate(3px, -3px); }
@@ -489,7 +492,7 @@
     display: grid; grid-template-columns: 1fr 1fr 13px; column-gap: 16px; row-gap: 40px; align-items: start; }
   .fi-title p { margin: 0; }
   .fi-title p + p { margin-top: 8px; }
-  .foot-info a { font-family: var(--mono); font-size: 14px; text-transform: uppercase; letter-spacing: .02em; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: color .2s ease; }
+  .foot-info a { font-family: var(--mono); font-size: var(--label); text-transform: uppercase; letter-spacing: var(--label-ls); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: color .2s ease; }
   .foot-info a svg { transition: transform .25s ease; }
   .foot-info a:hover { color: var(--muted); }
   .foot-info a:hover svg { transform: translate(2px, -2px); }
@@ -499,7 +502,6 @@
   @media (max-width: 760px) {
     /* phones: the row titles sit at the left edge, so everything here does too */
     .foot-info { grid-template-columns: 1fr; }
-    .foot-info a { font-size: 13px; }
   }
   /* the full logo (assets/logo/logo-full.svg) as a stencil across the page width: grey, or the photos showing through */
   .wordmark { width: calc(100% - 2 * var(--gap)); max-width: calc(var(--maxw) - 2 * var(--gap)); aspect-ratio: 907.75 / 159.43; margin: 0 auto;
@@ -551,7 +553,6 @@
   /* ---------- phones ---------- */
   @media (max-width: 760px) {
     .top { gap: 10px; }
-    .brand { --lh: 13px; }
     .right { gap: 10px; }
     .nav { display: none; }
     .nav-toggle { display: grid; }
@@ -561,10 +562,10 @@
     .reel-col.c { text-align: left; justify-self: start; }
     .reel-col .caps.dk { display: none; }
     .reel-col .caps.ph { display: block; }
-    .reel-col.l .caps, .reel-col.r .caps { font-size: 14px; white-space: normal; }   /* long texts wrap instead of being cut */
+    .reel-col.l .caps, .reel-col.r .caps { font-size: var(--label); white-space: normal; }   /* long texts wrap instead of being cut */
     .reel-col.c { --tfs: min(28px, calc(7.6vw - 2px)); position: relative; white-space: normal; text-wrap: balance; font-size: var(--tfs); }   /* long names wrap onto two lines */
     /* the [n] counter follows the last word, at the top of its line (as on the page headers), so it never lands on the name */
-    .reel-col.c .idx { position: static; display: inline-block; line-height: 1; margin-left: .6em; vertical-align: calc(var(--tfs) * .711 - 8.5px); }   /* raised so the top of its brackets meets the top of the title's capitals */
+    .reel-col.c .idx { position: static; display: inline-block; line-height: 1; margin-left: .6em; vertical-align: calc(var(--tfs) * .711 - 7.6px); }   /* raised so the top of its brackets meets the top of the title's capitals */
     .cards, .panels { grid-template-columns: 1fr; }
     .card { aspect-ratio: 3 / 4; }
     .card .label { font-size: 24px; }
@@ -576,7 +577,7 @@
     /* page headers like the home page band: title on the left, small caption on the right, both lined up along the
        top of the capitals (the [n] counter is not counted) */
     .split-head, :is(#work, #project) .split-head { grid-template-columns: auto minmax(96px, 1fr); align-items: start; column-gap: 16px; padding: 0 var(--pad-r) 24px var(--pad-l); }   /* the title takes what it needs, the caption wraps in what is left */
-    .split-head > :first-child { grid-column: 2; grid-row: 1; justify-self: end; text-align: right; padding-left: 0; margin: 0; font-size: 11px; text-box: trim-both cap alphabetic; }
+    .split-head > :first-child { grid-column: 2; grid-row: 1; justify-self: end; text-align: right; padding-left: 0; margin: 0; text-box: trim-both cap alphabetic; }
     .split-head > :is(h1, h2):not(:first-child) { grid-column: 1; font-size: min(30px, 7.6vw); padding-right: 0; text-wrap: balance; text-box: trim-both cap alphabetic; }
     .split-head > :is(h1, h2) .idx { margin-left: .7em; }
     .split-head > :not(:first-child):not(h1):not(h2) { grid-column: 2; margin-right: 0; }
