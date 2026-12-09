@@ -336,6 +336,7 @@
   .cg-cap .t { font-size: 15px; letter-spacing: -0.005em; }
   .cg-cap .caps { font-size: 11px; }
   #collections[data-mode="gallery"] .cgal { display: block; }
+  @media (max-width: 760px) { .cg-img { aspect-ratio: 3 / 4; } }   /* phones: every cover cut to the same tall 3:4, as on the shelf */
   /* the cover's type (gallery and shelf books alike), laid out as on the 3D books (book3d.html), in shares of the
      cover's height --ch: the studio top left and the collection number top right, small; the collection's name near
      the foot with its tone and photo count under it; white, over a soft shade at the top and the foot */
@@ -1486,7 +1487,8 @@
     }
     function layout() {
       const phone = matchMedia('(max-width: 760px)').matches;
-      const h = Math.round(Math.min(innerHeight * (phone ? 0.42 : 0.5), innerWidth * (phone ? 0.5 : 0.42)));
+      // phones: tall 3:4 covers, 70% of the screen wide at most (the shelf's open book), the next ones peeking in
+      const h = Math.round(phone ? Math.min(innerHeight * 0.42, innerWidth * 0.7 * 4 / 3) : Math.min(innerHeight * 0.5, innerWidth * 0.42));
       collMain.style.setProperty('--cg-h', h + 'px');
       collMain.style.setProperty('--cg-gap', (phone ? 12 : Math.max(16, Math.round(h * 0.06))) + 'px');
       collMain.style.setProperty('--shelf-h', (h + 54) + 'px');   // title above, switch below, as on the shelf
