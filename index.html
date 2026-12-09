@@ -19,6 +19,8 @@
     if (THEME_SWITCH) { pref = 'dark'; try { if (localStorage.getItem('theme') === 'light') pref = 'light'; } catch (_) {} }
     const home = !location.hash || location.hash === '#';
     document.documentElement.dataset.theme = home ? 'dark' : pref;
+    // straight into All Collections: the page stays white until the books are ready to rise in (see "loading" below)
+    if (location.hash === '#collections') document.documentElement.classList.add('boot');
   })();
 </script>
 <script src="assets/data/photos.js?v=1796317760"></script>
@@ -292,6 +294,12 @@
   .sh.mid .sh-fc img { filter: none; }
   .sh-fc img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none; }
   .sh-sh { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }   /* shading as a side turns away from the light */
+  /* loading, straight into All Collections: only the white page and the shelf's books (which rise in once their covers
+     are ready); the top bar, the title and the Shelf / Gallery switch fade in as the books come to rest */
+  html.boot body { visibility: hidden; }
+  html.boot #shelf { visibility: visible; }
+  @keyframes boot-in { from { opacity: 0; } to { opacity: 1; } }
+  html.boot-in :is(header.top, #collections .stack-side) { animation: boot-in .8s ease both; }
   /* phones: the shelf stood on end. The whole row is turned a quarter round, so the books lie stacked one above the
      other, spines across, and the row runs down the screen; the open middle book shows a tall 3:4 cover (its photo and
      type turned back upright inside the face) */
@@ -784,7 +792,8 @@
     try { localStorage.setItem('theme', themePref); } catch (_) {}
     renderTheme();
   }));
-  renderTheme();
+  // (route() sets the theme once it knows the page: calling it here would read the markup's data-view="home" and turn
+  // the page black for a moment, then fade it back to white)
 
   /* ---------- data (assets/data/photos.js, built by tools/build-manifest.py) ---------- */
   const ALL = Array.isArray(window.PHOTOS) ? window.PHOTOS : [];
@@ -1072,11 +1081,15 @@
     const maxCount = Math.max(1, ...COLLECTIONS.map(n => photosOf(n).length)), minCount = Math.min(...COLLECTIONS.map(n => photosOf(n).length));
     const onThumb = [];                     // others told when a collection's small cover copy is ready (the gallery)
     const info = COLLECTIONS.map((name, i) => ({ name, i, n: photosOf(name).length, t: (photosOf(name).length - minCount) / Math.max(1, maxCount - minCount), color: '#d8d8d8', tc: '#111' }));
+    // every cover's colour and small copies made (or given up on): the books can rise in looking as they should
+    const readyOf = info.map(() => { let r; const p = new Promise(res => { r = res; }); p.done = r; return p; });
+    const coversReady = Promise.race([Promise.all(readyOf), new Promise(res => setTimeout(res, 4000))]);
     // spine colour: the cover's most present colour, as if picked from its palette (not the average, which mixes
     // everything into a muddy tone); text black or white to suit
     const SPINE_PICK = { Etna: 'red' };   // the red in the Etna picture, with white type
     info.forEach(it => {
-      const src = coverSrc(it.name); if (!src) return;
+      const src = coverSrc(it.name); if (!src) { readyOf[it.i].done(); return; }
+      let left = 2; const one = () => { if (--left === 0) readyOf[it.i].done(); };   // both small copies made
       const im = new Image(); im.decoding = 'async'; im.src = src;
       im.decode().then(() => {
         // the cover at 48 x 48, its pixels sorted into 512 colour bins (8 steps per channel); the fullest bin wins and
@@ -1109,13 +1122,13 @@
         const lg = lc.getContext('2d', { willReadFrequently: true }); lg.drawImage(tc, 0, 0, LG, LG);
         const ld = lg.getImageData(0, 0, LG, LG).data; it.lum = new Float32Array(LG * LG);
         for (let q = 0; q < LG * LG; q++) it.lum[q] = 0.2126 * ld[q * 4] + 0.7152 * ld[q * 4 + 1] + 0.0722 * ld[q * 4 + 2];
-        tc.toBlob(bl => { if (!bl) return; it.thumb = URL.createObjectURL(bl); pool.forEach(el => { if (el.it === it) setFaces(el); }); onThumb.forEach(f => f(it)); }, 'image/jpeg', 0.86);
+        tc.toBlob(bl => { one(); if (!bl) return; it.thumb = URL.createObjectURL(bl); pool.forEach(el => { if (el.it === it) setFaces(el); }); onThumb.forEach(f => f(it)); }, 'image/jpeg', 0.86);
         // and a tall 3:4 copy for the books stood on end (phones)
         const vw = Math.min(iw, ih * 3 / 4), vh = vw * 4 / 3, vc = document.createElement('canvas'); vc.width = SH; vc.height = S;
         vc.getContext('2d').drawImage(im, (iw - vw) / 2, (ih - vh) / 2, vw, vh, 0, 0, SH, S);
-        vc.toBlob(bl => { if (!bl) return; it.thumbV = URL.createObjectURL(bl); pool.forEach(el => { if (el.it === it) setFaces(el); }); }, 'image/jpeg', 0.86);
+        vc.toBlob(bl => { one(); if (!bl) return; it.thumbV = URL.createObjectURL(bl); pool.forEach(el => { if (el.it === it) setFaces(el); }); }, 'image/jpeg', 0.86);
         pool.forEach(el => { if (el.it === it) paint(el); });
-      }).catch(() => {});
+      }).catch(() => readyOf[it.i].done());
     });
     // generated textures (no image files): a paper grain and a cloth weave, like a bound book
     const texture = (size, fn) => {
@@ -1412,6 +1425,16 @@
           // every landing starts shelved, the books rising in from below
           opened = false; openK = 0; stage.classList.add('shut'); viewTag.textContent = '(Open)';
           enterT0 = reduceMQ.matches ? -1e9 : performance.now(); enterC = Math.round(target);
+          if (document.documentElement.classList.contains('boot')) {
+            // page load: the books wait below the screen (unseen) until their covers are ready, then rise; the rest of
+            // the page fades in when they are nearly in place
+            enterT0 = 1e12;
+            coversReady.then(() => {
+              const now = performance.now();
+              enterT0 = reduceMQ.matches ? -1e9 : now;
+              setTimeout(bootDone, reduceMQ.matches ? 0 : P.RISE_MS * 0.55 + 4 * P.RISE_STAGGER);
+            });
+          }
           layout(); last = performance.now(); raf = requestAnimationFrame(frame);
         }
         else { cancelAnimationFrame(raf); inside = false; drag = null; picked = null; }
@@ -1557,6 +1580,12 @@
     else if (cmode === 'shelf' && (e.key === 'Enter' || e.key === ' ') && !t.closest('a, button')) { e.preventDefault(); view.key(0); }
   });
   const cTopBar = document.querySelector('header.top');
+  // end of loading: the page shows, the top bar, title and switch fading in
+  function bootDone() {
+    if (!root.classList.contains('boot')) return;
+    root.classList.add('boot-in'); root.classList.remove('boot');
+    setTimeout(() => root.classList.remove('boot-in'), 900);
+  }
   /* All Collections, shelf or gallery: how far to move the row (and the title above it, the switch below it) down so
      the whole group sits in the middle of the space under the top bar, not of the screen. Desktop: from the top of the
      title to the foot of the switch. Phones (title and switch placed round the row by the CSS): the row alone. */
@@ -1991,6 +2020,8 @@
   })();
 
   route();
+  if (!(body.dataset.view === 'collections' && cmode === 'shelf')) bootDone();   // only the shelf holds the page back
+  setTimeout(bootDone, 6000);   // whatever happens, never leave the page hidden
   playIntro();
 
   /* ---------- opening: AB Studio full screen, the screen itself fills up as the site loads ---------- */
