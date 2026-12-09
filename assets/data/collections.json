@@ -11,7 +11,7 @@
     "Street View",
     "Contrasts",
     "Peaks",
-    "Eyes",
+    "Family",
     "Blurry",
     "Ranch Nadine",
     "Portugal",
@@ -20,7 +20,7 @@
   ],
   "covers": {
     "Peaks": "000039000025.webp",
-    "Eyes": "R1-06986-0030.webp",
+    "Family": "R1-06986-0030.webp",
     "Wildlife": "35--3318alberto8941.webp",
     "Light": "R1-02537-0002.webp",
     "Earth": "30043-000300430011.webp",
@@ -78,6 +78,6 @@
     "Peaks",
     "Philharmonie de Paris",
     "Etna",
-    "Eyes"
+    "Family"
   ]
 }

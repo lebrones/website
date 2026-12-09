@@ -11,19 +11,19 @@
 <!-- Lenis smooth scrolling (the engine of Framer's Next Smooth Scroll component, same version as the reference site) -->
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.25/dist/lenis.min.js" integrity="sha384-ClD7pCgIUz5M81HT8aZmMxCsWmfsycmBiwL5gy1pUbdWHvICIbea22N9sTtAFotA" crossorigin="anonymous"></script>
 <script>
-  // bright (white) on every page but the home page (full-screen covers), which is always dark. The DARK / BRIGHT switch
+  // bright (white) on every page but the old home reel (#reel, full-screen covers), which is always dark. The DARK / BRIGHT switch
   // in the page headers is off for now (THEME_SWITCH in the main script); when it is on, the choice is remembered.
   (function () {
     const THEME_SWITCH = false;
     let pref = 'light';
     if (THEME_SWITCH) { pref = 'dark'; try { if (localStorage.getItem('theme') === 'light') pref = 'light'; } catch (_) {} }
-    const home = !location.hash || location.hash === '#';
-    document.documentElement.dataset.theme = home ? 'dark' : pref;
-    // straight into All Collections: the page stays white until the books are ready to rise in (see "loading" below)
-    if (location.hash === '#collections') document.documentElement.classList.add('boot');
+    const reel = location.hash === '#reel';
+    document.documentElement.dataset.theme = reel ? 'dark' : pref;
+    // straight into the collections (the home page): the page stays white until the books are ready to rise in (see "loading" below)
+    if (!location.hash || location.hash === '#' || location.hash === '#collections') document.documentElement.classList.add('boot');
   })();
 </script>
-<script src="assets/data/photos.js?v=1796829380"></script>
+<script src="assets/data/photos.js?v=1796837239"></script>
 <style>
   :root {
     --paper: #ffffff;
@@ -122,6 +122,7 @@
   .nav { display: flex; gap: 30px; }
   .nav a { font-family: var(--mono); text-decoration: none; text-transform: uppercase; font-size: var(--label); letter-spacing: var(--label-ls); }
   .nav:has(a[aria-current]) a:not([aria-current]) { color: var(--muted); }
+  .nav a[aria-current] .t { font-weight: 600; }   /* the page you are on, in bold */
   .nav a { transition: color .2s ease; }
   .nav a:hover { color: var(--ink) !important; opacity: .7; }
   .nav-toggle { display: none; padding: 4px; }
@@ -248,7 +249,6 @@
   .stack-side { position: absolute; z-index: 2; top: calc(50% - var(--st) / 2); pointer-events: none; }
   .stack-side.l { left: var(--pad-l); }
   .stack-side h1 { display: block; font-size: var(--st); font-weight: 400; letter-spacing: -0.01em; line-height: 1; margin: 0; white-space: nowrap; }
-  .stack-side .caps { margin-top: 6px; white-space: nowrap; }
   /* the hovered cover's name, in its top right corner, 12px smaller than the page title */
   .sc-t { position: absolute; top: 0; left: calc(var(--th) * .45); height: var(--th); display: flex; align-items: center; z-index: 1; color: #fff; font-size: var(--tfs, 13px); font-weight: 400; letter-spacing: -0.005em; line-height: 1; white-space: nowrap; pointer-events: none; text-shadow: 0 0 10px rgb(0 0 0 / 35%); }
   .sc-t .idx { font-size: 7px; color: #fff; margin-left: 2px; align-self: flex-start; margin-top: calc(var(--th) * .28); }
@@ -257,6 +257,10 @@
   .stack-side.r { right: var(--pad-r); height: var(--st); display: flex; align-items: center; gap: 24px; pointer-events: auto; }
   .cview button { font-family: var(--mono); font-size: var(--label); text-transform: uppercase; letter-spacing: var(--label-ls); line-height: 1; color: var(--muted); transition: color .2s ease; }
   .cview button:hover, .cview button[aria-pressed="true"] { color: var(--ink); }
+  /* the selected view in bold; each button keeps the width of its bold self, so switching never nudges the other */
+  .cview button[aria-pressed="true"] { font-weight: 600; }
+  .cview button { display: inline-grid; justify-items: center; }
+  .cview button::after { content: attr(data-text); font-weight: 600; height: 0; visibility: hidden; overflow: hidden; }
   /* shelf: the collections standing side by side like records on a curved shelf, only their spines showing; moving
      the shelf (wheel, trackpad or drag) leans them over so their covers show, faster = further. The hovered (or
      tapped) one is pulled out and turned to face the viewer. Spine colour = the cover's average colour; every book
@@ -277,6 +281,10 @@
   .sh-wr { position: absolute; top: 0; left: 0; height: 100%; background: center / cover no-repeat; transform: scaleX(-1); pointer-events: none; }
   .sh-sp .sh-wr { display: none; }   /* spines in one plain colour (the cover's average), no photo wrapped round */
   .sh-sp b, .sh-sp i { position: relative; }
+  /* spine type: plain, a little see-through so it sits in the cloth (no ink texture, which read as blur) */
+  .sh-sp :is(b, i) { opacity: .8; }
+  .sh-sp .sh-tx { z-index: 1; }   /* the cloth weave runs over the letters as well, so they sit in the cloth */
+  .sh-sp .sh-sh { z-index: 2; }   /* (the turning shade stays on top) */
   /* book textures (generated in the script): a cloth weave on the spine, a paper grain on the covers, and a soft hinge
      shadow where the cover meets the spine */
   .sh-tx { position: absolute; inset: 0; pointer-events: none; }
@@ -311,19 +319,23 @@
   .cshelf.vert { --b0: calc(50% + var(--shelf-dy, 0px) - var(--shelf-h, 50vh) / 2); --b1: calc(50% + var(--shelf-dy, 0px) + var(--shelf-h, 50vh) / 2);
     -webkit-mask-image: linear-gradient(to bottom, transparent var(--b0), #000 calc(var(--b0) + 44px), #000 calc(var(--b1) - 44px), transparent var(--b1));
     mask-image: linear-gradient(to bottom, transparent var(--b0), #000 calc(var(--b0) + 44px), #000 calc(var(--b1) - 44px), transparent var(--b1)); }
+  /* desktop and tablets: the row fades out the same way towards the left and right edges of the screen */
+  .cshelf:not(.vert) { --fade: clamp(56px, 8vw, 150px);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
   .cshelf.vert .sh-fc { --ch: calc(var(--sh-h, 400px) * 4 / 3); }
   .cshelf.vert .sh-fc > :is(img, .cv-veil, .cv) { position: absolute; inset: auto; left: 50%; top: 50%; width: var(--sh-h, 400px); height: calc(var(--sh-h, 400px) * 4 / 3);
     transform: translate(-50%, -50%) rotate(90deg); }
   #collections[data-mode="shelf"] .cstack { display: none; }
   #collections[data-mode="shelf"] .cshelf { display: block; }
-  #collections:is([data-mode="shelf"], [data-mode="gallery"]) .stack-side { top: calc(50% + var(--shelf-dy, 0px) - var(--shelf-h, 60vh) / 2 - var(--st) - clamp(48px, 7vh, 80px)); }
+  #collections:is([data-mode="shelf"], [data-mode="gallery"]) .stack-side { top: calc(50% + var(--shelf-dy, 0px) - var(--shelf-h, 60vh) / 2 - var(--st) - clamp(64px, 9.5vh, 110px)); }
   /* shelf, on wider screens: the Shelf / Gallery switch sits centred below the books, the page title centred above them */
   @media (min-width: 761px) {
     #collections:is([data-mode="shelf"], [data-mode="gallery"]) .stack-side.l { left: 0; right: 0; text-align: center; }
     #collections:is([data-mode="shelf"], [data-mode="gallery"]) .stack-side.l h1 { display: inline-block; position: relative; }   /* centred on its words: */
     #collections:is([data-mode="shelf"], [data-mode="gallery"]) .stack-side.l h1 .idx { position: absolute; left: 100%; top: 0; margin-left: .9em; }   /* the [1] hangs off */
     #collections:is([data-mode="shelf"], [data-mode="gallery"]) .stack-side.r { right: auto; left: 50%; transform: translateX(-50%);
-      top: calc(50% + var(--shelf-dy, 0px) + var(--shelf-h, 60vh) / 2 + clamp(32px, 5vh, 56px)); }
+      top: calc(50% + var(--shelf-dy, 0px) + var(--shelf-h, 60vh) / 2 + clamp(48px, 7.5vh, 84px)); }
   }
   /* gallery: the collections' cover photos side by side, flat, in one row across the middle of the screen, scrolled
      left and right (wheel, trackpad or drag); the name and details under each. Title and switch as on the shelf. */
@@ -335,31 +347,52 @@
   .cg-img img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
   @media (hover: hover) { .cgal:not(.dragging) .cg:hover .cg-img img { transform: scale(1.025); } }
   /* the name and the details line up along the top of their capital letters */
-  .cg-cap { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-top: 14px; line-height: 1; white-space: nowrap; }
-  .cg-cap > :is(.t, .caps) { text-box: trim-both cap alphabetic; }
-  .cg-cap .t { font-size: calc(var(--st, 32px) - 8px); letter-spacing: 0; }   /* 4px under the name on the shelf's covers */
-  .cg-cap .caps { font-size: 11px; }
+  /* on each cover, the collection page's title band (caption · title [n] · film type) scaled down to the cover: every
+     size is a share of the cover's width (cqw) as the page's is of the screen's, so it reads as the same band in small */
+  .cg-img { position: relative; container-type: inline-size; }
+  .cg-img::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.1); pointer-events: none; }   /* the hero's light veil */
+  .cg-band { position: absolute; z-index: 1; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-content: center; align-items: start;
+    column-gap: 3cqw; padding: 0 7cqw; color: #fff; pointer-events: none; }   /* wide margins at the sides */
+  .cg-band > span { min-width: 0; white-space: nowrap; }
+  .cg-band > span, .cg-band .caps { text-box: trim-both cap alphabetic; }
+  .cg-band .caps { display: block; font-size: max(6px, 1.04cqw); color: #fff; overflow: hidden; text-overflow: ellipsis; opacity: .72; }   /* the side texts a step back */
+  .cg-band .r .caps { text-align: right; }
+  .cg-band .caps.ph { display: none; }
+  .cg-band .c { font-size: 3.2cqw; font-weight: 400; letter-spacing: -0.01em; text-align: center; }
+  .cg-band .c .t { position: relative; line-height: 1; }
+  .cg-band .c .idx { position: absolute; left: 100%; top: -.1em; margin-left: .7em; font-size: max(5px, .63cqw); }
+  @media (max-width: 760px) {   /* phones: as the page's band on a phone, title on the left · film type + "collection" on the right */
+    .cg-band { grid-template-columns: auto minmax(0, 1fr); column-gap: 4.3cqw; padding: 0 8cqw; }
+    .cg-band .l { display: none; }
+    .cg-band .c { text-align: left; justify-self: start; font-size: 7.6cqw; white-space: normal; text-wrap: balance; }
+    .cg-band .c .idx { position: static; display: inline-block; margin-left: .6em; vertical-align: top; }
+    .cg-band .caps.dk { display: none; }
+    .cg-band .caps.ph { display: block; font-size: max(6px, 2.9cqw); white-space: normal; text-align: right; }
+  }
   #collections[data-mode="gallery"] .cgal { display: block; }
   @media (max-width: 760px) { .cg-img { aspect-ratio: 3 / 4; } }   /* every cover cut to the same shape: 16:9 across, on phones a tall 3:4 as on the shelf */
-  /* the cover's type (gallery and shelf books alike), laid out as on the 3D books (book3d.html), in shares of the
-     cover's height --ch: the studio top left and the collection number top right, small; the collection's name near
-     the foot with its tone and photo count under it; white, over a soft shade at the top and the foot */
+  /* phones, gallery: the title and the film type sit under the picture, left and right, in the page's ink */
+  @media (max-width: 760px) {
+    .cgal .cg-img { overflow: visible; }
+    .cgal .cg-band { inset: 100% 0 auto 0; padding: 12px 0 0; align-content: start; color: var(--ink); }
+    .cgal .cg-band .caps { color: var(--ink); }
+    .cgal .cg-band .c { font-size: 6.8cqw; }
+  }
+  /* the open book's cover: the same band as the gallery covers and the collection pages (caption · title [n] · film
+     type, see .cg-band), sized to the cover, with wider margins at its sides; the same flat light veil */
   .sh-fc { --ch: var(--sh-h, 400px); }
-  .sh-fc :is(.cv, .cv-veil) { opacity: 0; transition: opacity .3s ease; }   /* shelf: only the middle book shows its cover type */
+  .sh-fc :is(.cv, .cv-veil) { opacity: 0; transition: opacity .3s ease; }   /* shelf: only the middle book shows its band */
   .sh.mid .sh-fc :is(.cv, .cv-veil) { opacity: 1; }
-  .cv-veil { position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(to top, rgb(0 0 0 / 34%), transparent 45%), linear-gradient(to bottom, rgb(0 0 0 / 20%), transparent 22%); }
-  .cv-ty { position: absolute; left: 8%; right: 6%; bottom: 9.4%; color: #fff; pointer-events: none; }
-  .cv-ty b { display: block; font-weight: 500; font-size: calc(var(--st, 32px) - 4px); letter-spacing: 0; line-height: 1; white-space: nowrap; }
-  .cv-ty i, .cv-by, .cv-no { font-style: normal; font-weight: 700; font-family: var(--mono); font-size: max(6px, calc(var(--ch) * .023 - 2px)); text-transform: uppercase; letter-spacing: 0; line-height: 1; opacity: .88; }
-  .cv-ty i { display: block; margin-top: calc(var(--ch) * .026); }
-  .cv-by, .cv-no { position: absolute; top: 7.5%; color: #fff; pointer-events: none; white-space: nowrap; }
-  .cv-by { left: 8%; }
-  /* printed, not laid on top: the letters are filled with an uneven white ink (generated in the script), the paper
-     grain runs over them, and a hair of shadow under each edge presses them into the cover */
-  .cv-ty b, .cv-ty i, .cv-by, .cv-no { color: transparent; background: var(--sh-ink) 0 0 / 200px; -webkit-background-clip: text; background-clip: text; }
-  .sh-fc .cv { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 .6px 0 rgb(0 0 0 / 28%)); }   /* (a filter makes it the box its type is placed in, so it fills the cover) */
-  .cv-no { right: 6%; }
+  .cv-veil { position: absolute; inset: 0; pointer-events: none; background: rgba(0,0,0,.1); }
+  .sh-fc .cv { position: absolute; inset: 0; pointer-events: none; container-type: inline-size; }
+  /* on the books the band is a size up, so it reads at the book's smaller size */
+  .sh-fc .cg-band .c { font-size: 4.4cqw; }
+  .sh-fc .cg-band .caps { font-size: max(7px, 1.45cqw); }
+  .sh-fc .cg-band .c .idx { font-size: max(6px, .85cqw); }
+  @media (max-width: 760px) {
+    .sh-fc .cg-band .c { font-size: 9cqw; }
+    .sh-fc .cg-band .caps.ph { font-size: max(7px, 3.5cqw); }
+  }
   @media (max-width: 760px) {
     /* phones: the switch is a full-width bar at the bottom with the top bar's frosted background (spaced like the top
        bar, mirrored) */
@@ -408,6 +441,31 @@
   .row.single.v { justify-content: center; }
   .row.single.v > figure { flex: 0 1 auto; width: min(100%, calc(92svh * var(--r))); }
   .others { margin-top: clamp(120px, 14vw, 220px); }
+  /* collection hero (Stills for now, see HERO in the script): the cover full screen; as the page scrolls it stays put
+     while white margins (the page colour) open above and below it, then it scrolls away and the photos follow.
+     --hp (0 → 1) is set by the script from the scroll position */
+  .hero { position: relative; height: 175svh; }
+  .hero[hidden] { display: none; }
+  .hero-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--empty);
+    clip-path: inset(calc(var(--hp, 0) * var(--hm, 14svh)) calc(var(--hp, 0) * var(--gap)));
+    transform: scale(calc(1.06 - var(--hp, 0) * .06)); will-change: clip-path, transform; }
+  .hero-pin::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.1); pointer-events: none;
+    clip-path: inset(calc(var(--hp, 0) * var(--hm, 14svh)) calc(var(--hp, 0) * var(--gap))); }   /* the home covers' light veil */
+  /* the home page's text band (caption · title · film), here laid on the photo in the middle of the screen, not sticky:
+     it stays with the photo and scrolls away with it */
+  .hero .slide-text.hero-text { position: absolute; z-index: 1; inset: 0; height: auto; transform: none; will-change: auto; }
+  .hero:not([hidden]) + .split-head.first { display: none; }   /* the band on the photo is the page's title: no second header */
+  /* the caption and the film type fade out first as the margins open */
+  .hero-text .reel-col:is(.l, .r) { opacity: max(0, 1 - var(--hp, 0) * 1.6); }
+  /* then the title goes too: it fades over the second half of the shrink, so the framed photo is left on its own */
+  .hero-text .reel-col.c { opacity: clamp(0, (0.9 - var(--hp, 0)) * 2, 1); }
+  /* while a hero is on the page the top bar follows how much of it the photo covers (--ov, 0 → 1, set by the script on
+     every scroll): the type turns white gradually, with no step and no lag */
+  body.has-hero .top:not(:has(.nav.open)) { color: color-mix(in srgb, #fff calc(var(--ov, 0) * 100%), var(--ink)); transition: transform .3s ease; }
+  /* no frosted background at all while any of the photo is under the bar (half-frosted over the dark photo reads as a
+     grey band); it comes back only once the bar is over the white margin, where it can't be seen switching on */
+  body.has-hero .top:not(:has(.nav.open))::before { opacity: calc(1 - min(1, var(--ov, 0) * 1000)); transition: none; }
 
   /* ---------- inner pages: two large panels side by side ---------- */
   .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); padding: 0 var(--gap); }
@@ -610,11 +668,11 @@
   <a class="brand" href="#" aria-label="Alberto Bonino Studio, home"><span class="ab"></span><span class="tag" aria-hidden="true"><span>[Alberto Bonino]</span><span>[Photography Studio]</span><span>[Berlin Based]</span></span></a>
   <div class="right">
     <nav class="nav" id="mainNav" aria-label="Main">
-      <a href="#collections"><span class="caps">Film film film</span><span class="t"><span class="all">All </span>Collections<span class="idx">[1]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a>
+      <!-- the collections are the home page (the logo): no link of their own in the bar -->
       <!-- <a href="#prints">Prints</a>  hidden for now -->
-      <a href="#work"><span class="caps">Work work work</span><span class="t">Work<span class="idx">[2]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a>
+      <a href="#work"><span class="caps">Work work work</span><span class="t">Work<span class="idx">[1]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a>
       <!-- <a href="#about">About</a>  hidden from the navbar for now -->
-      <a href="#contact"><span class="caps">Reach out</span><span class="t">Contact<span class="idx">[3]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a>
+      <a href="#contact"><span class="caps">Reach out</span><span class="t">Contact<span class="idx">[2]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a>
     </nav>
     <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="mainNav">
       <span class="bars" aria-hidden="true"></span>
@@ -631,6 +689,7 @@
 
 <!-- ============ COLLECTION PAGE ============ -->
 <main id="collection" hidden>
+  <div class="hero" id="collHero" hidden><div class="hero-pin"><img alt="" decoding="async" fetchpriority="high"><span class="slide-text hero-text" id="heroText"></span></div></div>
   <header class="split-head first">
     <p class="caps" id="collCaption"></p>
     <h1 id="collTitle"></h1>
@@ -652,10 +711,9 @@
   <div class="cstack" id="stack" data-lenis-prevent><div class="stack-world"></div></div>
   <div class="cshelf" id="shelf" data-lenis-prevent><div class="shelf-world"></div></div>
   <div class="stack-side l">
-    <h1>All Collections<span class="idx" id="collCount">[1]</span></h1>
-    <p class="caps">Film Random Access Memory</p>
+    <h1>Photography Collections<span class="idx" id="collCount">[1]</span></h1>
   </div>
-  <div class="stack-side r cview" role="group" aria-label="Collections view"><button type="button" data-cmode="shelf" aria-pressed="true">Shelf</button><button type="button" data-cmode="gallery" aria-pressed="false">Gallery</button></div>
+  <div class="stack-side r cview" role="group" aria-label="Collections view"><button type="button" data-cmode="shelf" data-text="Shelf" aria-pressed="true">Shelf</button><button type="button" data-cmode="gallery" data-text="Gallery" aria-pressed="false">Gallery</button></div>
   <div class="cgal" id="cgal" data-lenis-prevent></div>
 </main>
 
@@ -747,7 +805,7 @@
 <!-- ============ FOOTER (every page) ============ -->
 <footer class="foot">
   <ul class="foot-links">
-    <li><a href="#collections"><span class="caps">Film film film</span><span class="t">All Collections<span class="idx">[1]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
+    <li><a href="#"><span class="caps">Film film film</span><span class="t">Photography Collections<span class="idx">[1]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
     <!-- Prints hidden for now:
     <li><a href="#prints"><span class="caps">Photographies and poster</span><span class="t">Prints<span class="idx">[5]</span></span><svg width="13" height="13" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 23 23 3M8 3h15v15"/></svg></a></li>
     -->
@@ -842,9 +900,11 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // a reload starts from the first cover
   const reel = document.getElementById('reel');
   const toneOf = name => { const p = photosOf(name)[0]; return (p && p.tone === 'color' ? 'Colour ' : 'B&W ') + (DIGITAL.has(name) ? 'digital' : 'film'); };
-  // the type printed on a book's cover (shelf and gallery): studio, collection number, name, tone and photo count
-  const coverType = it => `<span class="cv-by">AB Studio</span><span class="cv-no">${String(it.i + 1).padStart(2, '0')}</span>`
-    + `<span class="cv-ty"><b>${esc(it.name)}</b><i>${esc(toneOf(it.name).split(' ')[0])} · ${it.n} photographs</i></span>`;
+  // the band on a cover (gallery covers and the open book): the collection page's caption · title [n] · film type
+  const coverBand = it => `<span class="cg-band" aria-hidden="true"><span class="l"><span class="caps">${esc(NOTES[it.name] || 'Collection')}</span></span>`
+    + `<span class="c"><span class="t">${esc(it.name)}<span class="idx">[${it.i + 1}]</span></span></span>`
+    + `<span class="r"><span class="caps dk">${esc(toneOf(it.name))}</span><span class="caps ph">${esc(toneOf(it.name))} collection</span></span></span>`;
+  const coverType = coverBand;
   COLLECTIONS.forEach((name, i) => {
     const src = coverSrc(name);
     // desktop: caption · title · film type; phones: title on the left · film type + "collection" on the right
@@ -1073,11 +1133,14 @@
       FAN_FALL: 0.72,      // phones, shelved: each book further out keeps this share of the turn of the one before it
       V_OPEN_FAN: 0.42,    // phones, open: share of the turn the books above and below keep
       V_MID_GAP: 0.09,     // phones: extra room either side of the open middle book (as MID_GAP)
-      TILT: 6,             // how far the hovered middle book tilts towards the pointer (degrees, at its edges)
+      H_FAN_MIN: 0.45,     // desktop: share of the turn the books at the far left and right keep (they sit closer)
+      H_FAN_FROM: 2,       // desktop: books this many places from the middle still turn fully...
+      H_FAN_TO: 8,         // ...and from here out keep only H_FAN_MIN, easing in between
+      TILT: 0,             // how far the hovered middle book tilts towards the pointer (degrees, at its edges); 0 = off, it stays still (was 6)
       TILT_EASE: 6,        // how quickly the tilt follows the pointer (per second)
       OPEN: 90,            // turn of the item in the middle: its cover flat, facing the viewer
       OPEN_MS: 1100,       // how long the shelved row takes to open (the middle book turning to its cover) on the first click
-      RISE_MS: 1150,       // entry: how long each book takes to rise into place from below the screen
+      RISE_MS: 1700,       // entry: how long each book takes to rise into place from below the screen (was 1150)
       RISE_STAGGER: 70,    // entry: delay per book away from the middle (ms), so they come up from the middle outwards
     };
     const maxCount = Math.max(1, ...COLLECTIONS.map(n => photosOf(n).length)), minCount = Math.min(...COLLECTIONS.map(n => photosOf(n).length));
@@ -1088,7 +1151,15 @@
     const coversReady = Promise.race([Promise.all(readyOf), new Promise(res => setTimeout(res, 4000))]);
     // spine colour: the cover's most present colour, as if picked from its palette (not the average, which mixes
     // everything into a muddy tone); text black or white to suit
-    const SPINE_PICK = { Etna: 'red' };   // the red in the Etna picture, with white type
+    // some covers pick a colour family instead of the plain winner (Etna: its red, with white type)
+    const SPINE_PICK = { Etna: 'red' };
+    const FAMILY = { red: (r, g, b) => r > 70 && r > g * 1.6 && r > b * 1.6 };
+    // and some spines take a colour chosen by hand from their picture
+    const SPINE_COLOR = {
+      Contrasts: [251, 182, 101],   // the orange of the sunset
+      Earth: [131, 162, 27],        // the brightest green of the meadow
+      'Look Up': [244, 243, 240],   // white
+    };
     info.forEach(it => {
       const src = coverSrc(it.name); if (!src) { readyOf[it.i].done(); return; }
       let left = 2; const one = () => { if (--left === 0) readyOf[it.i].done(); };   // both small copies made
@@ -1104,22 +1175,23 @@
           const e = bins.get(k) || [0, 0, 0, 0]; e[0]++; e[1] += d[q]; e[2] += d[q + 1]; e[3] += d[q + 2]; bins.set(k, e);
         }
         // some covers pick a colour family instead of the plain winner: the fullest bin of that family
-        const want = SPINE_PICK[it.name], isRed = e => { const r = e[1] / e[0], gr = e[2] / e[0], bl = e[3] / e[0]; return r > 70 && r > gr * 1.6 && r > bl * 1.6; };
-        let top = null; bins.forEach(e => { if (want === 'red' && !isRed(e)) return; if (!top || e[0] > top[0]) top = e; });
+        const want = SPINE_PICK[it.name], fam = FAMILY[want];
+        let top = null; bins.forEach(e => { if (fam && !fam(e[1] / e[0], e[2] / e[0], e[3] / e[0])) return; if (!top || e[0] > top[0]) top = e; });
+        if (SPINE_COLOR[it.name]) top = [1, ...SPINE_COLOR[it.name]];
         if (!top) bins.forEach(e => { if (!top || e[0] > top[0]) top = e; });
         let r = top[1] / top[0], gg = top[2] / top[0], b = top[3] / top[0];
         const L = 0.2126 * r + 0.7152 * gg + 0.0722 * b;
         const cl = v => Math.max(0, Math.min(255, Math.round(v)));
-        it.color = `rgb(${cl(r)} ${cl(gg)} ${cl(b)})`; it.tc = want ? '#fff' : L > 140 ? '#111' : '#f4f4f4';
+        it.color = `rgb(${cl(r)} ${cl(gg)} ${cl(b)})`; it.tc = want === 'red' ? '#fff' : L > 140 ? '#111' : '#f4f4f4';
         // spine type: the spine's own colour, a shade darker (a shade lighter on very dark spines, where darker would vanish)
         it.ink = L > 60 ? `color-mix(in srgb, ${it.color} 55%, #000)` : `color-mix(in srgb, ${it.color} 62%, #fff)`;
-        if (want) it.ink = '#fff';
+        if (want === 'red') it.ink = '#fff';
         // a small square copy of the cover for the box faces: dozens of 1800px covers on 3D layers is more than
         // some GPUs keep, and they then paint black
         // (cut to the covers' 4:3, from the middle of the photo)
         const S = 640, SH = 480, iw = im.naturalWidth, ih = im.naturalHeight, cw = Math.min(iw, ih * 4 / 3), ch = cw * 3 / 4, tc = document.createElement('canvas'); tc.width = S; tc.height = SH;
         tc.getContext('2d').drawImage(im, (iw - cw) / 2, (ih - ch) / 2, cw, ch, 0, 0, S, SH);
-        // a coarse brightness map of the cover, so the (View) label can turn black over light parts and white over dark
+        // a coarse brightness map of the cover, so the [View] label can turn black over light parts and white over dark
         const LG = 24, lc = document.createElement('canvas'); lc.width = lc.height = LG;
         const lg = lc.getContext('2d', { willReadFrequently: true }); lg.drawImage(tc, 0, 0, LG, LG);
         const ld = lg.getImageData(0, 0, LG, LG).data; it.lum = new Float32Array(LG * LG);
@@ -1163,7 +1235,8 @@
       const along = over ? Math.sin((y % 2) * Math.PI / 2) : Math.sin((x % 2) * Math.PI / 2);
       return 128 + (over ? rowJ[y] : colJ[x]) + (along - .5) * 40 + (Math.random() - .5) * 24;
     }));
-    const viewTag = document.createElement('span'); viewTag.className = 'sh-view'; viewTag.textContent = '(View)'; stage.appendChild(viewTag);
+    // the [View] / [Scroll/Open] label sits just above and to the right of the pointer
+    const viewTag = document.createElement('span'); viewTag.className = 'sh-view'; viewTag.textContent = '[View]'; stage.appendChild(viewTag);
     let anim = null;                        // the current glide of the row: { from, to, t0, dur, out }
     let vert = false;                       // phones: the row runs down the screen (see .cshelf.vert)
     let H = 400, D = 1500, cx = 0, cy = 0, on = false, raf = 0, last = 0, u = 0, target = 0, vel = 0, lean = 0;
@@ -1182,7 +1255,19 @@
     const sgn = () => vert ? -1 : 1;
     // a screen point in the row's own frame: x along the row from the middle, y across it
     const loc = (x, y) => vert ? { x: cy - y, y: x - cx } : { x: x - cx, y: y - cy };
-    function setFaces(el) { const src = (vert ? el.it.thumbV : el.it.thumb) || coverSrc(el.it.name); el.fl.firstChild.src = src; el.fr.firstChild.src = src; el.wr.style.backgroundImage = `url("${src}")`; }
+    // the open (middle) book shows the full 1800px cover, so it is sharp at its size; the others keep the small copies.
+    // The big one is swapped in only once it has loaded and decoded, so the face never blinks empty
+    const bigReady = new Set();
+    function setFaces(el) {
+      const small = (vert ? el.it.thumbV : el.it.thumb) || coverSrc(el.it.name), big = coverSrc(el.it.name);
+      const src = el.classList.contains('mid') && bigReady.has(big) ? big : small;
+      if (el.fl.firstChild.getAttribute('src') !== src) { el.fl.firstChild.src = src; el.fr.firstChild.src = src; }
+      el.wr.style.backgroundImage = `url("${small}")`;
+      if (el.classList.contains('mid') && big && !bigReady.has(big) && !el._loading) {
+        el._loading = big; const im = new Image(); im.src = big;
+        im.decode().catch(() => {}).then(() => { bigReady.add(big); el._loading = null; if (el.it && coverSrc(el.it.name) === big) setFaces(el); });
+      }
+    }
     function paint(el) { el.style.setProperty('--c', el.it.color); el.style.setProperty('--tc', el.it.tc); if (el.it.ink) el.style.setProperty('--ink', el.it.ink); }
     function make() {
       const el = document.createElement('a'); el.className = 'sh'; el.draggable = false;
@@ -1227,7 +1312,7 @@
       D = Math.max(innerWidth, innerHeight) * 1.25;
       stage.style.perspective = D + 'px';
       stage.style.perspectiveOrigin = '50% 50%';
-      collMain.style.setProperty('--shelf-h', (vert ? innerHeight * 0.7 : H) + 'px');   // down: the open cover and a few books either side
+      collMain.style.setProperty('--shelf-h', (vert ? innerHeight * 0.64 : H) + 'px');   // down: the open cover and a few books either side (leaving room for the title and the switch)
       let dy = rowDy(phone);   // title, books and switch centred together in the space below the top bar
       if (dy === null) { dy = 0; requestAnimationFrame(() => { if (on) layout(); }); }
       cx = innerWidth / 2; cy = innerHeight / 2 + dy;
@@ -1282,8 +1367,9 @@
       stage.classList.remove('dragging');
       const d = drag; drag = null;
       if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
-      if (d && !opened) {   // shelved: a click anywhere opens the book nearest the middle; a swipe glides on a little
-        if (d.moved < 6) { open(); target = Math.round(u); lastInput = 0; }
+      if (d && !opened) {   // shelved: a click on a book brings it to the middle and opens it (a click between books opens
+                            // the one nearest the middle); a swipe glides on a little
+        if (d.moved < 6) { const el = hitItem(e.clientX, e.clientY); open(); target = el ? el.j : Math.round(u); lastInput = 0; }
         else if (performance.now() - d.t < 80) target += Math.max(-6, Math.min(6, d.v * 0.25));
         return;
       }
@@ -1321,26 +1407,19 @@
       const ease = 1 - Math.exp(-P.EASE * dt);
       lean += (Math.max(-1, Math.min(1, vel / P.VFULL)) - lean) * ease;   // signed: the row leans with the motion, then settles back into the fan
       if (opened && openK < 1) { const p = Math.min(1, (now - openT0) / P.OPEN_MS); openK = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
-      // hover: only the item in the middle answers, with a small (View) by the pointer; the others stay as they are
+      // hover: only the item in the middle answers, with a small [View] by the pointer; the others stay as they are
       if (inside && !drag && !touchOnly && openK >= 1 && Math.abs(target - u) < 0.05) {
         const el = hitItem(mx, my);
         hovered = el && el.j === Math.round(u) ? el : null;
       } else hovered = null;
-      // shelved: an (Open) label by the pointer, over the books
+      // shelved: a [Scroll/Open] label by the pointer, over the books
       const shutHit = !opened && inside && !touchOnly ? hitItem(mx, my) : null;
       stage.classList.toggle('hot', !!hovered || !!shutHit);
-      viewTag.textContent = opened ? '(View)' : '(Open)';
-      if (shutHit) { viewTag.style.transform = `translate3d(${mx + 14}px, ${my + 14}px, 0)`; viewTag.style.color = shutHit.it.tc === '#111' ? '#111' : '#fff'; }
+      viewTag.textContent = opened ? '[View]' : '[Scroll/Open]';
+      if (shutHit) { viewTag.style.transform = `translate3d(${mx + 14}px, ${my - 14}px, 0) translateY(-100%)`; }
       if (hovered) {
-        viewTag.style.transform = `translate3d(${mx + 14}px, ${my + 14}px, 0)`;
-        // brightness of the cover under the label (its place across the face's screen box is close enough)
-        const it = hovered.it, face = hovered.side < 0 ? hovered.fl : hovered.fr;
-        if (it.lum) {
-          const r = face.getBoundingClientRect(), LG = 24;
-          const gx = Math.max(0, Math.min(LG - 1, Math.floor((mx + 30 - r.left) / r.width * LG)));
-          const gy = Math.max(0, Math.min(LG - 1, Math.floor((my + 20 - r.top) / r.height * LG)));
-          viewTag.style.color = it.lum[gy * LG + gx] > 140 ? '#111' : '#fff';
-        } else viewTag.style.color = it.tc === '#111' ? '#111' : '#fff';
+        viewTag.style.transform = `translate3d(${mx + 14}px, ${my - 14}px, 0) translateY(-100%)`;
+        // the label stays white over every cover (it used to turn black over light parts)
       }
 
       // the row bulges towards the viewer: depth falls off with the square of the distance from the middle, so the
@@ -1354,7 +1433,10 @@
         // phones (row down the screen), shelved: past the books next to the middle each one turns a little less than
         // the one before, so it shows less of its cover and the stack closes up gradually towards the top and the foot.
         // Open: the books above and below all turn alike (evenly spaced), and less, so they sit closer
-        const vf = vert ? Math.pow(P.FAN_FALL, Math.max(0, Math.abs(j - u) - 1) * (1 - openK)) * (1 - (1 - P.V_OPEN_FAN) * openK) : 1;
+        // Desktop: further out the books turn less, easing down to H_FAN_MIN, so the row closes up gradually towards
+        // the left and right edges
+        const hk = Math.min(1, Math.max(0, (Math.abs(j - u) - P.H_FAN_FROM) / (P.H_FAN_TO - P.H_FAN_FROM))), hf = 1 - (1 - P.H_FAN_MIN) * hk * hk * (3 - 2 * hk);
+        const vf = vert ? Math.pow(P.FAN_FALL, Math.max(0, Math.abs(j - u) - 1) * (1 - openK)) * (1 - (1 - P.V_OPEN_FAN) * openK) : hf;
         const d = j - u, fan = -P.FAN * Math.tanh(d * P.FAN_RAMP) * vf;
         const k = Math.max(0, 1 - Math.abs(d)), open = k * k * (3 - 2 * k);   // 1 in the middle, 0 a whole item away
         const o = open * openK, base = fan * (1 - o) + P.OPEN * o;   // the middle one always settles the same way round: spine on the left; shelved (openK 0) the row keeps its fan but the middle one stays shut, spine on
@@ -1397,13 +1479,16 @@
         let rise = 0;
         const re = now - enterT0 - Math.abs(el.j - enterC) * P.RISE_STAGGER;
         if (re < P.RISE_MS) {
-          const p = Math.max(0, re / P.RISE_MS), e = 1 - Math.pow(1 - p, 4);
+          // exponential ease-out: about as quick off the mark as before, with a long, slow settle at the end
+          const p = Math.max(0, re / P.RISE_MS), e = (1 - Math.pow(2, -10 * p)) / (1 - Math.pow(2, -10));
           rise = (1 - e) * (innerHeight / 2 + (vert ? W() : H));
           el.style.opacity = Math.min(1, p * 2.5).toFixed(3);
         } else if (el.style.opacity) el.style.opacity = '';
         el.style.transform = `translate3d(${(vert ? X - rise : X).toFixed(1)}px, ${(vert ? 0 : rise).toFixed(1)}px, ${(Z - W() / 2).toFixed(1)}px) rotateX(${el.tx.toFixed(2)}deg) rotateY(${(-Math.atan2(X, D - Z) * 180 / Math.PI + a + el.ty).toFixed(2)}deg)`;
         el.style.zIndex = Math.round(1000 - Math.abs(X) + el.pull * 500);
+        const wasMid = el.classList.contains('mid');
         el.classList.toggle('mid', opened && el.j === Math.round(u));   // the cover type shows on the middle book only
+        if (wasMid !== el.classList.contains('mid')) setFaces(el);   // full-size cover on the open book only
         const sc = D / (D - Z), pitch = pitchOf(el.j);
         el.sx = X * sc; el.hw = pitch / 2 * sc; el.hh = H / 2 * sc;
         // only the cover on the side it leans to is drawn, and none while it stands straight
@@ -1425,7 +1510,7 @@
         on = v;
         if (on) {
           // every landing starts shelved, the books rising in from below
-          opened = false; openK = 0; stage.classList.add('shut'); viewTag.textContent = '(Open)';
+          opened = false; openK = 0; stage.classList.add('shut'); viewTag.textContent = '[Scroll/Open]';
           enterT0 = reduceMQ.matches ? -1e9 : performance.now(); enterC = Math.round(target);
           if (document.documentElement.classList.contains('boot')) {
             // page load: the books wait below the screen (unseen) until their covers are ready, then rise; the rest of
@@ -1478,8 +1563,8 @@
       shelf.info.forEach(it => {
         const a = document.createElement('a'); a.className = 'cg'; a.href = '#c/' + slug(it.name); a.draggable = false;
         a.setAttribute('aria-label', `${it.name}, collection ${it.i + 1}`);
-        a.innerHTML = `<span class="cg-img"><img alt="" decoding="async" src="${encodeURI(coverSrc(it.name))}"></span>`
-          + `<span class="cg-cap"><span class="t">${esc(it.name)}<span class="idx">[${it.i + 1}]</span></span><span class="caps">${esc(toneOf(it.name))} · ${it.n}</span></span>`;
+        // the cover with the collection page's band on it (caption · title [n] · film type); no caption under it
+        a.innerHTML = `<span class="cg-img"><img alt="" decoding="async" src="${encodeURI(coverSrc(it.name))}">${coverBand(it)}</span>`;
         const img = a.querySelector('img');
         const shape = () => { if (img.naturalWidth) { a.style.setProperty('--r', (img.naturalWidth / img.naturalHeight).toFixed(4)); measure(); } };
         if (img.complete) shape(); else img.addEventListener('load', shape);
@@ -1493,6 +1578,9 @@
       collMain.style.setProperty('--cg-h', h + 'px');
       collMain.style.setProperty('--cg-gap', (phone ? 12 : Math.max(16, Math.round(h * 0.06))) + 'px');
       collMain.style.setProperty('--shelf-h', (h + 54) + 'px');   // title above, switch below, as on the shelf
+      // room at both ends so the first cover (Stills) starts in the middle of the screen, and the last can end there
+      const end = Math.max(0, Math.round((innerWidth - h * (phone ? 3 / 4 : 16 / 9)) / 2));
+      track.style.paddingLeft = track.style.paddingRight = end + 'px';
       let dy = rowDy(phone);
       if (dy === null) { dy = 0; requestAnimationFrame(() => { if (on) layout(); }); }
       collMain.style.setProperty('--shelf-dy', dy + 'px');
@@ -1655,7 +1743,7 @@
       b.setAttribute('aria-label', DENSE[id] ? 'Fewer per row' : 'More per row');
     });
     if (id === 'collPhotos') document.getElementById('otherCards').classList.toggle('dense', !!DENSE[id]);   // the other collections follow the top button
-    if (id === 'collPhotos' && current) el.innerHTML = rows(collList(current), DENSE[id]);
+    if (id === 'collPhotos' && current) el.innerHTML = rows(gridList(current), DENSE[id]);
     if (id === 'projPhotos' && currentProject) el.innerHTML = rows(workPhotos(currentProject), DENSE[id]);
     fitHeads();
   }
@@ -1671,14 +1759,59 @@
     document.getElementById('collTitle').innerHTML = `${esc(name)}<span class="idx">[${n}]</span>`;
     document.getElementById('collCaption').innerHTML = (NOTES[name] ? esc(NOTES[name]) + '<br>' : '') + esc(toneLabel) + ' · ' + list.length + ' photographs';
     current = name;
-    document.getElementById('collPhotos').innerHTML = rows(list, DENSE.collPhotos);
+    document.getElementById('collPhotos').innerHTML = rows(gridList(name), DENSE.collPhotos);
     // the next four collections after this one, wrapping around
     const i = COLLECTIONS.indexOf(name);
     const others = [...new Set([1, 2, 3, 4].map(k => COLLECTIONS[(i + k) % COLLECTIONS.length]).filter(o => o && o !== name))];
     document.getElementById('otherCards').innerHTML = others.map(card).join('');
     document.getElementById('otherCount').textContent = `[${others.length}]`;
     document.title = `${name} — Alberto Bonino Studio`;
+    setHero(name);
   }
+
+  /* ---------- collection hero: every collection opens with its cover photo full screen; scrolling opens white
+     margins above and below it (--hp 0 → 1 over the first part of the scroll), then the page carries on ---------- */
+  const HERO = Object.fromEntries(COLLECTIONS.filter(n => COVER_SRC[n]).map(n => [n, COVER_SRC[n]]));   // leave a name out to give it the plain page
+  const gridList = name => collList(name).filter(p => p.src !== HERO[name]);   // the hero photo isn't repeated in the grid
+  const heroEl = document.getElementById('collHero'), heroImg = heroEl.querySelector('img');
+  function setHero(name) {
+    const src = HERO[name];
+    heroEl.hidden = !src;
+    if (src) {
+      // the cover's preview first and the full scan where the screen needs it, as in the grid
+      const p = collList(name).find(q => q.src === src);
+      heroImg.removeAttribute('srcset'); heroImg.removeAttribute('sizes');
+      if (p && p.preview) {
+        const r = p.w / p.h;
+        heroImg.srcset = `${encodeURI(p.preview)} ${Math.round(r >= 1 ? 1400 : 1400 * r)}w, ${encodeURI(p.src)} ${p.w}w`;
+        heroImg.sizes = `${Math.ceil(Math.max(1, innerHeight * r / innerWidth) * 100)}vw`;   // object-fit: cover can need more than the width
+      }
+      heroImg.src = encodeURI((p && p.preview) || src); heroImg.alt = altText(p || collList(name)[0] || {});
+      // the same band as the collection's cover on the home page: caption · title [n] · film type
+      document.getElementById('heroText').innerHTML = `<span class="reel-col l"><span class="caps">${esc(NOTES[name] || 'Collection')}</span></span>`
+        + `<span class="reel-col c"><span class="t">${esc(name)}<span class="idx">[${COLLECTIONS.indexOf(name) + 1}]</span></span></span>`
+        + `<span class="reel-col r"><span class="caps dk">${esc(toneOf(name))}</span><span class="caps ph">${esc(toneOf(name))} collection</span></span>`;
+    }
+    heroTick();
+  }
+  function heroTick() {
+    const on = !heroEl.hidden && !document.getElementById('collection').hidden;
+    body.classList.toggle('has-hero', on);
+    if (!on) { body.style.removeProperty('--ov'); return; }
+    const r = heroEl.getBoundingClientRect(), run = r.height - innerHeight;
+    const p = Math.min(1, Math.max(0, -r.top / (run * 0.8)));                 // margins fully open a little before the photo moves on
+    const e = p * p * (3 - 2 * p);
+    const bar = document.querySelector('header.top').getBoundingClientRect().bottom;
+    const m = bar;                                                          // margin above (and the same below): just enough to clear the top bar
+    heroEl.style.setProperty('--hm', m + 'px');
+    heroEl.style.setProperty('--hp', e.toFixed(4));
+    const pin = Math.min(Math.max(r.top, 0), r.bottom - innerHeight);       // where the pinned frame sits
+    const top = pin + e * m, bottom = pin + innerHeight - e * m;            // the photo's visible edges on screen
+    const ov = Math.max(0, Math.min(bottom, bar) - Math.max(top, 0)) / bar;  // share of the top bar the photo covers
+    body.style.setProperty('--ov', ov.toFixed(3));
+  }
+  addEventListener('scroll', heroTick, { passive: true });
+  addEventListener('resize', heroTick);
 
   /* ---------- work: one project per folder in assets/images/work/ (photos listed by the build script) ---------- */
   const WORK = [
@@ -1753,6 +1886,7 @@
     const nav = document.querySelector('header.top').getBoundingClientRect().bottom;
     const row = head.nextElementSibling && head.nextElementSibling.firstElementChild;
     head.style.minHeight = ''; if (row) row.style.maxWidth = '';
+    if (head.previousElementSibling && head.previousElementSibling.matches('.hero:not([hidden])')) { head.style.paddingTop = ''; return; }   // after a hero: the title simply follows it
     if (matchMedia('(max-width: 760px)').matches) { head.style.paddingTop = Math.round(nav + 40) + 'px'; return; }
     head.style.paddingTop = '0px';
     const below = parseFloat(getComputedStyle(head).paddingBottom) || 0;
@@ -1786,13 +1920,15 @@
   function closeNav() { navEl.classList.remove('open'); navToggle.setAttribute('aria-expanded', 'false'); }
   navToggle.addEventListener('click', () => navToggle.setAttribute('aria-expanded', navEl.classList.toggle('open')));
 
-  /* ---------- routing: #  ·  #c/<collection>  ·  #prints #work #about #contact ---------- */
-  const PAGES = ['collections', 'work', 'about', 'contact'];   // 'prints' hidden for now: #prints shows the home page
-  const TITLES = { collections: 'All Collections', prints: 'Prints', work: 'Work', about: 'About', contact: 'Contact' };
+  /* ---------- routing: # (the collections)  ·  #c/<collection>  ·  #work #about #contact  ·  #reel (the old home page:
+     every cover full screen, kept but no longer linked) ---------- */
+  const PAGES = ['collections', 'work', 'about', 'contact'];   // 'prints' hidden for now: #prints shows the collections
+  const TITLES = { collections: 'Photography Collections', prints: 'Prints', work: 'Work', about: 'About', contact: 'Contact' };
   function route() {
     const h = decodeURIComponent(location.hash.slice(1));
-    let view = 'home';
-    if (PAGES.includes(h)) view = h;
+    let view = 'collections';   // the home page (#collections still works for old links)
+    if (h === 'reel') view = 'home';
+    else if (PAGES.includes(h)) view = h;
     else if (h.startsWith('c/') && bySlug[h.slice(2)]) view = 'collection';
     const proj = h.startsWith('w/') && WORK.find(w => w.slug === h.slice(2) && workPhotos(w).length);
     if (proj) view = 'project';
