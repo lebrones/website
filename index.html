@@ -1059,6 +1059,9 @@
       FRONT: 0.14,         // how far the open middle book comes forward, towards the viewer (share of its height)
       FAN: 11,             // resting turn of the items either side of the middle (degrees)
       FAN_RAMP: 1.4,       // how quickly the turn builds up away from the middle (per item)
+      FAN_FALL: 0.72,      // phones, shelved: each book further out keeps this share of the turn of the one before it
+      V_OPEN_FAN: 0.42,    // phones, open: share of the turn the books above and below keep
+      V_MID_GAP: 0.09,     // phones: extra room either side of the open middle book (as MID_GAP)
       TILT: 6,             // how far the hovered middle book tilts towards the pointer (degrees, at its edges)
       TILT_EASE: 6,        // how quickly the tilt follows the pointer (per second)
       OPEN: 90,            // turn of the item in the middle: its cover flat, facing the viewer
@@ -1203,13 +1206,13 @@
         target = -target; u = -u; anim = null; vel = 0; lean = 0;
         pool.forEach(el => { el.j = null; el.it = null; });
       }
-      // across: the open cover (4:3) no wider than 56% of the screen; down (phones): the tall cover (3:4) 78% of the
-      // screen wide at most, and no taller than half of it
-      H = Math.round(vert ? Math.min(innerWidth * 0.78, innerHeight * 0.5 * 3 / 4) : Math.min(innerHeight * 0.56, innerWidth * 0.56 * 3 / 4));
+      // across: the open cover (4:3) no wider than 56% of the screen; down (phones): the tall cover (3:4) 70% of the
+      // screen wide at most, and no taller than 42% of it, leaving room for the stack above and below
+      H = Math.round(vert ? Math.min(innerWidth * 0.7, innerHeight * 0.42 * 3 / 4) : Math.min(innerHeight * 0.56, innerWidth * 0.56 * 3 / 4));
       D = Math.max(innerWidth, innerHeight) * 1.25;
       stage.style.perspective = D + 'px';
       stage.style.perspectiveOrigin = '50% 50%';
-      collMain.style.setProperty('--shelf-h', (vert ? Math.min(W() * 1.32, innerHeight * 0.66) : H) + 'px');   // down: the open cover and a few books either side
+      collMain.style.setProperty('--shelf-h', (vert ? innerHeight * 0.7 : H) + 'px');   // down: the open cover and a few books either side
       let dy = rowDy(phone);   // title, books and switch centred together in the space below the top bar
       if (dy === null) { dy = 0; requestAnimationFrame(() => { if (on) layout(); }); }
       cx = innerWidth / 2; cy = innerHeight / 2 + dy;
@@ -1333,14 +1336,18 @@
       // little of their right-hand cover, those to the right of their left-hand one. Scrolling only moves the row round,
       // so each item opens as it reaches the middle and closes as it leaves.
       const angle = (el, j) => {
-        const d = j - u, fan = -P.FAN * Math.tanh(d * P.FAN_RAMP);
+        // phones (row down the screen), shelved: past the books next to the middle each one turns a little less than
+        // the one before, so it shows less of its cover and the stack closes up gradually towards the top and the foot.
+        // Open: the books above and below all turn alike (evenly spaced), and less, so they sit closer
+        const vf = vert ? Math.pow(P.FAN_FALL, Math.max(0, Math.abs(j - u) - 1) * (1 - openK)) * (1 - (1 - P.V_OPEN_FAN) * openK) : 1;
+        const d = j - u, fan = -P.FAN * Math.tanh(d * P.FAN_RAMP) * vf;
         const k = Math.max(0, 1 - Math.abs(d)), open = k * k * (3 - 2 * k);   // 1 in the middle, 0 a whole item away
         const o = open * openK, base = fan * (1 - o) + P.OPEN * o;   // the middle one always settles the same way round: spine on the left; shelved (openK 0) the row keeps its fan but the middle one stays shut, spine on
         const p = el ? el.pull : 0;
         return base * (1 - p) + p * (Math.sign(base) || 1) * Math.max(P.HOVER_LEAN, Math.abs(base));
       };   // signed degrees
       const byJ = new Map(pool.filter(el => el.j !== null).map(el => [el.j, el]));
-      const pitchOf = j => { const aa = Math.abs(angle(byJ.get(j), j)) * Math.PI / 180, km = Math.max(0, 1 - Math.abs(j - u)); return T(itemOf(j)) * Math.cos(aa) + W() * Math.sin(aa) + H * P.GAP + H * P.MID_GAP * km * km * (3 - 2 * km) * openK; };
+      const pitchOf = j => { const aa = Math.abs(angle(byJ.get(j), j)) * Math.PI / 180, km = Math.max(0, 1 - Math.abs(j - u)); return T(itemOf(j)) * Math.cos(aa) + W() * Math.sin(aa) + H * P.GAP + H * (vert ? P.V_MID_GAP : P.MID_GAP) * km * km * (3 - 2 * km) * openK; };
       // on screen while its projection is inside the width (the projection of a bulging row peaks, so stop there too)
       const proj = x => x * D / (D - Zof(x)), lim = span / 2 + H * 0.08;   // signed screen offset from the middle
       const c = Math.floor(u), f = u - c;
