@@ -194,7 +194,6 @@
   .reel-col, .reel-col .caps { text-box: trim-both cap alphabetic; }
   .reel-col.l .caps, .reel-col.r .caps { font-size: var(--side-fs); color: #fff; overflow: hidden; text-overflow: ellipsis; display: block; }
   .reel-col.r .caps { text-align: right; }
-  .reel-col .caps.ph { display: none; }   /* phone-only texts (see the phones block) */
   .reel-col.c { font-size: clamp(28px, calc(3.2vw - 2px), 44px); font-weight: 400; letter-spacing: -0.01em; text-align: center; }   /* same as the collection page title */
   .reel-col.c .t { position: relative; line-height: 1; }
   .reel-col.c .idx { position: absolute; left: 100%; top: -.1em; margin-left: .7em; font-size: 9px; }   /* the counter hangs off the name, which stays centred */
@@ -265,7 +264,8 @@
      the shelf (wheel, trackpad or drag) leans them over so their covers show, faster = further. The hovered (or
      tapped) one is pulled out and turned to face the viewer. Spine colour = the cover's average colour; every book
      has the same size and spine. The covers carry the same type as the gallery's. Title and switch sit above the shelf here. */
-  .cshelf { position: absolute; inset: 0; overflow: hidden; touch-action: none; display: none; cursor: grab; }
+  .cshelf { position: absolute; inset: 0; overflow: hidden; touch-action: none; display: none; cursor: grab;
+    transform: translateZ(0); }   /* own flat layer: Safari otherwise draws the books, brought forward in 3D, over the fixed top bar (seen after Gallery → Shelf) */
   .cshelf.dragging, .cshelf.dragging .sh { cursor: grabbing; }
   .shelf-world { position: absolute; left: 50%; top: calc(50% + var(--shelf-dy, 0px)); width: 0; height: 0; transform-style: preserve-3d; }
   .sh { position: absolute; left: 0; top: 0; transform-style: preserve-3d; display: block; color: inherit; text-decoration: none; cursor: pointer; }
@@ -355,21 +355,26 @@
   .cg-band > span, .cg-band .caps { text-box: trim-both cap alphabetic; }
   .cg-band .caps { display: block; font-size: max(6px, 1.04cqw); color: #fff; overflow: hidden; text-overflow: ellipsis; opacity: .72; }   /* the side texts a step back */
   .cg-band .r .caps { text-align: right; }
-  .cg-band .caps.ph { display: none; }
   .cg-band .c { font-size: 3.2cqw; font-weight: 400; letter-spacing: -0.01em; text-align: center; }
   .cg-band .c .t { position: relative; line-height: 1; }
   .cg-band .c .idx { position: absolute; left: 100%; top: -.1em; margin-left: .7em; font-size: max(5px, .63cqw); }
-  @media (max-width: 760px) {   /* phones: as the page's band on a phone, title on the left · film type + "collection" on the right */
+  @media (max-width: 760px) {   /* phones: as the page's band on a phone, the title alone, on the left */
     .cg-band { grid-template-columns: auto minmax(0, 1fr); column-gap: 4.3cqw; padding: 0 8cqw; }
     .cg-band .l { display: none; }
     .cg-band .c { text-align: left; justify-self: start; font-size: 7.6cqw; white-space: normal; text-wrap: balance; }
     .cg-band .c .idx { position: static; display: inline-block; margin-left: .6em; vertical-align: top; }
     .cg-band .caps.dk { display: none; }
-    .cg-band .caps.ph { display: block; font-size: max(6px, 2.9cqw); white-space: normal; text-align: right; }
+  }
+  /* gallery, with a mouse: the bare photo; its band (and the veil behind it) shows only while the cover is hovered or
+     reached with the keyboard. Touch screens have no hover, so there the band stays. */
+  @media (hover: hover) and (min-width: 761px) {
+    .cgal .cg-band, .cgal .cg-img::after { opacity: 0; transition: opacity .3s ease; }
+    .cgal .cg:is(:hover, :focus-visible) .cg-band { opacity: 1; }
+    .cgal .cg:is(:hover, :focus-visible) .cg-img::after { opacity: 1; }
   }
   #collections[data-mode="gallery"] .cgal { display: block; }
-  @media (max-width: 760px) { .cg-img { aspect-ratio: 3 / 4; } }   /* every cover cut to the same shape: 16:9 across, on phones a tall 3:4 as on the shelf */
-  /* phones, gallery: the title and the film type sit under the picture, left and right, in the page's ink */
+  @media (max-width: 760px) { .cg-img { aspect-ratio: 5 / 8; } }   /* every cover cut to the same shape: 16:9 across, on phones a tall 5:8 */
+  /* phones, gallery: the title sits under the picture, in the page's ink */
   @media (max-width: 760px) {
     .cgal .cg-img { overflow: visible; }
     .cgal .cg-band { inset: 100% 0 auto 0; padding: 12px 0 0; align-content: start; color: var(--ink); }
@@ -389,7 +394,6 @@
   .sh-fc .cg-band .c .idx { font-size: max(6px, .85cqw); }
   @media (max-width: 760px) {
     .sh-fc .cg-band .c { font-size: 9cqw; }
-    .sh-fc .cg-band .caps.ph { font-size: max(7px, 3.5cqw); }
   }
   @media (max-width: 760px) {
     /* phones: the switch is a full-width bar at the bottom with the top bar's frosted background (spaced like the top
@@ -409,6 +413,20 @@
     .cshelf.vert .sh-sp i { font-size: 4px; font-weight: 700; }
     .cshelf.vert .sh-sp b .idx { font-size: calc(var(--sh-fs, 12px) - 6px); }
   }
+
+  /* phones: the album opened in the wheel grows from its cover to the whole screen, over the wheel (see "full" in the
+     shelf's script). The top bar and the Shelf / Gallery switch lie on the photo, white, with no background; a swipe goes
+     to the next album, a tap opens the collection, Shelf goes back to the wheel. Touches fall through to the shelf. */
+  .shelf-full { position: absolute; inset: 0; z-index: 6000; overflow: hidden; pointer-events: none; display: none; }
+  .shelf-full.on { display: block; }
+  .sf { position: absolute; overflow: hidden; container-type: inline-size; background: var(--empty) center / cover no-repeat; }
+  .sf img { width: 100%; height: 100%; object-fit: cover; }
+  .sf .cg-band .c { font-size: 9cqw; }
+  body.shelf-open .top:not(:has(.nav.open)) { color: #fff; }
+  body.shelf-open .top:not(:has(.nav.open))::before { opacity: 0; }
+  body.shelf-open #collections[data-mode="shelf"] .stack-side.r { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.shelf-open .cview button { color: rgb(255 255 255 / 75%); }
+  body.shelf-open .cview button[aria-pressed="true"] { color: #fff; }
 
   /* ---------- collection cards: 16:9 on desktop, 3:4 on phones ---------- */
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); padding: 0 var(--gap); }
@@ -463,6 +481,17 @@
   /* no frosted background at all while any of the photo is under the bar (half-frosted over the dark photo reads as a
      grey band); it comes back only once the bar is over the white margin, where it can't be seen switching on */
   body.has-hero .top:not(:has(.nav.open))::before { opacity: calc(1 - min(1, var(--ov, 0) * 1000)); transition: none; }
+
+  /* phones: an opened collection is one full-screen photo after another, edge to edge, the cover first (no margins opening
+     round it); the top bar stays clear and white over all of them (--ov, see heroTick). A tap still shows a photo whole. */
+  @media (max-width: 760px) {
+    .hero { height: 100svh; }
+    #collPhotos:not(.dense) { gap: 0; padding: 0; }
+    #collPhotos:not(.dense) .row { gap: 0; }
+    #collPhotos:not(.dense) figure { position: relative; height: 100svh; }
+    #collPhotos:not(.dense) figure img { height: 100%; aspect-ratio: auto; object-fit: cover; }
+    #collPhotos:not(.dense) figure::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.1); pointer-events: none; }   /* the cover's light veil */
+  }
 
   /* ---------- inner pages: two large panels side by side ---------- */
   .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); padding: 0 var(--gap); }
@@ -611,12 +640,11 @@
     .right { gap: 10px; }
     .nav { display: none; }
     .nav-toggle { display: grid; }
-    /* one row, lined up along the top of the capitals: title on the left · film type + "collection" on the right */
+    /* one row, lined up along the top of the capitals: the title alone, on the left */
     .slide-text { grid-template-columns: auto minmax(84px, 1fr); column-gap: 16px; }   /* the title takes what it needs, the film text wraps in what is left */
     .reel-col.l { display: none; }
     .reel-col.c { text-align: left; justify-self: start; }
     .reel-col .caps.dk { display: none; }
-    .reel-col .caps.ph { display: block; }
     .reel-col.l .caps, .reel-col.r .caps { font-size: var(--label); white-space: normal; }   /* long texts wrap instead of being cut */
     .reel-col.c { --tfs: min(28px, calc(7.6vw - 2px)); position: relative; white-space: normal; text-wrap: balance; font-size: var(--tfs); }   /* long names wrap onto two lines */
     /* the [n] counter follows the last word, at the top of its line (as on the page headers), so it never lands on the name */
@@ -706,7 +734,7 @@
 <!-- ============ ALL COLLECTIONS (#collections) ============ -->
 <main id="collections" hidden>
   <div class="cstack" id="stack" data-lenis-prevent><div class="stack-world"></div></div>
-  <div class="cshelf" id="shelf" data-lenis-prevent><div class="shelf-world"></div></div>
+  <div class="cshelf" id="shelf" data-lenis-prevent><div class="shelf-world"></div><div class="shelf-full" id="shelfFull" aria-hidden="true"></div></div>
   <div class="stack-side l">
     <h1>Photography Collections<span class="idx" id="collCount">[1]</span></h1>
   </div>
@@ -900,13 +928,13 @@
   // the band on a cover (gallery covers and the open book): the collection page's caption · title [n] · film type
   const coverBand = it => `<span class="cg-band" aria-hidden="true"><span class="l"><span class="caps">${esc(NOTES[it.name] || 'Collection')}</span></span>`
     + `<span class="c"><span class="t">${esc(it.name)}<span class="idx">[${it.i + 1}]</span></span></span>`
-    + `<span class="r"><span class="caps dk">${esc(toneOf(it.name))}</span><span class="caps ph">${esc(toneOf(it.name))} collection</span></span></span>`;
+    + `<span class="r"><span class="caps dk">${esc(toneOf(it.name))}</span></span></span>`;
   const coverType = coverBand;
   COLLECTIONS.forEach((name, i) => {
     const src = coverSrc(name);
-    // desktop: caption · title · film type; phones: title on the left · film type + "collection" on the right
+    // desktop: caption · title · film type; phones: the title alone
     const text = `<span class="slide-track" aria-hidden="true"><span class="slide-text"><span class="reel-col l"><span class="caps">${esc(NOTES[name] || 'Collection')}</span></span>`
-      + `<span class="reel-col c"><span class="t">${esc(name)}${swapIdx(i + 1)}</span></span><span class="reel-col r"><span class="caps dk">${esc(toneOf(name))}</span><span class="caps ph">${esc(toneOf(name))} collection</span></span></span></span>`;
+      + `<span class="reel-col c"><span class="t">${esc(name)}${swapIdx(i + 1)}</span></span><span class="reel-col r"><span class="caps dk">${esc(toneOf(name))}</span></span></span></span>`;
     reel.insertAdjacentHTML('beforeend', `<a class="slide" href="#c/${slug(name)}" aria-label="${esc(name)}, collection ${i + 1}">${src ? `<img src="${encodeURI(src)}" alt="" ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">` : ''}${text}</a>`);
   });
 
@@ -1244,7 +1272,54 @@
     let pxItem = 100;
     let opened = false, openK = 0, openT0 = 0, enterT0 = -1e9, enterC = 0;
     const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
-    const open = () => { if (opened) return; opened = true; openT0 = performance.now(); stage.classList.remove('shut'); };
+    // phones: once the middle book is open its cover grows to the whole screen (fullK 0 → 1), hiding the wheel; from
+    // there each swipe slides the next album's photo in. close() runs it all backwards, to the shelved wheel
+    const fullEl = document.getElementById('shelfFull'), slides = [];
+    let fullK = 0, fullP = 0, fullFrom = null, closing = false, closeT0 = -1e9;
+    const FULL_MS = 650, CLOSE_MS = 700, inOut = p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    function endFull() {
+      fullK = fullP = 0; fullFrom = null; closing = false;
+      fullEl.classList.remove('on'); world.style.visibility = ''; document.body.classList.remove('shelf-open');
+    }
+    function drawFull(dt) {
+      const mid = Math.round(u), rest = !drag && Math.abs(target - u) < 0.01;
+      if (!vert) { if (fullFrom) endFull(); return; }
+      if (!fullFrom) {
+        if (!opened || openK < 1 || !rest) return;
+        const el = pool.find(q => q.j === mid); if (!el) return;
+        const b = (el.side < 0 ? el.fl : el.fr).querySelector('img').getBoundingClientRect(); if (!b.width) return;
+        fullFrom = { x: b.left, y: b.top, w: b.width, h: b.height };   // grows out of the open cover, exactly where it is
+        fullEl.classList.add('on');
+      }
+      if (!closing || rest) fullP = Math.max(0, Math.min(1, reduceMQ.matches ? (closing ? 0 : 1) : fullP + (closing ? -1 : 1) * dt * 1000 / FULL_MS));
+      fullK = inOut(fullP);
+      if (closing && fullP === 0) { endFull(); opened = false; closeT0 = performance.now(); stage.classList.add('shut'); return; }
+      const VW = stage.clientWidth, VH = stage.clientHeight, k = 1 - fullK, f = fullFrom;
+      world.style.visibility = fullK === 1 ? 'hidden' : '';   // nothing to draw behind the photo
+      document.body.classList.toggle('shelf-open', fullK > 0.5);
+      const want = [mid - 1, mid, mid + 1];
+      while (slides.length < 3) {
+        const el = document.createElement('div'); el.className = 'sf';
+        el.innerHTML = '<img alt="" decoding="async"><span class="cv-veil"></span><span></span>';
+        fullEl.appendChild(el); slides.push({ el, j: null, it: null });
+      }
+      for (const j of want) {
+        let sl = slides.find(q => q.j === j);
+        if (!sl) {
+          sl = slides.find(q => !want.includes(q.j)); sl.j = j;
+          const it = itemOf(j);
+          if (sl.it !== it) {
+            sl.it = it; const img = sl.el.firstChild;
+            sl.el.style.backgroundImage = it.thumbV ? `url("${it.thumbV}")` : '';   // the small copy until the photo is in
+            img.removeAttribute('src'); img.src = encodeURI(coverSrc(it.name)); sl.el.lastChild.innerHTML = coverBand(it);
+          }
+        }
+        // the row's axis points up the screen: a higher j comes from above
+        Object.assign(sl.el.style, { left: f.x * k + 'px', top: f.y * k + 'px', width: f.w * k + VW * fullK + 'px', height: f.h * k + VH * fullK + 'px',
+          transform: `translate3d(0, ${(-(j - u) * VH).toFixed(1)}px, 0)` });
+      }
+    }
+    const open = () => { if (opened || openK > 0) return; opened = true; openT0 = performance.now(); stage.classList.remove('shut'); };
     const pool = [];                        // reusable DOM items; el.j = the row index it currently shows
     // covers are 4:3: landscape across (H is the cover's height); down (phones) the row is turned a quarter, so H is
     // the cover's width on screen and it runs 4/3 of that down the screen: a tall 3:4
@@ -1317,7 +1392,7 @@
         const want = Math.min(innerWidth - 2 * gap, (room ? room.h : innerHeight * 0.8) * 0.8 * 3 / 4);   // on-screen width
         const k = P.V_FRONT - 2 / 3 + 0.025;                                                                // face depth, in H
         H = Math.round(want * D / (D + want * k));
-      } else H = Math.round(Math.min(innerHeight * 0.56, innerWidth * 0.56 * 3 / 4));
+      } else H = shelfH();
       stage.style.perspective = D + 'px';
       stage.style.perspectiveOrigin = '50% 50%';
       collMain.style.setProperty('--shelf-h', (vert ? (room ? room.h : innerHeight * 0.75) : H) + 'px');   // down: the room between the top bar and the switch
@@ -1351,7 +1426,7 @@
         const t = performance.now(); drag.v = drag.v * 0.6 + 0.4 * (-dx / pxItem) / Math.max(0.008, (t - drag.t) / 1000); drag.t = t;
         return;
       }
-      target = Math.max(drag.start - 1, Math.min(drag.start + 1, target - dx / (H * 0.09)));   // the row follows the finger, one item at most
+      target = Math.max(drag.start - 1, Math.min(drag.start + 1, target - dx / (fullFrom ? innerHeight : H * 0.09)));   // the row follows the finger, one item at most
     });
     stage.addEventListener('pointerleave', () => { inside = false; });
     let lastInput = 0;                      // when the wheel last moved the row: once it rests, the row settles on the nearest item
@@ -1381,7 +1456,10 @@
         else if (performance.now() - d.t < 80) target += Math.max(-6, Math.min(6, d.v * 0.25));
         return;
       }
-      if (d && d.moved < 6) {
+      if (d && d.moved < 6 && vert) {   // phones: a tap on the full-screen photo opens its collection (not while it is still growing)
+        const el = fullK === 1 && !closing && pool.find(q => q.j === Math.round(u));
+        if (el) location.hash = el.getAttribute('href');
+      } else if (d && d.moved < 6) {
         // a click on the middle item opens it; on any other item, turns the row to bring it to the middle
         const el = hitItem(e.clientX, e.clientY);
         if (el) { if (el.j === Math.round(u)) location.hash = el.getAttribute('href'); else { target = el.j; lastInput = performance.now(); } }
@@ -1414,7 +1492,8 @@
       const v = (u - prev) / dt; vel += (v - vel) * Math.min(1, dt * 10);
       const ease = 1 - Math.exp(-P.EASE * dt);
       lean += (Math.max(-1, Math.min(1, vel / P.VFULL)) - lean) * ease;   // signed: the row leans with the motion, then settles back into the fan
-      if (opened && openK < 1) { const p = Math.min(1, (now - openT0) / P.OPEN_MS); openK = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+      if (opened && openK < 1) { const p = Math.min(1, (now - openT0) / P.OPEN_MS); openK = inOut(p); }
+      else if (!opened && openK > 0) openK = reduceMQ.matches ? 0 : 1 - inOut(Math.min(1, (now - closeT0) / CLOSE_MS));   // back to the shelved wheel
       // hover: only the item in the middle answers, with a small [View] by the pointer; the others stay as they are
       if (inside && !drag && !touchOnly && openK >= 1 && Math.abs(target - u) < 0.05) {
         const el = hitItem(mx, my);
@@ -1509,6 +1588,7 @@
         const s = Math.abs(Math.sin(aDeg * Math.PI / 180));
         el.shSp.style.opacity = (s * 0.35).toFixed(3);
       }
+      drawFull(dt);
       raf = requestAnimationFrame(frame);
     }
     return {
@@ -1518,7 +1598,7 @@
         on = v;
         if (on) {
           // every landing starts shelved, the books rising in from below
-          opened = false; openK = 0; stage.classList.add('shut'); viewTag.textContent = '[Scroll/Open]';
+          endFull(); opened = false; openK = 0; stage.classList.add('shut'); viewTag.textContent = '[Scroll/Open]';
           enterT0 = reduceMQ.matches ? -1e9 : performance.now(); enterC = Math.round(target);
           if (document.documentElement.classList.contains('boot')) {
             // page load: the books wait below the screen (unseen) until their covers are ready, then rise; the rest of
@@ -1532,14 +1612,18 @@
           }
           layout(); last = performance.now(); raf = requestAnimationFrame(frame);
         }
-        else { cancelAnimationFrame(raf); inside = false; drag = null; picked = null; }
+        else { cancelAnimationFrame(raf); inside = false; drag = null; picked = null; endFull(); }
       },
+      // phones: from the full-screen album back to the wheel
+      close() { if (fullFrom) { closing = true; target = Math.round(target); } },
       // the collection (index) in the middle, and straight to collection i in the middle (the shortest way round)
       current() { const k = sgn() * Math.round(target); return ((k % N) + N) % N; },
       goTo(i) {
         let k = ((i - this.current()) % N + N) % N; if (k > N / 2) k -= N;
         target = u = Math.round(target) + sgn() * k; anim = null; vel = 0; lean = 0;
-        opened = true; openK = 1; enterC = Math.round(target); stage.classList.remove('shut');   // coming from the gallery: the book stays open in the middle
+        enterC = Math.round(target);
+        if (vert) return;   // phones: the wheel, with that book in the middle
+        opened = true; openK = 1; stage.classList.remove('shut');   // coming from the gallery: the book stays open in the middle
       },
       // keyboard: an arrow moves the row one book (shelved: glides a book along; open: steps to the next book);
       // Enter or Space opens the shelved row
@@ -1581,18 +1665,26 @@
     }
     function layout() {
       const phone = matchMedia('(max-width: 760px)').matches;
-      // phones: tall 3:4 covers, 70% of the screen wide at most (the shelf's open book), the next ones peeking in
-      const h = Math.round(phone ? Math.min(innerHeight * 0.42, innerWidth * 0.7 * 4 / 3) : Math.min(innerHeight * 0.5, innerWidth * 0.42));
-      collMain.style.setProperty('--cg-h', h + 'px');
-      collMain.style.setProperty('--cg-gap', (phone ? 12 : Math.max(16, Math.round(h * 0.06))) + 'px');
-      collMain.style.setProperty('--shelf-h', (h + 54) + 'px');   // title above, switch below, as on the shelf
-      // room at both ends so the first cover (Stills) starts in the middle of the screen, and the last can end there
-      const end = Math.max(0, Math.round((innerWidth - h * (phone ? 3 / 4 : 16 / 9)) / 2));
-      track.style.paddingLeft = track.style.paddingRight = end + 'px';
+      // phones: tall 5:8 covers, 80% of the screen wide at most, the next ones peeking in
+      // wider screens: the title and the switch stand exactly where the shelf puts them (same --shelf-h, same rowDy), and
+      // the photos fill the space between the two, less a margin above and below
+      if (!phone) collMain.style.setProperty('--shelf-h', shelfH() + 'px');
       let dy = rowDy(phone);
       if (dy === null) { dy = 0; requestAnimationFrame(() => { if (on) layout(); }); }
       collMain.style.setProperty('--shelf-dy', dy + 'px');
-      track.style.top = `calc(50% + ${dy}px)`;
+      let h = Math.min(innerHeight * 0.624, innerWidth * 0.8 * 8 / 5), mid = innerHeight / 2 + dy;
+      if (!phone) {
+        const top = collMain.querySelector('.stack-side.l h1').getBoundingClientRect().bottom, foot = collMain.querySelector('.cview button').getBoundingClientRect().top;
+        h = Math.min(foot - top - 2 * Math.max(20, Math.min(44, innerHeight * 0.04)), innerWidth * 0.44);
+        mid = (top + foot) / 2;
+      }
+      h = Math.max(0, Math.round(h));
+      collMain.style.setProperty('--cg-h', h + 'px');
+      collMain.style.setProperty('--cg-gap', (phone ? 12 : Math.max(16, Math.round(h * 0.06))) + 'px');
+      // room at both ends so the first cover (Stills) starts in the middle of the screen, and the last can end there
+      const end = Math.max(0, Math.round((innerWidth - h * (phone ? 5 / 8 : 16 / 9)) / 2));
+      track.style.paddingLeft = track.style.paddingRight = end + 'px';
+      track.style.top = Math.round(mid) + 'px';
       measure();
     }
     cgal.addEventListener('wheel', e => {
@@ -1694,6 +1786,8 @@
     if (!s.height) return null;
     return { top: nb, bottom: s.top, h: s.top - nb, mid: (nb + s.top) / 2 };
   }
+  // wider screens: the height of the shelf's books. The gallery uses it too, so title and switch never move between the two
+  function shelfH() { return Math.round(Math.min(innerHeight * 0.56, innerWidth * 0.56 * 3 / 4)); }
   function rowDy(phone) {
     const nb = cTopBar.getBoundingClientRect().bottom;
     collMain.style.setProperty('--shelf-dy', '0px');
@@ -1708,7 +1802,8 @@
   addEventListener('resize', alignTitle);
   document.fonts.ready.then(alignTitle);
   document.querySelector('.cview').addEventListener('click', e => {
-    const b = e.target.closest('[data-cmode]'); if (!b || b.dataset.cmode === cmode) return;
+    const b = e.target.closest('[data-cmode]'); if (!b) return;
+    if (b.dataset.cmode === cmode) { if (cmode === 'shelf') shelf.close(); return; }
     const cur = cmode === 'gallery' ? gallery.current() : shelf.current();   // the book in the middle stays in the middle
     cmode = b.dataset.cmode;
     try { sessionStorage.setItem('cmode', cmode); } catch (_) {}
@@ -1718,7 +1813,7 @@
 
   /* ---------- collection page: every photo of the collection ---------- */
   /* horizontal pair → horizontal full width → vertical pair, repeating */
-  const fig = (p, i) => `<figure style="--r:${(p.w / p.h).toFixed(4)}"><img data-full="${encodeURI(p.src)}" data-thumb="${encodeURI(p.preview || p.src)}" ${srcAttrs(p, '(max-width: 760px) 100vw, 50vw')} width="${p.w}" height="${p.h}" alt="${esc(altText(p))}" ${i < 4 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></figure>`;
+  const fig = (p, i) => `<figure style="--r:${(p.w / p.h).toFixed(4)}"><img data-full="${encodeURI(p.src)}" data-thumb="${encodeURI(p.preview || p.src)}" ${srcAttrs(p, `(max-width: 760px) ${body.dataset.view === 'collection' ? `max(100vw, calc(100svh * ${(p.w / p.h).toFixed(3)}))` : '100vw'}, 50vw`)} width="${p.w}" height="${p.h}" alt="${esc(altText(p))}" ${i < 4 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></figure>`;
   const phoneMQ = window.matchMedia('(max-width: 760px)');
   function rows(list, dense) {
     let k = 0;
@@ -1800,20 +1895,22 @@
         heroImg.srcset = `${encodeURI(p.preview)} ${Math.round(r >= 1 ? 1400 : 1400 * r)}w, ${encodeURI(p.src)} ${p.w}w`;
         heroImg.sizes = `${Math.ceil(Math.max(1, innerHeight * r / innerWidth) * 100)}vw`;   // object-fit: cover can need more than the width
       }
-      heroImg.src = encodeURI((p && p.preview) || src); heroImg.alt = altText(p || collList(name)[0] || {});
+      if (phoneMQ.matches) { heroImg.removeAttribute('srcset'); heroImg.src = encodeURI(coverSrc(name)); }   // phones: the cropped cover, the very picture the wheel opens
+      else heroImg.src = encodeURI((p && p.preview) || src);
+      heroImg.alt = altText(p || collList(name)[0] || {});
       // the same band as the collection's cover on the home page: caption · title [n] · film type
       document.getElementById('heroText').innerHTML = `<span class="reel-col l"><span class="caps">${esc(NOTES[name] || 'Collection')}</span></span>`
         + `<span class="reel-col c"><span class="t">${esc(name)}<span class="idx">[${COLLECTIONS.indexOf(name) + 1}]</span></span></span>`
-        + `<span class="reel-col r"><span class="caps dk">${esc(toneOf(name))}</span><span class="caps ph">${esc(toneOf(name))} collection</span></span>`;
+        + `<span class="reel-col r"><span class="caps dk">${esc(toneOf(name))}</span></span>`;
     }
     heroTick();
   }
   function heroTick() {
-    const on = !heroEl.hidden && !document.getElementById('collection').hidden;
+    const phone = phoneMQ.matches, on = (phone || !heroEl.hidden) && !document.getElementById('collection').hidden;
     body.classList.toggle('has-hero', on);
     if (!on) { body.style.removeProperty('--ov'); return; }
     const r = heroEl.getBoundingClientRect(), run = r.height - innerHeight;
-    const p = Math.min(1, Math.max(0, -r.top / (run * 0.8)));                 // margins fully open a little before the photo moves on
+    const p = phone ? 0 : Math.min(1, Math.max(0, -r.top / (run * 0.8)));     // phones: no margins, the photos follow edge to edge; margins fully open a little before the photo moves on
     const e = p * p * (3 - 2 * p);
     const bar = document.querySelector('header.top').getBoundingClientRect().bottom;
     const m = bar;                                                          // margin above (and the same below): just enough to clear the top bar
@@ -1821,7 +1918,9 @@
     heroEl.style.setProperty('--hp', e.toFixed(4));
     const pin = Math.min(Math.max(r.top, 0), r.bottom - innerHeight);       // where the pinned frame sits
     const top = pin + e * m, bottom = pin + innerHeight - e * m;            // the photo's visible edges on screen
-    const ov = Math.max(0, Math.min(bottom, bar) - Math.max(top, 0)) / bar;  // share of the top bar the photo covers
+    const over = (a, b) => Math.max(0, Math.min(b, bar) - Math.max(a, 0)) / bar;   // share of the top bar a photo covers
+    let ov = heroEl.hidden ? 0 : over(top, bottom);
+    if (phone && !DENSE.collPhotos) { const g = document.getElementById('collPhotos').getBoundingClientRect(); ov = Math.min(1, ov + over(g.top, g.bottom)); }   // phones: the full-screen photos too
     body.style.setProperty('--ov', ov.toFixed(3));
   }
   addEventListener('scroll', heroTick, { passive: true });
