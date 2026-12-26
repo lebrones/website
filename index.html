@@ -415,13 +415,21 @@
   }
 
   /* phones: the album opened in the wheel grows from its cover to the whole screen, over the wheel (see "full" in the
-     shelf's script). The top bar and the Shelf / Gallery switch lie on the photo, white, with no background; a swipe goes
-     to the next album, a tap opens the collection, Shelf goes back to the wheel. Touches fall through to the shelf. */
-  .shelf-full { position: absolute; inset: 0; z-index: 6000; overflow: hidden; pointer-events: none; display: none; }
+     shelf's script). The top bar and the Shelf / Gallery switch lie on the photo, white, with no background; from there
+     the albums' photos scroll freely, one under the other, a tap opens the collection, Shelf goes back to the wheel.
+     Touches fall through to the shelf. */
+  .shelf-full { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; display: none; }
   .shelf-full.on { display: block; }
-  .sf { position: absolute; overflow: hidden; container-type: inline-size; background: var(--empty) center / cover no-repeat; }
+  /* each photo is a 3:4 box, as the book's cover, large enough to fill the screen (sized and placed by the script) */
+  .sf { position: absolute; left: 0; top: 0; background: var(--empty) center / cover no-repeat; will-change: transform; }
   .sf img { width: 100%; height: 100%; object-fit: cover; }
+  .sf-band { position: absolute; left: 50%; top: 50%; width: 100vw; height: 100svh; transform: translate(-50%, -50%); container-type: inline-size; }
   .sf .cg-band .c { font-size: 9cqw; }
+  @media (max-width: 760px) {
+    .cshelf.vert .sh-fc .cv { display: none; }   /* the title comes in on the full-screen photo, not on the book as it turns */
+    body[data-view="collections"] .top { transition: color .35s ease; }
+    body[data-view="collections"] .top::before { transition: opacity .35s ease; }
+  }
   body.shelf-open .top:not(:has(.nav.open)) { color: #fff; }
   body.shelf-open .top:not(:has(.nav.open))::before { opacity: 0; }
   body.shelf-open #collections[data-mode="shelf"] .stack-side.r { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -734,7 +742,8 @@
 <!-- ============ ALL COLLECTIONS (#collections) ============ -->
 <main id="collections" hidden>
   <div class="cstack" id="stack" data-lenis-prevent><div class="stack-world"></div></div>
-  <div class="cshelf" id="shelf" data-lenis-prevent><div class="shelf-world"></div><div class="shelf-full" id="shelfFull" aria-hidden="true"></div></div>
+  <div class="cshelf" id="shelf" data-lenis-prevent><div class="shelf-world"></div></div>
+  <div class="shelf-full" id="shelfFull" aria-hidden="true"></div>
   <div class="stack-side l">
     <h1>Photography Collections<span class="idx" id="collCount">[1]</span></h1>
   </div>
@@ -1272,35 +1281,33 @@
     let pxItem = 100;
     let opened = false, openK = 0, openT0 = 0, enterT0 = -1e9, enterC = 0;
     const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
-    // phones: once the middle book is open its cover grows to the whole screen (fullK 0 → 1), hiding the wheel; from
-    // there each swipe slides the next album's photo in. close() runs it all backwards, to the shelved wheel
+    // phones: opening is one movement on one clock, tau (ms): the middle book turns to its cover (TURN) and, before it
+    // is flat, the whole wheel starts zooming in on it (from ZOOM_AT, for ZOOM) until the cover fills the screen. Once
+    // the cover is flat a plain photo fades in exactly over it (FADE) and carries on. close() runs the clock backwards
     const fullEl = document.getElementById('shelfFull'), slides = [];
-    let fullK = 0, fullP = 0, fullFrom = null, closing = false, closeT0 = -1e9;
-    const FULL_MS = 650, CLOSE_MS = 700, inOut = p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    const TURN = 900, ZOOM_AT = 300, ZOOM = 1100, FADE = 180, TAU = ZOOM_AT + ZOOM;
+    const inOut = p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, unit = v => Math.max(0, Math.min(1, v));
+    let tau = 0, closing = false;
+    let flick = false, goJ = null;          // full screen: gliding on after a flick; the photo tapped, to open once it is in place
+    const isFull = () => vert && opened && !closing && tau === TAU;
     function endFull() {
-      fullK = fullP = 0; fullFrom = null; closing = false;
-      fullEl.classList.remove('on'); world.style.visibility = ''; document.body.classList.remove('shelf-open');
+      tau = 0; closing = false; flick = false; goJ = null;
+      fullEl.classList.remove('on'); world.style.visibility = ''; stage.style.transform = ''; document.body.classList.remove('shelf-open');
     }
-    function drawFull(dt) {
-      const mid = Math.round(u), rest = !drag && Math.abs(target - u) < 0.01;
-      if (!vert) { if (fullFrom) endFull(); return; }
-      if (!fullFrom) {
-        if (!opened || openK < 1 || !rest) return;
-        const el = pool.find(q => q.j === mid); if (!el) return;
-        const b = (el.side < 0 ? el.fl : el.fr).querySelector('img').getBoundingClientRect(); if (!b.width) return;
-        fullFrom = { x: b.left, y: b.top, w: b.width, h: b.height };   // grows out of the open cover, exactly where it is
-        fullEl.classList.add('on');
-      }
-      if (!closing || rest) fullP = Math.max(0, Math.min(1, reduceMQ.matches ? (closing ? 0 : 1) : fullP + (closing ? -1 : 1) * dt * 1000 / FULL_MS));
-      fullK = inOut(fullP);
-      if (closing && fullP === 0) { endFull(); opened = false; closeT0 = performance.now(); stage.classList.add('shut'); return; }
-      const VW = stage.clientWidth, VH = stage.clientHeight, k = 1 - fullK, f = fullFrom;
-      world.style.visibility = fullK === 1 ? 'hidden' : '';   // nothing to draw behind the photo
-      document.body.classList.toggle('shelf-open', fullK > 0.5);
-      const want = [mid - 1, mid, mid + 1];
-      while (slides.length < 3) {
+    function drawFull() {
+      if (!vert || !tau) return;
+      const VW = stage.clientWidth, VH = stage.clientHeight, z = inOut(unit((tau - ZOOM_AT) / ZOOM)), full = tau === TAU;
+      // the open cover on screen before any zoom: its width, and how far its middle is from the screen's
+      const sc = D / (D - H * (P.V_FRONT - 2 / 3 + 0.025)), off = (cy - innerHeight / 2) * sc;
+      const BW = Math.max(VW, VH * 3 / 4), BH = BW * 4 / 3;                     // the 3:4 cover once it fills the screen
+      const S = 1 + (BW / (H * sc) - 1) * z, y = off * (1 - z);                 // zoom, and the cover's middle on its way to the screen's
+      stage.style.transform = full ? '' : `translate3d(0, ${(y - S * off).toFixed(2)}px, 0) scale(${S.toFixed(5)})`;
+      world.style.visibility = full ? 'hidden' : '';                           // nothing to draw behind the photo
+      document.body.classList.toggle('shelf-open', VH / 2 + y - H * sc * S * 2 / 3 < 24);   // the photo is under the top bar
+      const mid = Math.round(u), want = [mid, mid - 1, mid + 1, mid - 2, mid + 2];
+      while (slides.length < want.length) {
         const el = document.createElement('div'); el.className = 'sf';
-        el.innerHTML = '<img alt="" decoding="async"><span class="cv-veil"></span><span></span>';
+        el.innerHTML = '<img alt="" decoding="async"><span class="cv-veil"></span><span class="sf-band"></span>';
         fullEl.appendChild(el); slides.push({ el, j: null, it: null });
       }
       for (const j of want) {
@@ -1314,10 +1321,20 @@
             img.removeAttribute('src'); img.src = encodeURI(coverSrc(it.name)); sl.el.lastChild.innerHTML = coverBand(it);
           }
         }
+        const st = sl.el.style, img = sl.el.firstChild, iw = img.naturalWidth, ih = img.naturalHeight;
         // the row's axis points up the screen: a higher j comes from above
-        Object.assign(sl.el.style, { left: f.x * k + 'px', top: f.y * k + 'px', width: f.w * k + VW * fullK + 'px', height: f.h * k + VH * fullK + 'px',
-          transform: `translate3d(0, ${(-(j - u) * VH).toFixed(1)}px, 0)` });
+        const top = VH / 2 + y - (j - u) * VH;
+        st.visibility = full || j === mid ? '' : 'hidden';
+        st.width = BW + 'px'; st.height = BH + 'px';
+        st.transform = `translate3d(${((VW - BW) / 2).toFixed(2)}px, ${(top - BH / 2).toFixed(2)}px, 0) scale(${(S * H * sc / BW).toFixed(5)})`;
+        st.clipPath = full && BH > VH + 1 ? `inset(${(BH - VH) / 2}px 0)` : '';
+        st.opacity = unit((tau - TURN) / FADE).toFixed(3);
+        // a photo narrower than 3:4 is cropped a little closer on the book than on the full screen: ease from one to the other
+        const q = iw ? Math.max(VW / iw, VH / ih) / Math.max(BW / iw, BH / ih) : 1, zk = unit((tau - TURN) / (TAU - TURN));
+        img.style.transform = q < 0.999 ? `scale(${(1 + (q - 1) * zk * zk * (3 - 2 * zk)).toFixed(5)})` : '';
+        sl.el.lastChild.style.opacity = unit((z - 0.8) / 0.2).toFixed(3);
       }
+      fullEl.classList.add('on');
     }
     const open = () => { if (opened || openK > 0) return; opened = true; openT0 = performance.now(); stage.classList.remove('shut'); };
     const pool = [];                        // reusable DOM items; el.j = the row index it currently shows
@@ -1380,6 +1397,8 @@
         vert = phone; stage.classList.toggle('vert', vert);
         target = -target; u = -u; anim = null; vel = 0; lean = 0;
         pool.forEach(el => { el.j = null; el.it = null; });
+        slides.forEach(sl => { sl.j = null; });
+        endFull(); openK = opened ? 1 : 0; if (vert && opened) tau = TAU;
       }
       // across: the open cover (4:3) no wider than 56% of the screen. Down (phones): the open cover (a tall 3:4) as wide
       // on screen as the collection pages' photos (the screen less --gap each side), no taller than 80% of the room
@@ -1426,7 +1445,13 @@
         const t = performance.now(); drag.v = drag.v * 0.6 + 0.4 * (-dx / pxItem) / Math.max(0.008, (t - drag.t) / 1000); drag.t = t;
         return;
       }
-      target = Math.max(drag.start - 1, Math.min(drag.start + 1, target - dx / (fullFrom ? innerHeight : H * 0.09)));   // the row follows the finger, one item at most
+      if (vert) {   // phones: the full-screen photos stay under the finger (nothing moves while the book opens or closes)
+        if (!isFull()) return;
+        target -= dx / stage.clientHeight;
+        const t = performance.now(); drag.v = drag.v * 0.6 + 0.4 * -dx / Math.max(0.5, (t - drag.t) / (1000 / 60)); drag.t = t;   // pixels per 60fps frame
+        return;
+      }
+      target = Math.max(drag.start - 1, Math.min(drag.start + 1, target - dx / (H * 0.09)));   // the row follows the finger, one item at most
     });
     stage.addEventListener('pointerleave', () => { inside = false; });
     let lastInput = 0;                      // when the wheel last moved the row: once it rests, the row settles on the nearest item
@@ -1443,9 +1468,17 @@
         return;
       }
       const dir = wheelStep(e);
+      if (vert) {   // full-screen photos: a plain smooth scroll, as on the other pages
+        if (!isFull()) return;
+        const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        flick = false; goJ = null; target += sgn() * d * (e.deltaMode === 1 ? 16 : 1) / stage.clientHeight;
+        return;
+      }
       if (dir) target = Math.round(target) + sgn() * dir;
     }, { passive: false });
-    stage.addEventListener('pointerdown', e => { if (e.button) return; drag = { x: loc(e.clientX, e.clientY).x, moved: 0, start: Math.round(target), v: 0, t: performance.now() }; stage.setPointerCapture(e.pointerId); });
+    stage.addEventListener('pointerdown', e => { if (e.button) return; drag = { x: loc(e.clientX, e.clientY).x, moved: 0, start: Math.round(target), v: 0, t: performance.now() };
+      if (isFull()) { drag.held = Math.abs(target - u) * innerHeight > 8; target = u; anim = null; flick = false; goJ = null; }   // a touch stops the photos where they are
+      stage.setPointerCapture(e.pointerId); });
     stage.addEventListener('pointerup', e => {
       stage.classList.remove('dragging');
       const d = drag; drag = null;
@@ -1456,10 +1489,16 @@
         else if (performance.now() - d.t < 80) target += Math.max(-6, Math.min(6, d.v * 0.25));
         return;
       }
-      if (d && d.moved < 6 && vert) {   // phones: a tap on the full-screen photo opens its collection (not while it is still growing)
-        const el = fullK === 1 && !closing && pool.find(q => q.j === Math.round(u));
-        if (el) location.hash = el.getAttribute('href');
-      } else if (d && d.moved < 6) {
+      if (vert) {   // phones, full screen (not while still opening or closing)
+        if (!d || !isFull()) return;
+        if (d.moved < 6) {   // a tap on a photo brings it into place and opens its collection; one that stopped a glide only stops it
+          if (!d.held) target = goJ = Math.ceil(u - e.clientY / stage.clientHeight);
+        } else if (performance.now() - d.t < 80) {   // a flick glides on exactly as far, and as softly, as on the other pages
+          target += Math.sign(d.v) * Math.pow(Math.abs(d.v), SMOOTH.touchInertia) / stage.clientHeight; flick = true;
+        }
+        return;
+      }
+      if (d && d.moved < 6) {
         // a click on the middle item opens it; on any other item, turns the row to bring it to the middle
         const el = hitItem(e.clientX, e.clientY);
         if (el) { if (el.j === Math.round(u)) location.hash = el.getAttribute('href'); else { target = el.j; lastInput = performance.now(); } }
@@ -1475,25 +1514,45 @@
       if (!on) return;
       const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
       const prev = u;
-      if (opened && !drag && now - lastInput > 160) target = Math.round(target);   // open: always come to rest with one item in the middle
+      const full = isFull();
+      if (opened && !full && !drag && now - lastInput > 160) target = Math.round(target);   // open: always come to rest with one item in the middle
       if (!opened) { anim = null; u += (target - u) * (1 - Math.pow(1 - 0.12, dt * 60)); }   // shelved: a free, smooth scroll
+      else if (full && drag) { anim = null; u = target; }   // full-screen photos: right under the finger
+      else if (full && flick) {
+        anim = null; u += (target - u) * (1 - Math.exp(-SMOOTH.touchLerp * 60 * dt));
+        if (Math.abs(target - u) < 0.0003) { u = target; flick = false; }
+      }
       else if (drag) { anim = null; u += (target - u) * (1 - Math.pow(1 - P.DAMP, dt * 60)); }   // a drag follows the finger
       else {
         // otherwise each move is a timed glide: eased in and out from rest (no jolt as it starts), or eased out when it
         // takes over a row that is still moving
         if (!anim || anim.to !== target) {
           const dist = Math.abs(target - u);
-          anim = { from: u, to: target, t0: now, out: Math.abs(vel) > 0.5, dur: P.STEP_MS * (dist < 1 ? 0.45 + 0.55 * dist : Math.sqrt(dist)) };
+          anim = { from: u, to: target, t0: now, out: Math.abs(vel) > 0.5, dur: P.STEP_MS * (dist < 1 ? 0.45 + 0.55 * dist : Math.sqrt(dist)), free: full };
+          if (full) anim.dur = SMOOTH.intensity * 100;                          // full-screen photos: the other pages' glide
+          else if (vert && !closing) anim.dur = Math.min(anim.dur, TURN - 80);   // the book is in the middle before its cover is flat
         }
         const p = Math.min(1, (now - anim.t0) / anim.dur);
-        const e = anim.out ? 1 - Math.pow(1 - p, 3) : p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        const e = anim.free ? (p < 1 ? EASINGS[SMOOTH.easing](p) : 1) : anim.out ? 1 - Math.pow(1 - p, 3) : p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
         u = anim.from + (anim.to - anim.from) * e;   // ends exactly on the item, so the middle one doesn't flicker
       }
       const v = (u - prev) / dt; vel += (v - vel) * Math.min(1, dt * 10);
       const ease = 1 - Math.exp(-P.EASE * dt);
       lean += (Math.max(-1, Math.min(1, vel / P.VFULL)) - lean) * ease;   // signed: the row leans with the motion, then settles back into the fan
-      if (opened && openK < 1) { const p = Math.min(1, (now - openT0) / P.OPEN_MS); openK = inOut(p); }
-      else if (!opened && openK > 0) openK = reduceMQ.matches ? 0 : 1 - inOut(Math.min(1, (now - closeT0) / CLOSE_MS));   // back to the shelved wheel
+      const rest = !drag && Math.abs(target - u) < 0.001;
+      if (vert) {
+        if (opened && (!closing || rest)) tau = reduceMQ.matches ? (closing ? 0 : TAU) : Math.max(0, Math.min(TAU, tau + (closing ? -1 : 1) * dt * 1000));
+        if (closing && tau === 0) { endFull(); opened = false; stage.classList.add('shut'); }   // back to the shelved wheel
+        openK = inOut(Math.min(1, tau / TURN));
+        if (isFull()) {   // the photo covers the wheel: only the photos to draw
+          lean = 0; hovered = null; stage.classList.remove('hot');
+          drawFull();
+          if (goJ !== null && rest) { const it = itemOf(goJ); goJ = null; location.hash = '#c/' + slug(it.name); }
+          if (on) raf = requestAnimationFrame(frame);
+          return;
+        }
+      }
+      else if (opened && openK < 1) openK = inOut(Math.min(1, (now - openT0) / P.OPEN_MS));
       // hover: only the item in the middle answers, with a small [View] by the pointer; the others stay as they are
       if (inside && !drag && !touchOnly && openK >= 1 && Math.abs(target - u) < 0.05) {
         const el = hitItem(mx, my);
@@ -1588,7 +1647,7 @@
         const s = Math.abs(Math.sin(aDeg * Math.PI / 180));
         el.shSp.style.opacity = (s * 0.35).toFixed(3);
       }
-      drawFull(dt);
+      drawFull();
       raf = requestAnimationFrame(frame);
     }
     return {
@@ -1615,7 +1674,7 @@
         else { cancelAnimationFrame(raf); inside = false; drag = null; picked = null; endFull(); }
       },
       // phones: from the full-screen album back to the wheel
-      close() { if (fullFrom) { closing = true; target = Math.round(target); } },
+      close() { if (tau && !closing) { target = Math.round(isFull() ? u : target); closing = true; flick = false; goJ = null; anim = null; } },
       // the collection (index) in the middle, and straight to collection i in the middle (the shortest way round)
       current() { const k = sgn() * Math.round(target); return ((k % N) + N) % N; },
       goTo(i) {
@@ -1630,6 +1689,8 @@
       key(dir) {
         lastInput = performance.now();
         if (!dir) { if (!opened) { open(); target = Math.round(u); lastInput = 0; } return; }
+        if (vert && opened && !isFull()) return;
+        flick = false; goJ = null;
         dir *= sgn(); target = opened ? Math.round(target) + dir : target + dir;
       },
     };
